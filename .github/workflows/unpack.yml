@@ -1,0 +1,46 @@
+name: Unpack web app
+on:
+  push:
+    paths:
+      - albayan-web.zip
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip to repository root
+        run: |
+          set -e
+          rm -rf /tmp/unpack
+          mkdir -p /tmp/unpack
+          unzip -o albayan-web.zip -d /tmp/unpack
+          SRC=/tmp/unpack
+          if [ ! -f "$SRC/index.html" ]; then
+            INNER=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            COUNT=$(find "$SRC" -mindepth 1 -maxdepth 1 | wc -l)
+            if [ "$COUNT" = "1" ] && [ -n "$INNER" ] && [ -f "$INNER/index.html" ]; then
+              SRC="$INNER"
+            fi
+          fi
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find /tmp/unpack -name index.html | head -n 1)
+            if [ -n "$FOUND" ]; then
+              SRC=$(dirname "$FOUND")
+            fi
+          fi
+          echo "Source directory: $SRC"
+          ls -la "$SRC"
+          cp -a "$SRC"/. .
+          rm -f albayan-web.zip
+          touch .nojekyll
+          ls -la
+      - name: Commit unpacked files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Unpack Al Bayan web app"
+          git push
