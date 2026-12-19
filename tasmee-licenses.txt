@@ -1,0 +1,17 @@
+Al Bayan tasmee attribution
+
+Golden Quran Tasmee Engine 0.4.6
+Source: https://github.com/Golden-Quran/tasmee-engine
+Android artifact: org.goldenquran:tasmee-engine:0.4.6 (Maven Central)
+
+Code licence: The Unlicense (public domain dedication).
+Model weights licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+Credit: Golden Quran / Golden-Quran Tasmee Engine model.
+A changed or retrained model must remain CC BY-SA 4.0.
+
+Quran text data: derived from the Tanzil Project Uthmani text, CC BY 3.0.
+Credit: Tanzil Project (https://tanzil.net).
+
+Al Bayan design and interface are separate from the Golden Quran app; no Golden Quran app assets or branding are used.
+
+Sink recognition: EfficientNet-Lite0 image classifier (MediaPipe/LiteRT, Apache-2.0) and TensorFlow Lite runtime (Apache-2.0), run on-device.
