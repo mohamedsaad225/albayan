@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><meta name="theme-color" content="#0b3d2e"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");window.addEventListener("load",()=>setTimeout(()=>{if(!window.Android)alert("نسخة الويب للتجربة: التسميع يعمل بصوت المتصفح إن توفر، والأذان والمنبه في الخلفية والويدجت تعمل في تطبيق أندرويد فقط.")},800))</script><meta charset="utf-8">
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><meta name="theme-color" content="#0b3d2e"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");window.addEventListener("load",()=>setTimeout(()=>{try{if(!window.Android&&!localStorage.getItem("bayanWebNote")){localStorage.setItem("bayanWebNote","1");alert("نسخة الويب: التسميع الصوتي يعمل في متصفح كروم، والأذان والمنبه يعملان ما دامت الصفحة مفتوحة؛ أما العمل في الخلفية والويدجت ففي تطبيق أندرويد فقط.")}}catch(e){}},800))</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>البيان | Al Bayan</title>
 <meta name="theme-color" content="#064e3b">
@@ -802,7 +802,7 @@ body.reading main{height:100dvh}
 <div class="thome hidden" id="tasmeeSession">
  <button class="tback" onclick="tasmeeBackHome()">→ عودة إلى التسميع</button>
  <div class="card"><h2>🎙️ جلسة التسميع</h2>
- <p class="mut">الصفحة كاملة أمامك والكلمات مخفية؛ اقرأ من حفظك وستظهر كلمة كلمة: الصحيحة خضراء، وخطأ الحركات برتقالي، والخاطئة حمراء. يعمل دون إنترنت بمحرك Golden Quran الرسمي.</p>
+ <p class="mut" id="tasmeeIntro">الصفحة كاملة أمامك والكلمات مخفية؛ اقرأ من حفظك وستظهر كلمة كلمة: الصحيحة خضراء، وخطأ الحركات برتقالي، والخاطئة حمراء. يعمل دون إنترنت بمحرك Golden Quran الرسمي.</p>
  <label>السورة:</label><select id="tSurah" onchange="tasmeeSurahChanged()"></select>
  <div style="display:flex;gap:8px"><div style="flex:1"><label>من الآية:</label><input type="number" id="tFrom" min="1" value="1"></div>
  <div style="flex:1"><label>إلى الآية:</label><input type="number" id="tTo" min="1" value="7"></div></div>
@@ -843,7 +843,7 @@ body.reading main{height:100dvh}
 
 <section id="pg-profile" class="hidden"><div class="card"><h2>آية اليوم</h2><div id="ayahDay" class="ayah"></div><div id="ayahDayRef" class="mut"></div><h3>تفسيرها ومعناها</h3><p class="big" id="ayahDayTafsir"></p><p class="mut" id="ayahDayWords"></p><button class="gold" style="width:100%" id="ayahDayGo">📖 اقرأها في المصحف</button></div><div class="card"><h2>🕌 مواقيت الصلاة</h2><div class="pclock" id="pClock2"></div><div class="pnext" id="nextPrayer2"></div><div class="pcount" id="pCount2"></div><div id="prayers2" class="pgrid"></div></div><div class="dua" id="rotDua"></div><div class="card"><h2>✅ مهامي اليومية</h2>
  <div id="streak"></div><p class="mut">🤖 مهام ذكية: أذكار الصباح والمساء والورد تتعلم صح تلقائيًا عند إتمامها في التطبيق، وبعد كل أذان بنصف ساعة يصلك إشعار «هل صليت؟».</p>
-<label class="chk"><input type="checkbox" id="prayerCheck" style="width:auto" onchange="S.prayerCheck=this.checked;save();syncPrayerCheck()"> إشعار «هل صليت؟» بعد الأذان بنصف ساعة</label>
+<label class="chk"><input type="checkbox" id="prayerCheck" style="width:auto" onchange="S.prayerCheck=this.checked;save();syncPrayerCheck(true)"> إشعار «هل صليت؟» بعد الأذان بنصف ساعة</label>
 <p class="mut">كل مهمة ورد لها هدفها الذي تحدده أنت (مثلًا 1000)، وتُعلَّم صح تلقائيًا عند بلوغه في المسبحة. اضغط ✏️ لتعديل أي مهمة أو هدفها، وتبقى ذكية مرتبطة بعدّادها.</p>
 <div id="todoBox"></div>
  <input id="newTodo" placeholder="مهمة جديدة… (مثلًا: الصلاة على النبي 1000)" oninput="todoHint()">
@@ -856,7 +856,7 @@ body.reading main{height:100dvh}
 <section id="pg-tools" class="hidden">
 <div class="card"><h2>⚙️ الإعدادات</h2>
 <button onclick="toggleDark()">🌙 الوضع الليلي / النهاري</button>
-<button onclick="toggleTajweed()">🎨 التجويد الملون: <span id="tjState"></span></button><label class="chk"><input type="checkbox" id="secureChk" style="width:auto" onchange="setSecure(this.checked)"> 🔒 حماية الشاشة من التصوير والتسجيل والنسخ</label><p class="mut">مفعّلة افتراضيًا: تمنع لقطات الشاشة وتسجيلها وتحديد النص ونسخه. أوقفها مؤقتًا لو احتجت تصوّر الشاشة.</p></div>
+<button onclick="toggleTajweed()">🎨 التجويد الملون: <span id="tjState"></span></button><label class="chk"><input type="checkbox" id="secureChk" style="width:auto" onchange="setSecure(this.checked)"> 🔒 حماية الشاشة من التصوير والتسجيل والنسخ</label><p class="mut" id="secureNote">مفعّلة افتراضيًا: تمنع لقطات الشاشة وتسجيلها وتحديد النص ونسخه. أوقفها مؤقتًا لو احتجت تصوّر الشاشة.</p></div>
 <div class="card"><h2>🔠 تكبير وتصغير الخط</h2><label>المستوى: <b id="fsVal"></b></label>
 <input type="range" min="18" max="54" step="2" class="fsRange" oninput="fontSet(this.value)">
 <div style="display:flex;justify-content:space-between" class="mut"><span>صغير</span><span>كبير</span></div>
@@ -864,8 +864,8 @@ body.reading main{height:100dvh}
 <div class="card"><h2>👴 وضع كبار السن</h2><p>خط كبير وتمرير بطيء داخل المصحف</p><button onclick="elderly()">تفعيل</button><button class="ghost" onclick="stopScroll()">إيقاف التمرير</button></div>
 <div class="card"><h2>🕌 مواقيت الصلاة <span class="mut" id="locName">(جازان افتراضيًا)</span></h2>
  <div class="pclock" id="pClock"></div><div class="pnext" id="nextPrayer"></div><div class="pcount" id="pCount"></div><div id="prayers" class="pgrid"></div>
- <p class="mut">📱 يوجد أيضًا ويدجت للشاشة الرئيسية: اضغط مطوّلًا على الشاشة الرئيسية ← Widgets ← البيان ← مواقيت الصلاة. بعد إضافته اضغط عليه مطوّلًا لتكبيره أو تصغيره من الأطراف، وسيتكيّف شكله مع الحجم تلقائيًا.</p>
- <div style="border:1px solid var(--line,#ddd);border-radius:14px;padding:10px;margin:8px 0">
+ <p class="mut" id="widgetNote">📱 يوجد أيضًا ويدجت للشاشة الرئيسية: اضغط مطوّلًا على الشاشة الرئيسية ← Widgets ← البيان ← مواقيت الصلاة. بعد إضافته اضغط عليه مطوّلًا لتكبيره أو تصغيره من الأطراف، وسيتكيّف شكله مع الحجم تلقائيًا.</p>
+ <div id="widgetBox" style="border:1px solid var(--line,#ddd);border-radius:14px;padding:10px;margin:8px 0">
  <b>🎛️ تخصيص الويدجت</b>
  <div id="wPreview" style="border-radius:18px;padding:12px;margin:8px 0;text-align:center;transition:all .3s">
   <div style="font-weight:bold">🕌 البيان — مواقيت الصلاة</div>
@@ -898,7 +898,7 @@ body.reading main{height:100dvh}
  </div>
  <button onclick="geo()">📍 موقعي</button><button class="gold" onclick="playAdhan()">🔊 تشغيل الأذان</button><button class="ghost" onclick="stopAdhan()">⏹ إيقاف</button>
  <label class="chk"><input type="checkbox" id="adhanAuto" style="width:auto" onchange="S.adhanAuto=this.checked;save();syncAdhan()"> الأذان تلقائيًا عند دخول كل وقت (حتى والتطبيق مغلق)</label>
- <div id="adhanState" class="mut"></div><button class="ghost" onclick="window.Android&&Android.batterySettings&&Android.batterySettings()">🔋 السماح بالعمل في الخلفية (مهم للأذان)</button>
+ <div id="adhanState" class="mut"></div><button class="ghost" id="batteryBtn" onclick="window.Android&&Android.batterySettings&&Android.batterySettings()">🔋 السماح بالعمل في الخلفية (مهم للأذان)</button>
  <p class="mut">حساب تقريبي (أم القرى) — يُرجى التأكد من تقويم منطقتك.</p></div><div class="card"><h2>🧭 القبلة</h2><div class="qibla"><div class="needle" id="needle">🕋</div></div>
  <div id="qiblaTxt" style="text-align:center"></div><button onclick="qibla()">تفعيل البوصلة</button></div><div class="card"><h2>📖 وردي اليومي وختمتي</h2><div id="wirdInfo"></div>
  <button onclick="setKhatma(30)">ختمة في 30 يومًا</button><button onclick="setKhatma(60)">ختمة في 60 يومًا</button>
@@ -914,7 +914,7 @@ body.reading main{height:100dvh}
  <button id="snapBtn" class="hidden gold" onclick="snap()">📸 التقطت صورة حوض الوضوء — إيقاف</button></div>
 <div class="card"><h2>💚 ادعم البيان</h2><p>دعمك بنشر التطبيق والدعاء صدقة جارية بإذن الله.</p>
 <button class="support" onclick="supportApp()">🤲 زر الدعم — شارك التطبيق</button><div id="supportState" class="mut"></div></div>
-<div class="sadaqa">🤲 صدقة جارية عن روح والدي رحمه الله<br><span class="mut">البيان v1.0.7</span></div>
+<div class="sadaqa">🤲 صدقة جارية عن روح والدي رحمه الله<br><span class="mut" id="versionLbl">البيان v1.0.7</span></div>
 </section>
 </main>
 <nav>
@@ -927,7 +927,8 @@ body.reading main{height:100dvh}
 </nav>
 <div id="modal" class="modal hidden"><div id="modalBody"></div></div>
 <audio id="audio"></audio>
-<script src="data.js">
+<script src="data.js"></script>
+<script>
 /* Bayan 17: tap page edges to flip like printed mushaf (left=next in RTL, right=previous) */
 document.addEventListener('click',function(e){var mp=document.getElementById('mPage');
 if(!mp||$('pg-reader').classList.contains('hidden'))return;
@@ -938,16 +939,16 @@ if(x<0.11)pageNav(1);else if(x>0.89)pageNav(-1);});
 </script>
 <script>
 const $=id=>document.getElementById(id);
-let S=JSON.parse(localStorage.getItem('bayan')||'{}');
+let S={};try{S=JSON.parse(localStorage.getItem('bayan')||'{}')||{}}catch(e){S={}}
 S.fs=S.fs||28;S.tj=S.tj||false;S.lat=S.lat||16.89;S.lon=S.lon||42.55;
 S.todo=S.todo||['صلاة الفجر','صلاة الظهر','صلاة العصر','صلاة المغرب','صلاة العشاء','أذكار الصباح','أذكار المساء','ورد القرآن','ورد الصلاة على النبي','ورد الاستغفار'];
 S.done=S.done||{};S.favs=S.favs||[];S.khatma=S.khatma||30;S.startPage=S.startPage||1;
-function save(){localStorage.setItem('bayan',JSON.stringify(S))}
+function save(){try{localStorage.setItem('bayan',JSON.stringify(S))}catch(e){}}
 function openDrawer(){renderSurahs();$('indexDrawer').classList.add('open');$('drawerOvl').classList.remove('hidden')}
 function closeDrawer(){$('indexDrawer').classList.remove('open');$('drawerOvl').classList.add('hidden')}
 function openMushaf(){closeDrawer();show('reader');renderPage()}
 function toggleDark(){document.body.classList.toggle('dark');S.dark=document.body.classList.contains('dark');save();const b=$('darkBtn');if(b)b.textContent=S.dark?'☀️ النهاري':'🌙 الليلي'}
-function show(p){if(p!=='reader'&&p!=='mushaf'&&document.body.classList.contains('elderly-on'))exitElderly();if(p==='tasmee'){applyEngine();if(window.Android&&Android.preloadAsr)Android.preloadAsr();}if(p==='mushaf')p='reader';document.body.classList.toggle('reading',p==='reader');document.body.classList.toggle('azfull',p==='azkar');document.body.classList.toggle('tasfull',p==='tasmee');if(p==='tasmee')renderTasmeeHome();if(p==='tasbeeh')pullWidgetTasbeeh();['mushaf','reader','tasmee','azkar','tasbeeh','profile','tools'].forEach(x=>$('pg-'+x).classList.toggle('hidden',x!==p));
+function show(p){if(p!=='tasmee'&&!window.Android){try{webSRStop();if(TS)TS.goldenOn=false;if(AUTO.on)stopAutoDetect()}catch(e){}}if(p!=='reader'&&p!=='mushaf'&&document.body.classList.contains('elderly-on'))exitElderly();if(p==='tasmee'){applyEngine();if(window.Android&&Android.preloadAsr)Android.preloadAsr();}if(p==='mushaf')p='reader';document.body.classList.toggle('reading',p==='reader');document.body.classList.toggle('azfull',p==='azkar');document.body.classList.toggle('tasfull',p==='tasmee');if(p==='tasmee')renderTasmeeHome();if(p==='tasbeeh')pullWidgetTasbeeh();['mushaf','reader','tasmee','azkar','tasbeeh','profile','tools'].forEach(x=>$('pg-'+x).classList.toggle('hidden',x!==p));
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p||(p==='reader'&&b.dataset.p==='mushaf')));const _sec=$('pg-'+p);_sec.classList.remove('tabin');void _sec.offsetWidth;_sec.classList.add('tabin');window.scrollTo(0,0)}
 function fontSet(v){S.fs=Math.max(18,Math.min(54,+v||28));document.documentElement.style.setProperty('--fs',S.fs+'px');
 document.querySelectorAll('.fsRange').forEach(r=>r.value=S.fs);
@@ -1045,7 +1046,7 @@ $('modalBody').innerHTML='<button class="modalx" onclick="closeModal()" aria-lab
 $('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden');$('audio').pause()}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-function playAyah(g){const au=$('audio');au.src='https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+g+'.mp3';au.play()}
+function playAyah(g){const au=$('audio');au.src='https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+g+'.mp3';au.play().catch(()=>toast('تعذّر تشغيل التلاوة؛ تحقق من الإنترنت وحاول مرة أخرى'))}
 function playRepeat(g){let c=0;const au=$('audio');au.onended=()=>{c++;if(c<repeat){au.currentTime=0;au.play()}else au.onended=null};playAyah(g)}
 function fav(n,a){const k=n+':'+a;if(!S.favs.includes(k))S.favs.push(k);save();drawFavs();toast('أُضيفت إلى المفضلة ⭐')}
 function drawFavs(){$('favBox').innerHTML=S.favs.length?S.favs.map(k=>{const[n,a]=k.split(':').map(Number);
@@ -1105,14 +1106,134 @@ function drawGolden(){const surah=QURAN[TS.s-1];const pr=goldenPageRange();const
  +'<button class="gside end" onclick="endGoldenSession()">إنهاء</button></div>'
  +'<button class="husary ghusary" onclick="husaryCurrent(1)">🎧 اسمع الآية الحالية بالحصري</button>'
  +'<div id="tLive"></div><div id="tMsg"></div><div id="gDiag" style="font-size:13px;text-align:center"></div></div>'}
+
+/* ===== نسخة الويب: التسميع بتعرف المتصفح على الصوت (كروم) داخل واجهة التسميع نفسها.
+   كل هذا لا يعمل إلا عند غياب جسر أندرويد، فمسار التطبيق لا يتغير. ===== */
+const IS_WEB=!window.Android;
+let webSR=null,webSRWant=false,webSRRestartT=null,webSRGen=0,webSRErrors=0,webSRHandlers=null;
+function webSRClass(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function webSRStop(){webSRWant=false;webSRGen++;if(webSRRestartT){clearTimeout(webSRRestartT);webSRRestartT=null}
+ if(webSR){const r=webSR;webSR=null;r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch(e){try{r.stop()}catch(_){}}}}
+/* continuous=false عمدًا: وضع الاستمرار في كروم أندرويد غير مستقر ويكرر النتائج؛
+   نعيد التشغيل بعد كل عبارة ما دام الاستماع مطلوبًا، ونتجنب بدء نسختين معًا. */
+function webSRStart(handlers){
+ const SR=webSRClass();if(!SR)return false;
+ webSRStop();webSRWant=true;webSRHandlers=handlers;const gen=++webSRGen;webSRErrors=0;
+ const launch=()=>{
+  if(!webSRWant||gen!==webSRGen)return;
+  const r=new SR();webSR=r;
+  r.lang='ar-SA';r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
+  let gotFinal=false;
+  r.onresult=e=>{if(gen!==webSRGen)return;speechAlive();webSRErrors=0;
+   let fin='',part='';
+   for(let i=e.resultIndex||0;i<e.results.length;i++){const res=e.results[i];const alts=[];
+    for(let j=0;j<res.length;j++)alts.push(res[j].transcript);
+    if(res.isFinal){gotFinal=true;fin+=alts.join('\n')+'\n'}else part+=alts[0]||''}
+   if(part&&handlers.onPartial)handlers.onPartial(part);
+   if(fin.trim()&&handlers.onFinal)handlers.onFinal(fin.trim())};
+  r.onerror=e=>{if(gen!==webSRGen)return;const err=e.error||'';
+   if(err==='aborted')return;
+   if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'){
+    webSRWant=false;
+    if(handlers.onError)handlers.onError(err==='audio-capture'
+     ?'لم أجد ميكروفونًا متاحًا؛ وصّل ميكروفونًا ثم اضغط زر الميكروفون مرة أخرى.'
+     :'يحتاج التطبيق إلى إذن الميكروفون؛ اسمح به من إعدادات المتصفح ثم اضغط زر الميكروفون مرة أخرى.',true);
+    return}
+   if(err==='network'){webSRErrors++;
+    if(webSRErrors>=3){webSRWant=false;
+     if(handlers.onError)handlers.onError('تعذّر الاتصال بخدمة التعرف على الصوت؛ تحقق من الإنترنت ثم اضغط زر الميكروفون مرة أخرى.',true);return}
+    if(handlers.onError)handlers.onError('انقطع الاتصال لحظة؛ ما زلت أحاول الاستماع…',false);return}
+   if(err&&err!=='no-speech'&&handlers.onError)handlers.onError('ما زلت أستمع… أكمل القراءة',false)};
+  r.onend=()=>{if(gen!==webSRGen)return;if(webSR===r)webSR=null;
+   if(webSRWant){if(webSRRestartT)clearTimeout(webSRRestartT);
+    webSRRestartT=setTimeout(launch,gotFinal?120:300)}
+   else if(handlers.onState)handlers.onState(false)};
+  try{r.start();if(handlers.onState)handlers.onState(true)}
+  catch(e){if(webSRRestartT)clearTimeout(webSRRestartT);webSRRestartT=setTimeout(launch,400)}};
+ launch();return true}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden&&IS_WEB&&webSRWant){webSRStop();
+  try{if(TS&&TS.goldenOn){TS.goldenOn=false;webGoldenSync();drawGolden();
+   webGoldenStatus('توقّف الاستماع لأن الصفحة لم تعد ظاهرة؛ اضغط الميكروفون لتكمل.',false)}
+  if(AUTO.on)stopAutoDetect()}catch(e){}}});
+const WEB_SR_UNSUPPORTED='التعرف على الصوت غير متاح في هذا المتصفح. التسميع الصوتي يعمل في متصفح كروم على أندرويد والحاسوب، وهو غير متاح حاليًا في سفاري على آيفون ولا في فايرفوكس. يمكنك إظهار الكلمات بزر العين وسماع الحصري، أو استخدام تطبيق أندرويد.';
+function webGoldenInit(){
+ const surah=QURAN[TS.s-1];TS.webFlat=[];TS.webPos=0;TS.webChunkBase=0;
+ TS.webPartialBest=0;TS.webWrongAt=-1;TS.webErrAyahs={};TS.webHeard='';
+ TS.goldenData={ayahs:[],current:0,complete:false};
+ for(let ai=TS.from;ai<=TS.to;ai++){const ws=ayahWords(surah.ayahs[ai-1][1]);
+  TS.goldenData.ayahs.push({words:ws.map(t=>({t:t,s:'PENDING'}))});
+  ws.forEach((t,wi)=>TS.webFlat.push({ai:ai,wi:wi,t:t}))}
+ webGoldenSync()}
+function webGoldenSync(previewPos){
+ if(!TS||!TS.webFlat||!TS.goldenData)return;
+ const pos=(previewPos==null?TS.webPos:Math.max(TS.webPos,previewPos));
+ let i=0;TS.goldenData.ayahs.forEach(a=>a.words.forEach(w=>{
+  w.s=i<pos?'CORRECT':(i===TS.webWrongAt?'WRONG':(i===pos?'CURRENT':'PENDING'));i++}));
+ const cur=TS.webFlat[Math.min(pos,TS.webFlat.length-1)];
+ TS.idx=cur?cur.ai-1:TS.to-1;TS.goldenData.current=TS.idx-(TS.from-1);
+ const np=Math.floor(Math.max(0,Math.min(TS.to-TS.from,TS.goldenData.current))/GPER);
+ if(np!==TS.gpageAuto){TS.gpageAuto=np;TS.gview=null}}
+function webGoldenStatus(msg,isError,heard){
+ const st=$('gStatus');if(st)st.textContent=TS&&TS.done?'تقبّل الله منك':(TS&&TS.goldenOn?'نسمعك… اقرأ من حفظك':'اضغط الميكروفون واقرأ');
+ const live=$('tLive');if(!live)return;
+ live.innerHTML=(msg?'<p class="'+(isError?'red ':'')+'big">'+escHtml(msg)+'</p>':'')
+  +(heard?'<p class="mut">🎧 سمعتك تقول: <b>'+escHtml(heard)+'</b></p>':'')}
+function webGoldenHeard(t,isFinal){
+ if(!TS||TS.done||!TS.webFlat)return;
+ speechAlive();
+ const base=TS.webChunkBase;
+ const r=acceptPrefix(t,TS.webFlat.slice(base).map(x=>x.t),base===0);
+ const heard=bestAlt(t);TS.webHeard=heard;
+ if(!isFinal){
+  if(r.advance>(TS.webPartialBest||0))TS.webPartialBest=r.advance;
+  webGoldenSync(base+r.advance);drawGolden();
+  webGoldenStatus('',false,heard);return}
+ let adv=r.advance,wrong=r.wrong;
+ if((TS.webPartialBest||0)>adv){adv=TS.webPartialBest;wrong=false}
+ TS.webPos=base+adv;
+ if(wrong&&TS.webPos<TS.webFlat.length){
+  TS.webWrongAt=TS.webPos;TS.webErrAyahs[TS.webFlat[TS.webPos].ai]=1}
+ else if(TS.webWrongAt<TS.webPos)TS.webWrongAt=-1;
+ TS.webChunkBase=TS.webPos;TS.webPartialBest=0;
+ webGoldenSync();saveTasmeeLast();
+ if(TS.webPos>=TS.webFlat.length){webGoldenComplete(heard);return}
+ drawGolden();
+ if(wrong)webGoldenStatus('ليست الكلمة الصحيحة؛ لم نتجاوزها. حاول مرة أخرى.',true,heard);
+ else if(adv>0)webGoldenStatus('أحسنت، أكمل من الكلمة التالية…',false,heard);
+ else webGoldenStatus('أكمل من الكلمة نفسها…',false,heard)}
+function webGoldenComplete(heard){
+ webSRStop();TS.done=true;TS.goldenOn=false;TS.goldenData.complete=true;
+ if(!TS.scored){TS.scored=true;let ok=0,bad=0;
+  for(let ai=TS.from;ai<=TS.to;ai++){
+   if(TS.webErrAyahs[ai]){bad++;TS.idx=ai-1;markWeak()}else ok++}
+  TS.correct=ok;TS.wrong=bad;const st=tasmeeStats();
+  st.correct+=ok;st.wrong+=bad;st.points+=ok*10;logTasmeeDay(ok,bad);save()}
+ TS.idx=TS.to-1;saveTasmeeLast();drawGolden();
+ webGoldenStatus('',false,heard);
+ if($('tMsg'))$('tMsg').innerHTML='<p class="green big">🎉 أتممت التسميع — آيات متقنة: '+TS.correct+'، آيات تحتاج مراجعة: '+TS.wrong+'</p><button class="gold" style="width:100%" onclick="startTasmee()">🔁 إعادة التسميع</button>';
+ if(navigator.vibrate)navigator.vibrate(80)}
+function startWebGolden(){
+ if(!TS.webFlat)webGoldenInit();
+ if(TS.done)return;
+ TS.webChunkBase=TS.webPos;TS.webPartialBest=0;webGoldenSync();
+ if(!webSRClass()){TS.goldenOn=false;drawGolden();webGoldenStatus(WEB_SR_UNSUPPORTED,true);return}
+ TS.goldenOn=true;drawGolden();webGoldenStatus('',false);
+ webSRStart({onPartial:t=>webGoldenHeard(t,false),onFinal:t=>webGoldenHeard(t,true),
+  onError:(m,fatal)=>{if(fatal&&TS){TS.goldenOn=false;webGoldenSync();drawGolden()}webGoldenStatus(m,fatal)},
+  onState:function(){}})}
+
 function startGoldenSession(){if(!TS)return;TS.goldenOn=true;
  if(window.Android&&Android.startGoldenTasmee){Android.startGoldenTasmee(TS.s,TS.from,TS.to,JSON.stringify(QURAN[TS.s-1].ayahs.slice(TS.from-1,TS.to).map(a=>ayahWords(a[1]))));drawGolden()}
+ else if(IS_WEB)startWebGolden();
  else{TS.goldenOn=false;drawGolden();if($('gStatus'))$('gStatus').textContent='محرك التسميع الرسمي متاح في نسخة الأندرويد'}}
 function toggleGoldenMic(){if(!TS)return;
- if(TS.goldenOn){TS.goldenOn=false;if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();drawGolden()}
+ if(TS.goldenOn){TS.goldenOn=false;if(IS_WEB){webSRStop();webGoldenSync()}
+  if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();drawGolden();
+  if(IS_WEB)webGoldenStatus('توقّف الاستماع؛ ما أُنجز محفوظ، واضغط الميكروفون لتكمل.',false)}
  else startGoldenSession()}
 function toggleGoldenPeek(){if(!TS)return;TS.peek=!TS.peek;drawGolden()}
-function endGoldenSession(){if(!TS)return;TS.goldenOn=false;
+function endGoldenSession(){if(!TS)return;TS.goldenOn=false;if(IS_WEB)webSRStop();
  if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();tasmeeBackHome()}
 window.onGoldenListening=function(){if(TS){TS.goldenOn=true;const e=$('gStatus');if(e)e.textContent='نسمعك… اقرأ من حفظك'}};
 window.onGoldenError=function(msg){if(TS){TS.goldenOn=false;drawGolden();const e=$('gStatus');if(e)e.textContent='تعذر بدء التسميع — جرّب مرة أخرى';var dg=$('gDiag');if(dg)dg.textContent=msg}};
@@ -1147,7 +1268,7 @@ function nextTasmee(){stopMicHard();TS.idx++;TS.try=0;TS.pos=0;TS.forIdx=-1;TS.r
 /* voice tasmee: native SpeechRecognizer bridge (Android) / Web Speech fallback */
 let micOn=false,webRec=null,wantMic=false,restartTimer=null,lastSpeechAt=0,lastPartial='',lastPartialAt=0,micWatch=null;
 function speechAlive(){lastSpeechAt=Date.now()}
-function startMicWatch(){stopMicWatch();lastSpeechAt=Date.now();micWatch=setInterval(()=>{if(!wantMic||!TS||TS.done){stopMicWatch();return}if(Date.now()-lastSpeechAt>18000){speechAlive();if(window.Android&&Android.stopListening)Android.stopListening();restartMicSoon()}},3000)}
+function startMicWatch(){stopMicWatch();lastSpeechAt=Date.now();micWatch=setInterval(()=>{if(!wantMic||!TS||TS.done){stopMicWatch();return}if(Date.now()-lastSpeechAt>18000){speechAlive();if(IS_WEB){if(webSRWant&&webSRHandlers)webSRStart(webSRHandlers)}else{if(window.Android&&Android.stopListening)Android.stopListening();restartMicSoon()}}},3000)}
 function stopMicWatch(){if(micWatch){clearInterval(micWatch);micWatch=null}}
 /* v0.10: tasmee by ayah; long ayah in parts, accepted progressively */
 function ayahWords(ayah){const out=[];
@@ -1182,9 +1303,9 @@ else if(i<pos)out+='<span class="doneword">'+w+'</span> ';
 else if(i===pos)out+='<span class="nextslot">……</span> ';
 else out+='<span class="slotword">……</span> '});
 return out+'<span class="anum">﴿'+(TS.idx+1)+'﴾</span>'}
-let engineMode=localStorage.getItem('bayan_engine')||'google';
+let engineMode='google';try{engineMode=localStorage.getItem('bayan_engine')||'google'}catch(e){}
 function applyEngine(){refreshChunkUI()}
-function toggleEngine(){stopMicHard();engineMode=engineMode==='offline'?'google':'offline';localStorage.setItem('bayan_engine',engineMode);applyEngine();
+function toggleEngine(){stopMicHard();engineMode=engineMode==='offline'?'google':'offline';try{localStorage.setItem('bayan_engine',engineMode)}catch(e){};applyEngine();
 if($('tLive'))$('tLive').innerHTML='<p class="big">تم التبديل؛ اضغط الميكروفون واقرأ.</p>'}
 function micLabel(){return engineMode==='offline'?'🎙️ سمّع بصوتك — النموذج القرآني (دون إنترنت)':'🎙️ سمّع بصوتك'}
 function biasText(){return''} /* strict: no biasing, so a wrong word is heard as wrong */
@@ -1274,8 +1395,10 @@ if(!best||r.advance>best.advance||(r.advance===best.advance&&best.wrong&&!r.wron
 return best}
 function stopMicHard(){wantMic=false;stopMicWatch();if(restartTimer)clearTimeout(restartTimer);
 if(window.Android&&Android.stopListening)Android.stopListening();
+if(IS_WEB)webSRStop();
 if(webRec){try{webRec.stop()}catch(e){}}setMicUI(false)}
-function restartMicSoon(){if(restartTimer)clearTimeout(restartTimer);
+function restartMicSoon(){if(IS_WEB)return;/* مدير صوت الويب يعيد التشغيل بنفسه */
+if(restartTimer)clearTimeout(restartTimer);
 restartTimer=setTimeout(()=>{if(!wantMic||!TS||TS.done)return;
 if(nativeListen()){}
 else if(webRec){try{webRec.start()}catch(e){}}},60)}
@@ -1304,20 +1427,17 @@ return}
 wantMic=true;TS.emptyRestarts=0;setMicUI(true);startMicWatch();
 if($('tLive'))$('tLive').innerHTML='<p class="big">🎧 يستمع الآن… اقرأ على مهلك</p>';
 if(nativeListen()){}
-else{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){wantMic=false;setMicUI(false);if($('tLive'))$('tLive').innerHTML='<p class="red">التعرف على الصوت غير متاح في هذا المتصفح؛ استخدم تطبيق الأندرويد أو أزرار التحقق اليدوية.</p>';return}
-webRec=new SR();webRec.lang='ar-SA';webRec.interimResults=true;webRec.maxAlternatives=3;webRec.continuous=true;
-webRec.onresult=e=>{let fin='',part='';for(const r of e.results){if(r.isFinal)fin+=r[0].transcript+' ';else part+=r[0].transcript}
-if(part)onSpeechPartial(part);if(fin.trim())handleSpeechFinal(fin)};
-webRec.onerror=e=>onSpeechError(0,e.error||'');
-webRec.onend=()=>{if(wantMic&&TS&&!TS.done)restartMicSoon();else setMicUI(false)};
-try{webRec.start()}catch(e){wantMic=false;setMicUI(false)}}}
+else{if(!webSRClass()){wantMic=false;setMicUI(false);stopMicWatch();if($('tLive'))$('tLive').innerHTML='<p class="red big">'+WEB_SR_UNSUPPORTED+'</p>';return}
+webSRStart({onPartial:t=>onSpeechPartial(t),onFinal:t=>handleSpeechFinal(t),
+onError:(m,fatal)=>{if(fatal){wantMic=false;stopMicWatch();setMicUI(false)}
+ if($('tLive'))$('tLive').innerHTML='<p class="'+(fatal?'red ':'')+'big">'+escHtml(m)+'</p>'},
+onState:on=>{if(!on&&!wantMic)setMicUI(false)}})}}
 window.onSpeechPartial=function(t){speechAlive();if(AUTO.on){autoHeard(t,false);return}if(!TS||TS.done||TS.revealed)return;const now=Date.now();if(t===lastPartial||now-lastPartialAt<80)return;lastPartial=t;lastPartialAt=now;setupChunkState();
 const r=acceptPrefix(t,TS.words.slice(TS.pos),TS.pos===0);
 if(!r.wrong&&r.advance>(TS.partialBest||0)){TS.partialBest=r.advance;TS.partialHeard=r.heard||bestAlt(t)}
 const heard=r.heard||bestAlt(t);
 const a=$('tAyah');if(a)a.innerHTML=ayahDisplayHTML(TS.pos+r.advance);
-if($('tLive'))$('tLive').innerHTML='<p class="big">🎧 سمعتك تقول: <b>'+heard+'</b></p>'};
+if($('tLive'))$('tLive').innerHTML='<p class="big">🎧 سمعتك تقول: <b>'+escHtml(heard)+'</b></p>'};
 function bestAlt(t){const alts=String(t||'').split('\n').filter(x=>x.trim());return alts[0]||''}
 function handleSpeechFinal(t){speechAlive();if(AUTO.on){autoHeard(t,true);return}if(!TS||TS.done||TS.revealed)return;setupChunkState();
 if(!wordsOf(bestAlt(t)).length){if($('tLive'))$('tLive').innerHTML='<p class="big">🎧 سمعتك تقول: (لم يصلني كلام واضح) — أكمل القراءة</p>';if(wantMic)restartMicSoon();return}
@@ -1469,7 +1589,7 @@ function continueTasmee(){const last=S.tasmeeLast;
 if(!last){$('tSurah').value=1;tasmeeSurahChanged();$('tFrom').value=1;$('tTo').value=7}
 else{$('tSurah').value=last.s;tasmeeSurahChanged();$('tFrom').value=last.done?last.from:(last.idx+1);$('tTo').value=last.to}
 startTasmee()}
-function tasmeeBackHome(){document.body.classList.remove('gsession');stopAutoDetect();stopMicHard();if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();if(TS)TS.goldenOn=false;$('tasmeeSession').classList.add('hidden');$('tasmeeHome').classList.remove('hidden');renderTasmeeHome();drawWeak();window.scrollTo({top:0,behavior:'smooth'})}
+function tasmeeBackHome(){document.body.classList.remove('gsession');stopAutoDetect();stopMicHard();if(IS_WEB)webSRStop();if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();if(TS)TS.goldenOn=false;$('tasmeeSession').classList.add('hidden');$('tasmeeHome').classList.remove('hidden');renderTasmeeHome();drawWeak();window.scrollTo({top:0,behavior:'smooth'})}
 function buildAutoIndex(){if(AUTO.index)return AUTO.index;const map={};
 QURAN.forEach(s=>s.ayahs.forEach((a,i)=>{const ws=wordsOf(ayahPlain(s,i));
 ws.forEach((w,k)=>{(map[w]=map[w]||[]).push([s.n,i,k,ws])})}));
@@ -1491,14 +1611,12 @@ function toggleAutoDetect(){if(AUTO.on){stopAutoDetect();return}
 AUTO.on=true;AUTO.restarts=0;wantMic=true;startMicWatch();
 $('autoCard').classList.add('listening');$('autoStatus').textContent='يستمع الآن… اقرأ من أي موضع في القرآن';
 if(nativeListen())return;
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){stopAutoDetect();$('autoStatus').textContent='التعرف على الصوت غير متاح هنا؛ اختر السورة من القائمة';return}
-webRec=new SR();webRec.lang='ar-SA';webRec.interimResults=true;webRec.maxAlternatives=3;webRec.continuous=true;
-webRec.onresult=e=>{let fin='',part='';for(const r of e.results){if(r.isFinal)fin+=r[0].transcript+' ';else part+=r[0].transcript}
-if(part)autoHeard(part,false);if(fin.trim())autoHeard(fin,true)};
-webRec.onerror=e=>autoError(0,e.error||'');webRec.onend=()=>{if(AUTO.on)setTimeout(()=>{try{webRec.start()}catch(e){}},120)};
-try{webRec.start()}catch(e){stopAutoDetect()}}
+if(!webSRClass()){stopAutoDetect();$('autoStatus').textContent='التعرف على الصوت غير متاح في هذا المتصفح؛ يعمل في كروم، أو اختر السورة من القائمة';return}
+webSRStart({onPartial:t=>autoHeard(t,false),onFinal:t=>autoHeard(t,true),
+onError:(m,fatal)=>{if(fatal){stopAutoDetect();$('autoStatus').textContent=m}
+ else if(AUTO.on)$('autoStatus').textContent=m},onState:function(){}})}
 function stopAutoDetect(){AUTO.on=false;wantMic=false;stopMicWatch();
+if(IS_WEB)webSRStop();
 if(window.Android&&Android.stopListening)Android.stopListening();
 if(webRec){try{webRec.stop()}catch(e){}}
 const c=$('autoCard');if(c)c.classList.remove('listening');
@@ -1513,13 +1631,13 @@ toast('🎙️ '+QURAN[s-1].name+' — الآية '+a);
 $('tSurah').value=s;tasmeeSurahChanged();$('tFrom').value=a;
 $('tTo').value=Math.min(QURAN[s-1].ayahs.length,a+9);startTasmee();return}
 if(isFinal&&AUTO.on){AUTO.restarts++;
-if(AUTO.restarts<=12){setTimeout(()=>{if(AUTO.on&&!nativeListen()&&webRec){try{webRec.start()}catch(e){}}},120)}
+if(AUTO.restarts<=12){if(window.Android)setTimeout(()=>{if(AUTO.on)nativeListen()},120)}
 else{stopAutoDetect();$('autoStatus').textContent='لم أتعرف على الموضع بعد؛ اقرأ آية كاملة بصوت واضح أو اختر السورة'}}}
 function autoError(code,msg){if(!AUTO.on)return;
 if(code===9){stopAutoDetect();$('autoStatus').textContent='يحتاج التطبيق إلى إذن الميكروفون؛ اسمح به ثم حاول مرة أخرى';return}
 AUTO.restarts++;
 if(AUTO.restarts<=12){$('autoStatus').textContent='يستمع الآن… اقرأ من أي موضع في القرآن';
-setTimeout(()=>{if(AUTO.on&&!nativeListen()&&webRec){try{webRec.start()}catch(e){}}},180)}
+if(window.Android)setTimeout(()=>{if(AUTO.on)nativeListen()},180)}
 else{stopAutoDetect();$('autoStatus').textContent='تعذر الاستماع؛ تحقق من الميكروفون والإنترنت أو اختر السورة'}}
 
 /* azkar + hadith — sahih only; plan: +100 hadith each update */
@@ -1698,7 +1816,11 @@ if((S.undone[date]||[]).includes(t.id))return false;
 return (S.done[date]||[]).includes(t.id)||taskDerived(t,date)}
 function checkWird(){if($('todoBox'))drawTodo(true)}
 function checkAzkarSmart(){save();if($('todoBox'))drawTodo(true)}
-function syncPrayerCheck(){if(window.Android&&Android.setPrayerCheck)Android.setPrayerCheck(!!S.prayerCheck,S.lat,S.lon)}
+function webNotifyPermission(){try{if(IS_WEB&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+function webNotify(title,body){try{if(IS_WEB&&'Notification' in window&&Notification.permission==='granted')new Notification(title,{body:body,icon:'icon.png'})}catch(e){}}
+function syncPrayerCheck(fromUser){if(window.Android&&Android.setPrayerCheck)Android.setPrayerCheck(!!S.prayerCheck,S.lat,S.lon);
+else if(IS_WEB&&fromUser){if(S.prayerCheck){webNotifyPermission();toast('سيصلك تذكير «هل صليت؟» بعد الأذان بنصف ساعة ما دامت الصفحة مفتوحة؛ وفي الخلفية يعمل بتطبيق أندرويد')}
+else toast('أُوقف تذكير «هل صليت؟»')}}
 function pullPrayed(){try{if(window.Android&&Android.getPrayed){const csv=Android.getPrayed(today());
 const names=(csv||'').split(',').filter(Boolean);if(!names.length)return;
 const d=today();S.done[d]=S.done[d]||[];let changed=false;
@@ -1708,7 +1830,7 @@ function pushPrayed(){try{if(window.Android&&Android.setPrayed){const d=today(),
 S.tasks.forEach(t=>{if(t.link&&t.link.k==='prayer'&&taskChecked(t,d))names.push(t.link.name)});
 Android.setPrayed(d,names.join(','))}}catch(e){}}
 /* todo */
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){if(window.Android)return new Date().toISOString().slice(0,10);const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function linkOptions(sel){let h='<option value="auto">تلقائي من اسم المهمة</option><option value="">بدون ربط</option>';
 DHIKR.forEach(d=>{h+='<option value="dhikr:'+d.id+'">📿 '+d.name+'</option>'});
 h+='<option value="azkar:أذكار الصباح">🤲 أذكار الصباح</option><option value="azkar:أذكار المساء">🤲 أذكار المساء</option>';
@@ -1781,7 +1903,7 @@ const d=Math.floor((date-new Date(date.getFullYear(),0,0))/864e5);
 const decl=-23.44*Math.cos(rad*360/365*(d+10));
 function ha(angle){const c=(Math.sin(rad*angle)-Math.sin(rad*lat)*Math.sin(rad*decl))/(Math.cos(rad*lat)*Math.cos(rad*decl));
 return Math.acos(Math.max(-1,Math.min(1,c)))/rad/15}
-const noon=12-lon/15+3; /* KSA UTC+3 */
+const noon=12-lon/15+(window.Android?3:-date.getTimezoneOffset()/60); /* أندرويد: السعودية UTC+3؛ الويب: منطقة جهازك الزمنية */
 const fajr=noon-ha(-18.5),sun=noon-ha(-0.833),magh=noon+ha(-0.833);
 const asr=noon+ha(Math.atan(1/(1+Math.tan(rad*Math.abs(lat-decl))))/rad);
 return[['الفجر',fajr],['الشروق',sun],['الظهر',noon+0.05],['العصر',asr],['المغرب',magh],['العشاء',magh+1.5]]}
@@ -1796,24 +1918,47 @@ const rs=Math.max(0,Math.floor(remain)),cd=String(Math.floor(rs/3600)).padStart(
 const clk=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
 [['prayers',cells],['prayers2',cells],['nextPrayer',nextTxt],['nextPrayer2',nextTxt],['pCount','المتبقي '+cd],['pCount2','المتبقي '+cd],['pClock',clk],['pClock2',clk]].forEach(([id,v])=>{const e=$(id);if(e){if(id.startsWith('prayers'))e.innerHTML=v;else e.textContent=v}})}
 setInterval(drawPrayers,1000);
-function geo(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{S.lat=p.coords.latitude;S.lon=p.coords.longitude;save();$('locName').textContent='(موقعك)';drawPrayers();qiblaTxt();syncAdhan();syncPrayerCheck();syncFajrAlarm()})}
+function geo(){if(!navigator.geolocation){toast('تحديد الموقع غير متاح في هذا المتصفح؛ المواقيت على جازان افتراضيًا');return}
+navigator.geolocation.getCurrentPosition(p=>{S.lat=p.coords.latitude;S.lon=p.coords.longitude;save();$('locName').textContent='(موقعك)';drawPrayers();qiblaTxt();syncAdhan();syncPrayerCheck();syncFajrAlarm();toast('📍 حُدّث موقعك وحُسبت المواقيت والقبلة عليه')},
+e=>toast(e&&e.code===1?'لم يُسمح بالموقع؛ اسمح به من إعدادات المتصفح أو تبقى المواقيت على جازان افتراضيًا':'تعذّر تحديد الموقع؛ حاول مرة أخرى'),
+{timeout:12000,maximumAge:300000})}
 function qiblaBearing(){const rad=Math.PI/180,kaaba=[21.4225,39.8262];
 const y=Math.sin(rad*(kaaba[1]-S.lon)),x=Math.cos(rad*S.lat)*Math.tan(rad*kaaba[0])-Math.sin(rad*S.lat)*Math.cos(rad*(kaaba[1]-S.lon));
 return (Math.atan2(y,x)/rad+360)%360}
 function qiblaTxt(){$('qiblaTxt').textContent='اتجاه القبلة: '+Math.round(qiblaBearing())+'° من الشمال';$('needle').style.transform='rotate('+qiblaBearing()+'deg)'}
-function qibla(){qiblaTxt();if(window.DeviceOrientationEvent)window.addEventListener('deviceorientation',e=>{
-const h=e.webkitCompassHeading??(360-(e.alpha||0));$('needle').style.transform='rotate('+(qiblaBearing()-h)+'deg)'})}
+let qiblaListening=false;
+function qibla(){qiblaTxt();
+const listen=()=>{if(qiblaListening)return;qiblaListening=true;
+window.addEventListener('deviceorientation',e=>{
+const h=(e.webkitCompassHeading!=null)?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);
+if(h==null||isNaN(h))return;
+$('needle').style.transform='rotate('+(qiblaBearing()-h)+'deg)'})};
+if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){
+DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')listen();
+else $('qiblaTxt').textContent='اتجاه القبلة: '+Math.round(qiblaBearing())+'° من الشمال — لم يُسمح بالبوصلة، فوجّه أعلى الهاتف نحو الشمال ثم أدره بهذه الدرجة'}).catch(()=>{})}
+else if(window.DeviceOrientationEvent)listen();
+else $('qiblaTxt').textContent='اتجاه القبلة: '+Math.round(qiblaBearing())+'° من الشمال — لا بوصلة في هذا الجهاز'}
 function playAdhan(){if(window.Android&&Android.testAdhan){Android.testAdhan();$('adhanState').textContent='🔊 الأذان يعمل الآن (من داخل التطبيق، دون إنترنت)'}else{const au=$('audio');au.src='adhan.mp3';au.play().then(()=>{$('adhanState').textContent='🔊 الأذان يعمل الآن'}).catch(()=>{$('adhanState').textContent='تعذّر التشغيل'})}}
 function stopAdhan(){if(window.Android&&Android.stopAdhanNative)Android.stopAdhanNative();const au=$('audio');au.pause();au.currentTime=0;$('adhanState').textContent=''}
 let lastAdhanMin='';
-function syncAdhan(){if(window.Android&&Android.setAdhan){const nx=Android.setAdhan(!!S.adhanAuto,S.lat,S.lon);$('adhanState').textContent=S.adhanAuto?('✅ الأذان التلقائي مفعّل — الأذان القادم: '+nx):'الأذان التلقائي متوقف'}}
+function syncAdhan(){if(window.Android&&Android.setAdhan){const nx=Android.setAdhan(!!S.adhanAuto,S.lat,S.lon);$('adhanState').textContent=S.adhanAuto?('✅ الأذان التلقائي مفعّل — الأذان القادم: '+nx):'الأذان التلقائي متوقف'}
+else if(IS_WEB){$('adhanState').textContent=S.adhanAuto?'✅ الأذان التلقائي مفعّل ما دامت هذه الصفحة مفتوحة — وفي الخلفية يعمل بتطبيق أندرويد':'الأذان التلقائي متوقف';
+if(S.adhanAuto)webNotifyPermission()}}
 setInterval(()=>{if(!S.adhanAuto)return;const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
 if(hm===lastAdhanMin)return;
 const hit=prayerTimes(S.lat,S.lon,now).filter(p=>p[0]!=='الشروق').find(p=>fmt(p[1])===hm);
-if(hit){lastAdhanMin=hm;$('adhanState').textContent='حان وقت '+hit[0];playAdhan()}},20000);
+if(hit){lastAdhanMin=hm;$('adhanState').textContent='حان وقت '+hit[0];webNotify('حان وقت '+hit[0],'البيان — مواقيت الصلاة');playAdhan()}},20000);
 /* fajr alarm */
 let alarmInt=null,alarmAudio=null;
-function syncFajrAlarm(){if(window.Android&&Android.setFajrAlarm){const nx=Android.setFajrAlarm(!!S.fajrAuto,S.fajrOffset||0,S.lat,S.lon);$('alarmState').textContent=S.fajrAuto?('✅ منبه الفجر مفعّل — سيرنّ تلقائيًا الساعة '+nx+' بصوت واهتزاز، ولا يتوقف إلا بصورة الحوض'):'منبه الفجر متوقف'}}
+function syncFajrAlarm(){if(window.Android&&Android.setFajrAlarm){const nx=Android.setFajrAlarm(!!S.fajrAuto,S.fajrOffset||0,S.lat,S.lon);$('alarmState').textContent=S.fajrAuto?('✅ منبه الفجر مفعّل — سيرنّ تلقائيًا الساعة '+nx+' بصوت واهتزاز، ولا يتوقف إلا بصورة الحوض'):'منبه الفجر متوقف'}
+else if(IS_WEB&&!alarmInt){const f=fmt(prayerTimes(S.lat,S.lon,new Date())[0][1]+(S.fajrOffset||0)/60);
+$('alarmState').textContent=S.fajrAuto?('✅ منبه الفجر مفعّل ما دامت هذه الصفحة مفتوحة — سيرنّ الساعة '+f+' بصوت واهتزاز، ولا يتوقف إلا بصورة الحوض؛ وفي الخلفية يعمل بتطبيق أندرويد'):'منبه الفجر متوقف';
+if(S.fajrAuto)webNotifyPermission()}}
+let lastFajrMin='',lastCheckMin='';
+setInterval(()=>{if(!IS_WEB)return;const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+if(S.fajrAuto&&hm!==lastFajrMin&&fmt(prayerTimes(S.lat,S.lon,now)[0][1]+(S.fajrOffset||0)/60)===hm){lastFajrMin=hm;webNotify('منبه الفجر','حان وقت الفجر — صوّر حوض الوضوء لإيقاف المنبه');ring()}
+if(S.prayerCheck&&hm!==lastCheckMin){const hit=prayerTimes(S.lat,S.lon,now).filter(p=>p[0]!=='الشروق').find(p=>fmt(p[1]+0.5)===hm);
+if(hit){lastCheckMin=hm;toast('🕌 هل صليت '+hit[0]+'؟');webNotify('هل صليت؟','مرت نصف ساعة على أذان '+hit[0])}}},20000);
 window.ring=ring;function testAlarm(){ring()}
 function fingerprint(video){const crops=[[0,0,1,1],[.12,.08,.76,.84],[.22,.15,.56,.7],[0,.18,1,.82]];const W=video.videoWidth||32,H=video.videoHeight||32;
 return{v:2,crops:crops.map(cr=>{const c=document.createElement('canvas');c.width=32;c.height=32;const x=c.getContext('2d');
@@ -1828,9 +1973,11 @@ const corr=(da&&db)?num/Math.sqrt(da*db):0;
 const cd=Math.sqrt(a.col.reduce((s,v,i)=>s+(v-b.col[i])*(v-b.col[i]),0))/441;
 let sc=Math.pow(Math.max(0,corr),1.3)*88+(1-cd)*12;if(corr<.45)sc=Math.min(sc,45);return Math.round(Math.max(0,Math.min(100,sc)))}
 let enrollMode=false;
-function openCam(btn){navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(st=>{
+function openCam(btn){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة في هذا المتصفح؛ جرّب كروم أو تطبيق أندرويد');return}
+navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(st=>{
 $('cam').srcObject=st;$('cam').classList.remove('hidden');$('snapBtn').classList.remove('hidden');
-$('snapBtn').textContent=btn}).catch(()=>toast('⚠️ تعذّر فتح الكاميرا'))}
+$('snapBtn').textContent=btn}).catch(e=>toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')
+?'⚠️ لم يُسمح بالكاميرا؛ اسمح بها من إعدادات المتصفح ثم حاول مرة أخرى':'⚠️ تعذّر فتح الكاميرا'))}
 function enrollRef(){enrollMode='enroll';
 $('alarmState').innerHTML='وجّه الكاميرا إلى حوض الوضوء كاملًا من الأعلى، ثم اضغط زر الالتقاط لحفظه';
 openCam('📸 التقاط وحفظ صورة حوضي')}
@@ -1844,13 +1991,22 @@ $('refState').innerHTML=n?'<span class="green">✅ حوضك مسجل ('+n+' '+(n
 :'<span class="mut">لم يُسجَّل حوض بعد — يعمل التعرف العام على علامات الحوض فقط</span>'}
 function bestMatch(video){const refs=S.sinkRefs||[];if(!refs.length)return 0;
 const fp=fingerprint(video);let best=0;for(const r of refs)for(const a of fpList(fp))for(const b of fpList(r))best=Math.max(best,matchScore(a,b));return best}
+function stopWebAlarm(){clearInterval(alarmInt);alarmInt=null;
+if(alarmAudio){try{alarmAudio.pause()}catch(e){}alarmAudio=null}
+if(navigator.vibrate)navigator.vibrate(0);stopCam();
+$('alarmState').innerHTML='<span class="green big">✅ أُوقف المنبه — تقبل الله</span>'}
 function ring(){show('tools');$('alarmState').innerHTML='<b class="red">⏰ حان وقت الفجر! صوّر حوض الوضوء لإيقاف المنبه</b>';
 if(window.Android&&Android.testFajrAlarm)Android.testFajrAlarm();
+else if(IS_WEB){try{if(alarmAudio)alarmAudio.pause();alarmAudio=new Audio('adhan.mp3');alarmAudio.loop=true;
+alarmAudio.play().catch(()=>{})}catch(e){}}
 if(navigator.vibrate)navigator.vibrate([700,300,700,300,1200]);
 if(alarmInt)clearInterval(alarmInt);
 alarmInt=setInterval(()=>{if(navigator.vibrate)navigator.vibrate([700,300,700])},2500);
-navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(st=>{
-$('cam').srcObject=st;$('cam').classList.remove('hidden');$('snapBtn').classList.remove('hidden');$('snapBtn').textContent='📸 التقطت صورة حوض الوضوء — إيقاف'}).catch(()=>{$('snapBtn').classList.remove('hidden')})}
+if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)
+navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(st=>{
+$('cam').srcObject=st;$('cam').classList.remove('hidden');$('snapBtn').classList.remove('hidden');$('snapBtn').textContent='📸 التقطت صورة حوض الوضوء — إيقاف'})
+.catch(()=>{if(IS_WEB)$('alarmState').innerHTML='<b class="red">⏰ حان وقت الفجر! تعذّرت الكاميرا، فلا يمكن التحقق من الحوض هنا.</b><br><button class="gold" onclick="stopWebAlarm()">إيقاف المنبه</button>'});
+else if(IS_WEB)$('alarmState').innerHTML='<b class="red">⏰ حان وقت الفجر! الكاميرا غير متاحة في هذا المتصفح.</b><br><button class="gold" onclick="stopWebAlarm()">إيقاف المنبه</button>'}
 function sinkScoreRegion(video,sx,sy,sw,sh){const c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d');
 x.drawImage(video,sx,sy,sw,sh,0,0,96,96);const d=x.getImageData(0,0,96,96).data;
 let white=0,bright=0,darkCenter=0,centerN=0,edgeTop=0,topN=0,lowSat=0,n=96*96;
@@ -1893,8 +2049,11 @@ if(r&&!r.error&&(!model||(r.washbasin||0)>(model.washbasin||0)))model=r;}}}catch
 const wash=model&&!model.error?Math.round((model.washbasin||0)*100):0;
 const bath=model&&!model.error?Math.round(((model.bathtub||0)+(model.toilet||0))*100):0;
 const hasRef=(S.sinkRefs||[]).length>0;
-const ok=(wash>=45)||(wash>=25&&bestG>=35)||(wash>=12&&hasRef&&bestM>=65)||(hasRef&&bestM>=78&&bestG>=40);
-const detail='نموذج الحوض '+wash+'٪'+(bath?'، حمّام '+bath+'٪':'')+'، العلامات '+bestG+'٪'+((S.sinkRefs||[]).length?'، ومطابقة حوضك '+bestM+'٪':'');
+/* الويب: لا نموذج تصنيف على الجهاز، فيُعتمد على علامات الحوض ومطابقة حوضك المسجل */
+const ok=IS_WEB?(bestG>=48||(hasRef&&bestM>=65&&bestG>=30)||(hasRef&&bestM>=80))
+:((wash>=45)||(wash>=25&&bestG>=35)||(wash>=12&&hasRef&&bestM>=65)||(hasRef&&bestM>=78&&bestG>=40));
+const detail=IS_WEB?('علامات الحوض '+bestG+'٪'+(hasRef?'، ومطابقة حوضك '+bestM+'٪':''))
+:('نموذج الحوض '+wash+'٪'+(bath?'، حمّام '+bath+'٪':'')+'، العلامات '+bestG+'٪'+((S.sinkRefs||[]).length?'، ومطابقة حوضك '+bestM+'٪':''));
 if(mode==='enroll'){S.sinkRefs=S.sinkRefs||[];for(const fp of enrollFps)S.sinkRefs.push(fp);
 if(S.sinkRefs.length>8)S.sinkRefs=S.sinkRefs.slice(-8);save();stopCam();refState();
 $('alarmState').innerHTML='<span class="green big">✅ حُفظت صورة حوضك ('+S.sinkRefs.length+')</span><br><span class="mut">'+detail+' — سُجّلت لقطات متعددة تلقائيًا، جرّب التعرف الآن</span>';return}
@@ -1904,14 +2063,16 @@ $('alarmState').innerHTML=ok?'<span class="green big">✅ تم التعرف عل
 if(!ok){$('alarmState').innerHTML='<b class="red">⏰ ليست صورة حوض وضوء واضحة</b><br><span class="mut">'+detail+' — صوّر الحوض كاملًا من الأعلى مع الحنفية وحاول مرة أخرى</span>';
 $('snapBtn').textContent='📸 التقطت صورة حوض الوضوء — إيقاف';
 if(navigator.vibrate)navigator.vibrate([400,200,400]);return}
-clearInterval(alarmInt);alarmInt=null;if(window.Android&&Android.stopFajrAlarm)Android.stopFajrAlarm();if(navigator.vibrate)navigator.vibrate(0);stopCam();
+clearInterval(alarmInt);alarmInt=null;if(alarmAudio){try{alarmAudio.pause()}catch(e){}alarmAudio=null}if(window.Android&&Android.stopFajrAlarm)Android.stopFajrAlarm();if(navigator.vibrate)navigator.vibrate(0);stopCam();
 $('alarmState').innerHTML='<span class="green big">✅ تقبل الله — صلاة الفجر خير من النوم</span><br><span class="mut">'+detail+'</span>'};
 grab()}
 function supportApp(){const txt='📖 تطبيق البيان — مصحف وأذكار ومواقيت وتسميع، صدقة جارية عن روح والدي رحمه الله\nhttps://mohamedsaad225.github.io/albayan/';
-if(window.Android&&Android.share)Android.share(txt);
-else if(navigator.share)navigator.share({title:'البيان',text:txt});
-else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>$('supportState').textContent='✅ نُسخ رابط التطبيق، ألصقه وأرسله لمن تشاء');
-$('supportState').textContent='جزاك الله خيرًا 🤲'}
+if(window.Android&&Android.share){Android.share(txt);$('supportState').textContent='جزاك الله خيرًا 🤲'}
+else if(navigator.share){navigator.share({title:'البيان',text:txt}).then(()=>$('supportState').textContent='جزاك الله خيرًا 🤲').catch(()=>{})}
+else if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(()=>$('supportState').textContent='✅ نُسخ رابط التطبيق، ألصقه وأرسله لمن تشاء — جزاك الله خيرًا 🤲')
+.catch(()=>$('supportState').textContent='انسخ هذا الرابط وأرسله لمن تشاء: https://mohamedsaad225.github.io/albayan/')}
+else $('supportState').textContent='انسخ هذا الرابط وأرسله لمن تشاء: https://mohamedsaad225.github.io/albayan/'}
 /* sideways page flip */
 let touchX=null,touchY=null;
 document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('#rollbar,.drawer,.modal,input,select,nav')){touchX=null;return}touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});
@@ -1958,6 +2119,31 @@ widgetPreview();
 $('adhanAuto').checked=!!S.adhanAuto;refState();syncAdhan();syncPrayerCheck();pullPrayed();pullWidgetTasbeeh();drawTodo();drawDhikrList();drawT();fontSet(S.fs);
 $('fajrAuto').checked=!!S.fajrAuto;$('fajrOffset').value=S.fajrOffset||0;syncFajrAlarm();
 curPage=(S.mark&&S.mark.page)||(S.bookmark&&S.bookmark.page)||1;show('reader');renderPage();
+/* نسخة الويب: ما لا يعمل إلا في أندرويد يُقال صراحة ويُعطَّل، بدل زر صامت */
+function webAdapt(){
+ if(!IS_WEB)return;
+ const intro=$('tasmeeIntro');
+ if(intro)intro.textContent='الصفحة كاملة أمامك والكلمات مخفية؛ اقرأ من حفظك وستظهر كلمة كلمة: الصحيحة خضراء والخاطئة حمراء. في نسخة الويب يعمل التسميع بتعرف متصفح كروم على الصوت (يحتاج إنترنت وإذن الميكروفون)، وهو غير متاح في سفاري على آيفون ولا فايرفوكس؛ والمحرك الرسمي دون إنترنت في تطبيق أندرويد.';
+ const credit=document.querySelector('.gcredit');
+ if(credit)credit.innerHTML='التسميع في نسخة الويب بتعرف متصفح كروم على الصوت. <b>Golden Quran Tasmee Engine 0.4.6</b> الرسمي مفتوح المصدر يعمل دون إنترنت في تطبيق أندرويد — الكود Unlicense، ونموذج الصوت CC BY-SA 4.0، ونص المصحف مشتق من Tanzil (CC BY 3.0).';
+ const diag=$('asrDiag');
+ if(diag)diag.textContent=webSRClass()?'التعرف على الصوت متاح في هذا المتصفح؛ اضغط بدء التسميع واسمح بالميكروفون.':'التعرف على الصوت غير متاح في هذا المتصفح؛ جرّب كروم على أندرويد أو الحاسوب.';
+ const bb=$('batteryBtn');
+ if(bb){bb.disabled=true;bb.style.opacity='.55';bb.textContent='🔋 العمل في الخلفية متاح في تطبيق أندرويد فقط'}
+ const wn=$('widgetNote');
+ if(wn)wn.textContent='📱 ويدجت الشاشة الرئيسية متاح في تطبيق أندرويد فقط؛ في نسخة الويب ترى المواقيت والعدّاد هنا في الصفحة.';
+ const wb=$('widgetBox');
+ if(wb){wb.style.opacity='.55';wb.querySelectorAll('button,input').forEach(el=>el.disabled=true);
+  const note=document.createElement('p');note.className='mut';
+  note.textContent='تخصيص الويدجت متاح في تطبيق أندرويد فقط.';
+  wb.insertBefore(note,wb.firstChild)}
+ const sn=$('secureNote');
+ if(sn)sn.textContent='في نسخة الويب: تمنع تحديد النص ونسخه. أما منع لقطات الشاشة وتسجيلها فمتاح في تطبيق أندرويد فقط.';
+ const vl=$('versionLbl');if(vl)vl.textContent='البيان v1.0.7 — نسخة الويب';
+ if(!webSRClass()){const as=$('autoStatus');
+  if(as)as.textContent='التعرف الصوتي غير متاح في هذا المتصفح؛ يعمل في كروم، أو اختر السورة من القائمة'}}
+webAdapt();
+
 </script><div id="toast" role="status" onclick="hideToast()"></div>
 <script>
 let _toastT=null;
@@ -2025,6 +2211,7 @@ window.alert=function(msg){toast(msg)};
  /* anti copy-paste outside form fields */
  ['contextmenu','copy','cut','selectstart','dragstart'].forEach(function(ev){
    document.addEventListener(ev,function(e){
+     try{if(localStorage.getItem('bayanSecure')==='0')return}catch(_){}
      if(e.target.closest&&e.target.closest('input,textarea,select'))return;
      e.preventDefault();
    },true);});
