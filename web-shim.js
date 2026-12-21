@@ -1,4 +1,4 @@
-/* AlBayan web shim v104: browser implementations of the Android bridge.
+/* AlBayan web shim v138: browser implementations of the Android bridge.
    Honest limits: adhan/iqama/Fajr/reminders run while the page is open
    (browsers cannot ring reliably in background); tasmee uses Web Speech
    (Chrome/Edge); sink photo uses the in-page fingerprint match. */
@@ -136,7 +136,7 @@ function cacheVoice(id,url){
  .then(function(b){
   voiceCache[id]=URL.createObjectURL(b);
   var ready=LS('bayanWebVoices',{});ready[id]=1;LSW('bayanWebVoices',ready);
-  if(window.caches){caches.open('albayan-voices-v104').then(function(c){c.put('voice:'+id,new Response(b))}).catch(function(){})}
+  if(window.caches){caches.open('albayan-voices-v138').then(function(c){c.put('voice:'+id,new Response(b))}).catch(function(){})}
   return true;
  });
 }
@@ -348,7 +348,7 @@ window.Android={
     return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()})
     .then(function(b){
      size+=b.size;done++;urls.push(URL.createObjectURL(b));
-     if(window.caches)caches.open('albayan-audio-v104').then(function(c){c.put(key+':'+ayah,new Response(b))}).catch(function(){});
+     if(window.caches)caches.open('albayan-audio-v138').then(function(c){c.put(key+':'+ayah,new Response(b))}).catch(function(){});
      if(window.onAudioDownloadProgress)window.onAudioDownloadProgress(done,count,size);
     });
    });
@@ -381,4 +381,11 @@ window.Android={
  }
 };
 window.__bayanWeb=true;
+/* v138 additions: honest web limits */
+if(window.Android){
+ Android.setTasmeeRecording=Android.setTasmeeRecording||function(){};
+ Android.shareTasmeeRecording=Android.shareTasmeeRecording||function(){};
+ Android.deleteTasmeeRecording=Android.deleteTasmeeRecording||function(){};
+ Android.pickFajrTone=Android.pickFajrTone||function(){};
+}
 })();

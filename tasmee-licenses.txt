@@ -1,17 +1,23 @@
 Al Bayan tasmee attribution
 
-Golden Quran Tasmee Engine 0.4.6
-Source: https://github.com/Golden-Quran/tasmee-engine
-Android artifact: org.goldenquran:tasmee-engine:0.4.6 (Maven Central)
-
-Code licence: The Unlicense (public domain dedication).
-Model weights licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
-Credit: Golden Quran / Golden-Quran Tasmee Engine model.
-A changed or retrained model must remain CC BY-SA 4.0.
-
-Quran text data: derived from the Tanzil Project Uthmani text, CC BY 3.0.
-Credit: Tanzil Project (https://tanzil.net).
-
-Al Bayan design and interface are separate from the Golden Quran app; no Golden Quran app assets or branding are used.
-
 Sink recognition: EfficientNet-Lite0 image classifier (MediaPipe/LiteRT, Apache-2.0) and TensorFlow Lite runtime (Apache-2.0), run on-device.
+
+Golden Quran Tasmee Engine 0.4.9
+Source: https://github.com/Golden-Quran/tasmee-engine
+Android artifact: org.goldenquran:tasmee-engine:0.4.9 (Maven Central)
+Code licence: The Unlicense (public domain).
+Model weights (wasl-e31): CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/
+Expected-phoneme span data built from the Tanzil Uthmani text,
+CC BY 3.0, Tanzil Project (https://tanzil.net).
+Audio never leaves the device.
+
+
+Madina Mushaf text (v124)
+Text: King Fahd Glorious Quran Printing Complex (KFGQPC),
+UthmanicHafs v3.0 package (UthmanicHafs-v-3.0.docx,
+sha256 cdec7341b7c684e7b8dd469c4b68988914d2784e924c7e6cbb9cb4b57c24f013),
+obtained via the quran-text dataset (CC BY 4.0; attribution waived
+for in-product use). The Quran text itself remains under KFGQPC
+terms. Font: KFGQPC HAFS Uthmanic Script, King Fahd Complex,
+unmodified (see mushaf-font-license.txt).

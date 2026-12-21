@@ -15,7 +15,7 @@
  if(!(scale>=0.6&&scale<=1.4))scale=1;
  scale=Math.round(scale*20)/20;
  window.__mfsScale88=scale;
- window.__rows88=function(){return Math.max(10,Math.round(17/(window.__mfsScale88||1)))};
+ window.__rows88=function(){return 15}; /* v127: official Madina lines at every size */
 
  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
  function fixedFs(){
@@ -77,16 +77,14 @@
    s.ayahs.forEach(function(a,i){
     var printed=a[5],juz=a[6];
     if(!printedFirstAyah[printed])printedFirstAyah[printed]={s:s.n,a:i+1};
-    if(lastJuz!==null&&juz!==lastJuz){
-     tokens.push({head:1,s:s.n,i:i,printed:printed,juz:juz,
-      html:'<span class="juzmark">الجزء '+arNum(juz)+'</span>'});
-    }
+    /* v123: juz/hizb/rub text lives in the top header only - no
+       inline juz banner between ayahs at any size (۞ stays inline). */
     lastJuz=juz;
     if(i===0){
      tokens.push({head:1,s:s.n,i:i,printed:printed,juz:juz,
       html:'<div class="surahhead">'+s.name+'</div>'});
      if(s.n!==9&&s.n!==1)tokens.push({head:1,s:s.n,i:i,printed:printed,juz:juz,
-      html:'<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>'});
+      html:'<div class="bism">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>'});
     }
     var plain=[];
     ayahPlain(s,i).split(/\s+/).filter(function(x){return x.length})
@@ -101,14 +99,27 @@
     var rub=(typeof rubMark==='function')?rubMark(s,i):'';
     ayahToken[s.n+':'+(i+1)]=tokens.length;
     plain.forEach(function(w,wi){
-     var unit=wUnit(w),prefix='',suffix='';
-     if(wi===0&&rub){prefix=rub;unit+=wUnit('۞')+spaceUnit;}
+     /* v123: display parity with the default page - alif-madda
+        (ala'/bil-akhira), pause marks zero-width above the word,
+        ayah number inside its medallion - and unit widths measured
+        on what is actually rendered (pause mark 0, medallion fixed
+        0.87em incl. margins, rub star 0.61em). */
+     var pm=w.match(/^(.*?)\s+([\u06D6-\u06DC]+)$/);
+     var base=pm?pm[1]:w, mark=pm?pm[2]:'';
+     var shown=base;
+     var unit=wUnit(shown.replace(/[\u06D6-\u06DC\u06E9]+$/,'')),prefix='',suffix='';
+     var plainHtml=esc(shown).replace(/([\u06D6-\u06DC\u06E9]+)$/,'<span class="pmark124">$1</span>')
+       +(mark?'<span class="pmark124">'+mark+'</span>':'');
+     var tjHtml=tj?tj[wi].replace(/\u0621\u064E\u0627/g,'\u0622')
+       .replace(/([^\s<>])([\u06D6-\u06DC])(?=\s|<|$)/g,
+        '$1<span class="pmark124">$2</span>'):null;
+     if(wi===0&&rub){prefix=rub;unit+=0.61+0.30;}
      if(wi===plain.length-1){
-      suffix=' <span class="anum"><b>'+arNum(i+1)+'</b></span>';
-      unit+=spaceUnit+(0.42+0.30*String(i+1).length);
+      suffix=' <span class="anum"><b>۝'+arNum(i+1)+'</b></span>';
+      unit+=0.30+0.87;
      }
      tokens.push({head:0,s:s.n,i:i,printed:printed,juz:juz,unit:unit,
-      html:(tj?tj[wi]:esc(w)),plainHtml:esc(w),prefix:prefix,suffix:suffix});
+      html:(tjHtml||plainHtml),plainHtml:plainHtml,prefix:prefix,suffix:suffix});
     });
    });
   });
@@ -118,46 +129,51 @@
  /* ---------- pagination at the current scale / width ---------- */
  var pages=null,pagesKey='';
  function paginate(){
+  /* v127: no re-pagination ever - the printed page/line layout is
+     fixed; font size only scales the type on the official lines. */
+  pages=null;pagesKey='';return null;
   var sc=window.__mfsScale88||1;
   if(sc===1){pages=null;pagesKey='';return null;}
   var W=bodyW(),fs=fixedFs()*sc,R=window.__rows88();
   var key=sc.toFixed(2)+'x'+Math.round(W);
   if(pages&&pagesKey===key)return pages;
   buildTokens();
-  var sp=spaceUnit*fs,cap=W*0.995;
-  /* greedy lines */
-  var lines=[],line=[],lineW=0;
-  function flush(){if(line.length){lines.push(line);line=[];lineW=0;}}
-  tokens.forEach(function(t,idx){
-   if(t.head){flush();lines.push([idx]);return;}
-   var w=t.unit*fs;
-   if(line.length&&lineW+sp+w>cap)flush();
-   lineW+=(line.length?sp:0)+w;line.push(idx);
-  });
-  flush();
-  /* pages of exactly R lines; a header never ends a page */
+  /* v123: pack each page by total width budget, not greedy lines.
+     Greedy line packing left up to a whole word of slack at every
+     line end; the typesetter then spread that slack into the word
+     gaps (the ugly stretched justification at large sizes). With a
+     page budget the typesetter's DP balances near-target gaps on
+     every line. A header costs one full row; every word costs its
+     rendered width plus one target gap. The reserve absorbs
+     word indivisibility so no row needs to overflow. */
+  var rowEm=W/fs,budget=R*rowEm*0.955;
   pages=[];
-  var cur=[];
-  function pushPage(ls){
-   if(!ls.length)return;
-   var start=ls[0][0],end=ls[ls.length-1][ls[ls.length-1].length-1];
+  var curStart=0,curCost=0,curHeads=0;
+  function pushPage(start,end){
+   if(end<start)return;
    var first=null;
    for(var k=start;k<=end;k++){if(!tokens[k].head){first=tokens[k];break;}}
    if(!first)first=tokens[start];
-   pages.push({start:start,end:end,lines:ls.length,
+   pages.push({start:start,end:end,lines:R,
     s:first.s,i:first.i,printedFirst:tokens[start].printed,
     printedLast:tokens[end].printed,juz:first.juz});
   }
-  lines.forEach(function(ln){
-   cur.push(ln);
-   if(cur.length>=R){
-    var carry=[];
-    while(cur.length>1&&tokens[cur[cur.length-1][0]].head)
-     carry.unshift(cur.pop());
-    pushPage(cur);cur=carry;
+  tokens.forEach(function(t,idx){
+   var cost=t.head?rowEm:(t.unit+0.30);
+   if(idx>curStart&&curCost+cost>budget){
+    /* a header never ends a page: carry trailing headers over */
+    var end=idx-1,carryStart=idx;
+    while(end>curStart&&tokens[end].head){carryStart=end;end--;}
+    pushPage(curStart,end);
+    curStart=carryStart;curCost=0;curHeads=0;
+    for(var k=curStart;k<idx;k++){
+     curCost+=tokens[k].head?rowEm:(tokens[k].unit+0.30);
+     if(tokens[k].head)curHeads++;
+    }
    }
+   curCost+=cost;if(t.head)curHeads++;
   });
-  pushPage(cur);
+  pushPage(curStart,tokens.length-1);
   pagesKey=key;
   return pages;
  }
@@ -228,7 +244,7 @@
   var surah=QURAN[p.s-1];
   return {h:h,first:[surah,p.i],printedFirst:p.printedFirst,
    printedLast:p.printedLast,
-   headLabel:'صفحة '+printedLabel(p),footLabel:printedLabel(p),
+   headLabel:(typeof rubLabel106==='function'?rubLabel106(surah,p.i):''),footLabel:printedLabel(p),
    surahName:surah.name,juz:p.juz};
  };
  window.__underHTML88=function(pg){
@@ -289,14 +305,14 @@
   window.__mfsScale88=newScale;scale=newScale;
   if(typeof S!=='undefined'){S.mfsScale88=newScale;save();}
   pages=null;pagesKey='';
-  curPage=(newScale===1)?tokens[anchor].printed:pageOfToken(anchor);
+  curPage=tokens[anchor].printed; /* v127: same printed page at every size */
   var r=document.getElementById('rBody');
   if(r)delete r.dataset.mgridKey;
   if(typeof renderPage==='function')renderPage();
   syncSlider88();
   if(announce&&typeof toast==='function')
-   toast(newScale===1?'حجم الخط: default — ترقيم صفحات المصحف المطبوع'
-    :'حجم الخط '+(newScale<1?'أصغر':'أكبر')+' — الصفحات تُعاد توزيعها دون إخفاء أي آية');
+   toast(newScale===1?'حجم الخط: default — صفحات وسطور المصحف المطبوع كما هي'
+    :'حجم الخط '+(newScale<1?'أصغر':'أكبر')+' — نفس الصفحات والسطور الرسمية، الخط فقط يكبر أو يصغر');
  };
 
  /* ---------- settings slider with a marked default ---------- */
@@ -317,7 +333,7 @@
   var card=document.createElement('div');
   card.className='card';card.id='mfsCard88';
   card.innerHTML='<h2>📖 حجم خط المصحف</h2>'
-   +'<p class="mut">العلامة في المنتصف هي <b>default</b>: الحجم الطبيعي الذي عليه الصفحة بشكلها المعتاد، وكل مصحف في الدنيا نفس الآيات في نفس رقم الصفحة. أصغر منه تُجلب آيات من الصفحات التالية وتُملأ الصفحة، وأكبر منه تُوزَّع الآيات على صفحات أكثر — ولا تُخفى أي آية تحت الصفحة أبدًا.</p>'
+   +'<p class="mut">العلامة في المنتصف هي <b>default</b>: الحجم الطبيعي، والصفحة بسطورها الخمسة عشر كما في مصحف المدينة المطبوع — نفس الكلمة في نفس المكان في كل صفحة. التكبير والتصغير يغيّران حجم الخط فقط، وترتيب السطور الرسمي لا يتغير أبدًا.</p>'
    +'<div class="setrow"><b>المستوى</b><b id="mfsVal88">default</b></div>'
    +'<div dir="ltr" style="position:relative;padding:14px 2px 2px">'
    +'<div style="position:absolute;left:50%;top:2px;transform:translateX(-50%);text-align:center;font-size:13px;font-weight:800;color:#c9ae76">default<br>▼</div>'
@@ -509,13 +525,20 @@
   buildSlider88();
   tajweedOnlyAa88();
   bell88();
-  if(scale!==1){
-   /* curPage currently holds a printed page: map it into reflow */
-   buildTokens();
-   var f0=printedFirstAyah[Math.max(1,Math.min(604,curPage))]||{s:1,a:1};
-   var anchor=ayahToken[f0.s+':'+f0.a]||0;
-   curPage=pageOfToken(anchor);
-   if(typeof renderPage==='function')renderPage();
+  if(scale!==1&&typeof renderPage==='function')renderPage(); /* v127: printed page kept */
+  /* v123: if tokens were measured before the mushaf font arrived
+     (app reopened at a zoom size), pagination used fallback-font
+     widths forever. Rebuild once fonts are ready, keeping place. */
+  if(document.fonts&&document.fonts.ready){
+   document.fonts.ready.then(function(){
+    tokens=null;pages=null;pagesKey='';
+    buildTokens();
+    var rF=document.getElementById('rBody');
+    if(rF)delete rF.dataset.mgridKey;
+    if(typeof renderPage==='function'
+     &&!document.getElementById('pg-reader').classList.contains('hidden'))
+     renderPage();
+   });
   }
   var lastW=window.innerWidth,rt=null;
   window.addEventListener('resize',function(){
@@ -524,8 +547,7 @@
    if((window.__mfsScale88||1)===1)return;
    clearTimeout(rt);
    rt=setTimeout(function(){
-    var anchor=anchorToken();pages=null;pagesKey='';
-    curPage=pageOfToken(anchor);
+    pages=null;pagesKey='';
     if(typeof renderPage==='function'
      &&!document.getElementById('pg-reader').classList.contains('hidden'))
      renderPage();

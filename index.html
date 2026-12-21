@@ -1,15 +1,11 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png">
+<script src="web-shim.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>البيان | Al Bayan</title>
 <meta name="theme-color" content="#064e3b">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png">
-<script src="web-shim.js"></script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-window.addEventListener("load",function(){setTimeout(function(){try{
- if(!localStorage.getItem("bayanWebNote104")){localStorage.setItem("bayanWebNote104","1");
-  if(typeof toast==="function")toast("نسخة الويب المحدّثة: التسميع يعمل في كروم/إيدج، والأذان والإقامة ومنبه الفجر يعملون ما دامت الصفحة مفتوحة؛ العمل في الخلفية والويدجت في تطبيق أندرويد");}
-}catch(e){}},1200)});</script>
-
 <style>
 :root{--em:#064e3b;--em2:#065f46;--gold:#a98a56;--cream:#faf6ec;--card:#fffdf6;--ink:#1c2a24;--mut:#6b7a70;--fs:28px}
 body.dark{--cream:#0b1f18;--card:#123528;--ink:#f3ecd9;--mut:#a9bcae}
@@ -107,9 +103,11 @@ body.reading main{padding:0;max-width:none}
 #pg-reader .legend{padding:10px 12px;text-align:center}
 /* v1.0.2: embedded Quran font + clarity */
 /* v100: mushaf font = KFGQPC HAFS Uthmanic Script 3.0 (King Fahd Complex, Madina mushaf - the edition Ayah app uses), official source qurancomplex.gov.sa, unmodified, license in mushaf-font-license.txt; quran.ttf kept only as glyph fallback */
-@font-face{font-family:'BayanNaskh';src:url('mushaf.ttf') format('truetype');font-weight:400 700;font-display:swap}
-@font-face{font-family:'BayanFallback';src:url('quran.ttf') format('truetype');font-weight:400 700;font-display:swap}
+@font-face{font-family:'BayanNaskh';src:url('mushaf.ttf') format('truetype');font-weight:400 700;font-display:block}
+@font-face{font-family:'BayanFallback';src:url('quran.ttf') format('truetype');font-weight:400 700;font-display:block}
 .ayah,.bism,.surahhead{font-family:'BayanNaskh','BayanFallback','Noto Naskh Arabic',serif;font-weight:500;letter-spacing:0;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-kerning:normal}
+.pmark122{display:inline-block;width:0;overflow:visible;font-size:.8em;line-height:1;vertical-align:super}
+.pmark124{display:inline-block;width:0;overflow:visible;font-size:.82em;line-height:1;vertical-align:.42em}
 .mushafpage .ayah{line-height:2.4;text-align:justify;text-justify:inter-word;word-spacing:.02em}
 .bism{line-height:1.9}
 .anum{font-family:'BayanNaskh','BayanFallback',serif;font-weight:700}
@@ -540,6 +538,7 @@ body.dark .gpage{color:#221a08;background:radial-gradient(120% 90% at 50% 0%,#fa
 .gword.correct{color:#065f46;background:transparent}
 .gword.harakat{color:#b45f06;background:rgba(245,158,11,.16);text-decoration:underline wavy #d97706 1.5px;text-underline-offset:5px}
 .gword.wrong{color:#b91c1c;background:rgba(185,28,28,.10);text-decoration:underline wavy #b91c1c 1.5px;text-underline-offset:5px}
+.gword.uncertain{color:#8a6d00;background:rgba(234,179,8,.22);text-decoration:underline dashed #a16207 1.5px;text-underline-offset:5px}
 .gword.peek{color:#4a3a10;background:rgba(169,138,86,.14)}
 .ganum{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;margin:0 .14em;
  border:1.5px solid #9c7f52;border-radius:50%;font-size:.5em;font-weight:700;color:#6f5a38;
@@ -547,6 +546,14 @@ body.dark .gpage{color:#221a08;background:radial-gradient(120% 90% at 50% 0%,#fa
 .gpager{margin:2px 0 0;padding-top:7px;border-top:3px double rgba(156,127,82,.8);color:#6f5a38;font-size:14px}
 .gpager button{background:transparent;color:#064e3b;border:1.5px solid #9c7f52;width:38px;height:38px;font-size:17px}
 .gstatusbar{padding:9px 14px 2px;text-align:center;color:#d9c69c;font-size:17px;font-weight:700;min-height:34px}
+.gheard{margin:8px 10px 0;padding:8px 12px;border:1px solid rgba(195,170,122,.55);border-radius:12px;background:rgba(255,255,255,.07);color:#f3ecd9;font-family:'BayanNaskh','BayanFallback',serif;font-size:19px;line-height:1.9;max-height:92px;overflow-y:auto;overscroll-behavior:contain}
+.gheard .ghlabel{font-family:inherit;font-size:14px;font-weight:800;color:#d9c69c}
+.gheard .hw.correct{color:#7ee2bd}.gheard .hw.wrong{color:#fca5a5;text-decoration:underline wavy #f87171 1.5px;text-underline-offset:5px}
+.gheard .hw.harakat{color:#fbbf24;text-decoration:underline wavy #d97706 1.5px;text-underline-offset:5px}
+.gheard .hw.uncertain{color:#fde68a;text-decoration:underline dashed #a16207 1.5px;text-underline-offset:5px}
+.gheard .hw.held{color:#f3ecd9}
+.gheard .ghnote{display:block;font-size:13px;color:rgba(243,236,217,.65);line-height:1.6}
+.greport .gayah .munheard{color:rgba(243,236,217,.45);font-style:italic;text-decoration:underline dotted rgba(243,236,217,.4) 1px;text-underline-offset:5px}
 .gcontrols{margin:0;padding:4px 14px 12px;gap:12px}
 .gcontrols button{margin:0}
 .gmic{flex:0 0 78px;width:78px;height:78px;border-radius:50%!important;border:3px solid #c3aa7a!important;
@@ -561,6 +568,7 @@ body.dark .gpage{color:#221a08;background:radial-gradient(120% 90% at 50% 0%,#fa
 #gDiag{color:rgba(255,255,255,.65)!important;padding-bottom:8px}
 @media (max-width:420px){.gpage{margin:2px 6px 0;padding:14px 16px 10px}.gtext{font-size:calc(var(--fs)*.96);line-height:2.1}.gtop .gscore{display:none}}
 @media (prefers-reduced-motion:reduce){.gword.current,.gmic.on{animation:none}}
+
 
 /* Al Bayan 25: plain ayah numbers, real dark pages, elderly exit */
 .anum,.ganum,#pg-reader .anum,#pg-azkar .aztext .anum{display:inline!important;min-width:0!important;width:auto!important;height:auto!important;padding:0 .12em!important;margin:0 .1em!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#7d6742!important;font-size:.62em!important;font-weight:700;vertical-align:baseline}
@@ -806,6 +814,7 @@ body.reading main{height:100dvh}
 .adddhikr{width:100%;padding:16px;font-size:20px;font-weight:800;background:none;border:1.5px dashed rgba(169,138,86,.65);border-radius:18px;color:var(--em2);margin:6px 0 18px}
 body.dark .adddhikr{color:#d9c69c}
 @media (prefers-reduced-motion:reduce){.gword.just,.gmic.on{animation:none!important}}
+.topts{display:flex;gap:10px;margin:12px 0}.tmode{flex:1;position:relative;border:2px solid #0002;border-radius:16px;padding:14px;cursor:pointer;background:#00000008}.tmode.on{border-color:#c9a227;background:#c9a22722}.tmode .tic2{font-size:26px}.tmode b{display:block;font-size:19px;margin:6px 0}.tmode p{margin:0;opacity:.75}.tcheck{position:absolute;top:10px;inset-inline-end:12px;background:#c9a227;color:#222;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-weight:700}.ttoggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #0002;cursor:pointer}.ttoggle input{width:26px;height:26px;accent-color:#0a6b4f}.gresultcard{text-align:center}.ggrade{font-size:26px;font-weight:800;color:#0a6b4f}.grow{display:flex;justify-content:space-between;padding:12px 16px;margin:8px 0;border-radius:14px;background:#00000008;font-size:19px}.grow.ok b{color:#0a8a4f}.grow.bad b{color:#d33}.gayah.gok{color:#0a8a4f}.gbtns{display:flex;gap:10px;margin-top:14px}.gbtns button{flex:1;padding:14px;border-radius:14px;font-size:18px}
 </style>
 <style>
 /* v53: side = subtle transparent slide; vertical = continuous native scrolling */
@@ -833,6 +842,8 @@ body.dark .adddhikr{color:#d9c69c}
 .pagemodebtn.on{background:var(--em2,#14624a)!important;color:#fdf8ec!important;border-color:var(--em2,#14624a)!important}
 @media (prefers-reduced-motion:reduce){.pageclone,.newpagein,.slideU,.slideD{animation:none!important}}
 </style>
+<style>/* v130: never show the mushaf typeset in a fallback font */
+body:not(.fonts130) #rBody,body:not(.fonts130) #rollUnder .ubody,body:not(.fonts130) #vPages .vbody{visibility:hidden}</style>
 </head><body>
 <header><h1>ٱلْبَيَان</h1><p>عَلَّمَهُ ٱلْبَيَانَ • مصحف • تسميع • أذكار • مسبحة • أدوات</p></header>
 <main>
@@ -876,20 +887,20 @@ body.dark .adddhikr{color:#d9c69c}
 <div class="thome hidden" id="tasmeeSession">
  <button class="tback" onclick="tasmeeBackHome()">→ عودة إلى التسميع</button>
  <div class="card"><h2>🎙️ جلسة التسميع</h2>
- <p class="mut">الصفحة كاملة أمامك والكلمات مخفية؛ اقرأ من حفظك وستظهر كلمة كلمة: الصحيحة خضراء، وخطأ الحركات برتقالي، والخاطئة حمراء. يعمل دون إنترنت بمحرك Golden Quran الرسمي.</p>
+ <p class="mut">الصفحة كاملة أمامك والكلمات مخفية؛ اقرأ من حفظك وستظهر كلمة كلمة: الصحيحة خضراء، وخطأ الحركات برتقالي، والخاطئة حمراء. يعمل دون إنترنت على الجهاز.</p>
  <label>السورة:</label><select id="tSurah" onchange="tasmeeSurahChanged()"></select>
  <div style="display:flex;gap:8px"><div style="flex:1"><label>من الآية:</label><input type="number" id="tFrom" min="1" value="1"></div>
  <div style="flex:1"><label>إلى الآية:</label><input type="number" id="tTo" min="1" value="7"></div></div>
  <button class="gold" style="width:100%;font-size:19px" onclick="startTasmee()">▶ بدء التسميع</button>
  <div id="tasmeeBox"></div>
  <details class="tdetails"><summary>إعدادات محرك التسميع والتشخيص</summary>
- <div style="margin-top:10px"><p class="mut">المحرك الرسمي: Golden Quran Tasmee Engine 0.4.6 (Unlicense للكود، CC BY-SA 4.0 للنموذج). الإسناد الكامل في ملف التراخيص داخل التطبيق.</p>
+ <div style="margin-top:10px"><p class="mut">محرك التسميع — يعمل على الجهاز دون إنترنت ودون تتبّع، ولا يُرسل الصوت لأي خادم. الإسناد في الإعدادات ← حول التطبيق والتراخيص.</p>
  <div style="height:14px;background:#0003;border-radius:7px;margin-top:8px;overflow:hidden"><div id="lvlBar" style="height:100%;width:0%;background:#a98a56;transition:width .15s"></div></div>
  <p class="mut" style="margin:4px 0">مستوى صوت الميكروفون ↑ — يجب أن يتحرك أثناء الكلام</p>
  <div id="asrDiag" style="font-size:13px;line-height:1.7;background:#0002;border-radius:10px;padding:8px;min-height:40px">تشخيص التسميع</div></div></details>
  </div>
 </div>
-<p class="gcredit">محرك التسميع: <b>Golden Quran Tasmee Engine 0.4.6</b> الرسمي مفتوح المصدر — الكود Unlicense، ونموذج الصوت CC BY-SA 4.0، ونص المصحف مشتق من Tanzil (CC BY 3.0). يعمل على الجهاز دون إنترنت.</p>
+<p class="gcredit">محرك التسميع يعمل على الجهاز دون إنترنت ودون إرسال الصوت لأي خادم. التصحيح مساعد وقد يخطئ، وليس بديلًا عن معلّم مجاز.</p>
 <div class="thome" id="weakBox"></div>
 </section>
 <section id="pg-azkar" class="hidden"><div class="aztabs" id="azTabs"></div><div id="azkarBox"></div></section>
@@ -931,7 +942,7 @@ body.dark .adddhikr{color:#d9c69c}
  <div id="todoHint" class="mut"></div>
  <button class="gold" onclick="addTodo()">إضافة المهمة</button>
  <button class="ghost hidden" id="undoBtn" onclick="undoTodo()">↩️ تراجع عن الحذف</button></div>
- <div class="card"><h2>⭐ آياتي المفضلة</h2><div id="favBox"></div></div><div class="sadaqa">🤲 صدقة جارية عن والدي رحمه الله</div></section>
+<div class="sadaqa">🤲 صدقة جارية عن والدي رحمه الله</div></section>
 <section id="pg-tools" class="hidden">
 <div class="card"><h2>⚙️ الإعدادات</h2>
 <button onclick="toggleDark()">🌙 الوضع الليلي / النهاري</button>
@@ -942,7 +953,7 @@ body.dark .adddhikr{color:#d9c69c}
 </div>
 <p class="mut">بالجنب: انزلاق خفيف شفاف. رأسي: الصفحات تحت بعضها وتمرير مستمر لتحت وفوق من غير أي حركة انتقالية.</p>
 <button onclick="toggleTajweed()">🎨 التجويد الملون: <span id="tjState"></span></button><p class="mut">📸 لقطة الشاشة ومشاركة الشاشة مفتوحة عادي. تحديد النص ونسخه مقفول.</p></div>
-<p class="ayah" style="text-align:center">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p></div>
+<p class="ayah" style="text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p></div>
 <div class="card"><h2>👴 وضع كبار السن</h2><p>خط كبير وتمرير بطيء داخل المصحف</p><button onclick="elderly()">تفعيل</button><button class="ghost" onclick="stopScroll()">إيقاف التمرير</button></div>
 <div class="card"><h2>🕌 مواقيت الصلاة <span class="mut" id="locName">(جازان افتراضيًا)</span></h2>
  <div class="pclock" id="pClock"></div><div class="pnext" id="nextPrayer"></div><div class="pcount" id="pCount"></div><div id="prayers" class="pgrid"></div>
@@ -987,8 +998,7 @@ body.dark .adddhikr{color:#d9c69c}
  <div id="qiblaTxt"></div><div id="qiblaMeta" class="mut"></div>
  <button class="gold" id="qBtn" onclick="qiblaToggle()">تفعيل البوصلة</button>
  <p class="mut">أمسك الهاتف مستويًا وبعيدًا عن المعادن والمغناطيس. إن اهتز الاتجاه، حرّك الهاتف على شكل رقم 8 لمعايرة البوصلة. سيهتز الهاتف عند مواجهة القبلة.</p></div><div class="card"><h2>📖 وردي اليومي وختمتي</h2><div id="wirdInfo"></div>
- <button onclick="setKhatma(30)">ختمة في 30 يومًا</button><button onclick="setKhatma(60)">ختمة في 60 يومًا</button>
- <button class="gold" onclick="resume()">▶ أكمل من آخر موضع</button></div><div class="card"><h2>⏰ منبه الفجر</h2><p>لا يتوقف إلا بعد تصوير <b>حوض وضوء حقيقي</b> بالكاميرا مباشرة (بدون معرض). التطبيق يحلّل الصورة على جهازك ويبحث عن علامات الحوض: حوض أبيض واسع، فتحة صرف داكنة، وحنفية فوقه.</p>
+</div><div class="card"><h2>⏰ منبه الفجر</h2><p>لا يتوقف إلا بعد تصوير <b>حوض وضوء حقيقي</b> بالكاميرا مباشرة (بدون معرض). التطبيق يحلّل الصورة على جهازك ويبحث عن علامات الحوض: حوض أبيض واسع، فتحة صرف داكنة، وحنفية فوقه.</p>
  <p class="mut">لأفضل نتيجة: سجّل حوضك أول مرة، فيقارن التطبيق صورتك عند الفجر بحوضك المسجل، إضافة إلى التعرف العام على علامات الحوض (حوض واسع، فتحة صرف داكنة، حنفية فوقه). صوّر الحوض كاملًا من الأعلى في إضاءة جيدة؛ فالصورة العادية لا توقف المنبه. يمكنك تسجيل أكثر من صورة من زوايا مختلفة لزيادة الدقة.</p>
  <div id="refState"></div><button class="gold" onclick="enrollRef()">📷 تسجيل حوضي (أول مرة)</button><button onclick="testRef()">🔍 تجربة التعرف الآن</button><button class="ghost" onclick="clearRef()">حذف التسجيل</button>
  <label class="chk"><input type="checkbox" id="fajrAuto" style="width:auto" onchange="S.fajrAuto=this.checked;save();syncFajrAlarm()"> المنبه تلقائيًا على موعد الفجر كل يوم (صوت واهتزاز، حتى والتطبيق مغلق)</label>
@@ -997,7 +1007,7 @@ body.dark .adddhikr{color:#d9c69c}
  <option value="0" selected>عند أذان الفجر تمامًا</option><option value="15">بعد الفجر بـ15 دقيقة</option></select></label>
  <button class="gold" onclick="testAlarm()">تجربة الآن</button><div id="alarmState"></div>
  <video id="cam" class="hidden" autoplay playsinline></video>
- <button id="snapBtn" class="hidden gold" onclick="snap()">📸 التقطت صورة حوض الوضوء — إيقاف</button></div>
+ <button id="snapBtn" class="hidden gold" onclick="snap()">📸 التقطت صورة حوض الوضوء — إيقاف</button><button id="cancelTrialBtn" class="hidden" style="background:#8b2635;color:#fff;font-weight:bold" onclick="cancelTrial()">✕ إلغاء التجربة</button></div>
 <div class="card"><h2>💚 ادعم البيان</h2><p>دعمك بنشر التطبيق والدعاء صدقة جارية بإذن الله.</p>
 <button class="support" onclick="supportApp()">🤲 زر الدعم — شارك التطبيق</button><div id="supportState" class="mut"></div></div>
 <div class="sadaqa">🤲 صدقة جارية عن والدي رحمه الله<br><span class="mut">البيان v1.0.7</span></div>
@@ -1013,7 +1023,9 @@ body.dark .adddhikr{color:#d9c69c}
 </nav>
 <div id="modal" class="modal hidden"><div id="modalBody"></div></div>
 <audio id="audio"></audio>
-<script src="data.js">
+<script src="data.js"></script>
+<script src="mushaf-layout.js"></script>
+<script src="mushaf-text.js">
 /* Bayan 17: tap page edges to flip like printed mushaf (left=next in RTL, right=previous) */
 document.addEventListener('click',function(e){var mp=document.getElementById('mPage');
 if(!mp||$('pg-reader').classList.contains('hidden'))return;
@@ -1033,8 +1045,8 @@ function openDrawer(){renderSurahs();$('indexDrawer').classList.add('open');$('d
 function closeDrawer(){$('indexDrawer').classList.remove('open');$('drawerOvl').classList.add('hidden')}
 function openMushaf(){closeDrawer();show('reader');renderPage()}
 function toggleDark(){document.body.classList.toggle('dark');S.dark=document.body.classList.contains('dark');save();const b=$('darkBtn');if(b)b.textContent=S.dark?'☀️ النهاري':'🌙 الليلي'}
-function show(p){if(p!=='reader'&&p!=='mushaf'&&document.body.classList.contains('elderly-on'))exitElderly();if(p==='tasmee'){applyEngine();if(window.Android&&Android.preloadAsr)Android.preloadAsr();}if(p==='mushaf')p='reader';if(window.Android&&Android.setKeepScreenAwake)Android.setKeepScreenAwake(p==='reader');document.body.classList.toggle('reading',p==='reader');document.body.classList.toggle('azfull',p==='azkar');document.body.classList.toggle('tasfull',p==='tasmee');if(p==='tasmee')renderTasmeeHome();if(p==='tasbeeh')pullWidgetTasbeeh();if(p==='profile')drawTodo();if(p==='tools')qiblaStart();else qiblaStop();['mushaf','reader','tasmee','azkar','tasbeeh','profile','tools'].forEach(x=>$('pg-'+x).classList.toggle('hidden',x!==p));
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p||(p==='reader'&&b.dataset.p==='mushaf')));const _sec=$('pg-'+p);_sec.classList.remove('tabin');void _sec.offsetWidth;_sec.classList.add('tabin');window.scrollTo(0,0)}
+function show(p){if(p!=='reader'&&p!=='mushaf'&&document.body.classList.contains('elderly-on'))exitElderly();if(p==='tasmee'){applyEngine();if(window.Android&&Android.preloadAsr)Android.preloadAsr();}if(p==='mushaf')p='reader';if(window.Android&&Android.setKeepScreenAwake)Android.setKeepScreenAwake(p==='reader'||p==='tasmee');document.body.classList.toggle('reading',p==='reader');document.body.classList.toggle('azfull',p==='azkar');document.body.classList.toggle('tasfull',p==='tasmee');if(p==='tasmee')renderTasmeeHome();if(p==='tasbeeh')pullWidgetTasbeeh();if(p==='profile')drawTodo();if(p==='tools')qiblaStart();else qiblaStop();['mushaf','reader','tasmee','azkar','tasbeeh','profile','tools'].forEach(x=>$('pg-'+x).classList.toggle('hidden',x!==p));
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p||(p==='reader'&&b.dataset.p==='mushaf')));const _sec=$('pg-'+p);_sec.classList.remove('tabin');void _sec.offsetWidth;_sec.classList.add('tabin');if(!window.__keepScroll124)window.scrollTo(0,0)}
 function fontSet(v){S.fs=Math.max(18,Math.min(54,+v||28));document.documentElement.style.setProperty('--fs',S.fs+'px');
 document.querySelectorAll('.fsRange').forEach(r=>r.value=S.fs);
 const pct=Math.round((S.fs-18)/36*100),lbl=S.fs+' ('+pct+'٪)';
@@ -1048,7 +1060,17 @@ function exitElderly(){stopScroll();document.body.classList.remove('elderly-on')
 /* tajweed */
 const TJ={'h':'#aaaaaa','l':'#aaaaaa','n':'#5374c4','p':'#4050a0','m':'#000eb5','q':'#dd0008','o':'#d47f00','c':'#26bff5','f':'#9400a8','w':'#169200','i':'#26bff5','a':'#169200','u':'#a800a8','d':'#a800a8','g':'#169200','s':'#aaaaaa'};
 const TJN={'h':'حروف لا تُنطق','n':'مد طبيعي','p':'مد واجب/لازم','m':'مد لازم','q':'قلقلة','o':'مد جائز','c':'إخفاء','f':'إدغام بغنة','w':'إدغام بلا غنة','i':'إقلاب','a':'إدغام','u':'تفخيم','d':'إدغام متقاربين','g':'غنة','s':'سكون'};
-function tajHTML(t){return t.replace(/\[([a-z])(?::\d+)?\[([^\]]*)\]/g,(m,c,x)=>'<span style="color:'+(TJ[c]||'#888')+'">'+x+'</span>')}
+function tajHTML(t){/* v132: stack parser - tajweed markup NESTS (e.g. [o[..[s[..]] in 34 ayahs); the old regex matched to the first ] and left '[s[' visible in the text (Mohamed, page 154). Parse nesting properly; any stray bracket is dropped, never shown. */
+ t=String(t||'');var out='',i=0,depth=0;
+ while(i<t.length){
+  var m=/^\[([a-z])(?::\d+)?\[/.exec(t.slice(i));
+  if(m){out+='\u200d<span style="color:'+(TJ[m[1]]||'#888')+'">\u200d';depth++;i+=m[0].length;continue}
+  var ch=t[i];
+  if(ch===']'){if(depth>0){out+='\u200d</span>\u200d';depth--}i++;continue}
+  if(ch==='['){i++;continue}
+  out+=ch;i++}
+ while(depth>0){out+='</span>';depth--}
+ return out}
 function tjLabels(){const t=S.tj?'مفعّل':'مغلق';if($('tjState'))$('tjState').textContent=t;if($('tjStateR'))$('tjStateR').textContent=t}
 function toggleTajweed(){S.tj=!S.tj;save();tjLabels();if(!$('pg-reader').classList.contains('hidden'))renderPage()}
 /* v1.0.2: basmala once only */
@@ -1066,8 +1088,50 @@ function toggleTajweed(){S.tj=!S.tj;save();tjLabels();if(!$('pg-reader').classLi
    as black discs. Data itself is untouched; search/tasmee normalisation
    strips both marks, so matching is unchanged. Ayah medallion untouched. */
 function fixDisc103(t){return String(t||'').replace(/\u06DF/g,'\u0652').replace(/\u0672/g,'\u0671').replace(/[\u06EA\u06EB]/g,'')}
-function ayahPlain(s,i){let t=s.ayahs[i][1];if(i===0&&s.n!==1&&s.n!==9)t=t.split(/\s+/).slice(4).join(' ');return fixDisc103(t)}
-function ayahShown(s,i){return fixDisc103(S.tj?tajHTML(s.ayahs[i][3]):ayahPlain(s,i)).replace(/^۞\s*/,'')}
+
+/* v127: official Madina page/line layout. 18 surahs print their header
+   on the last line of the previous page and the basmala on line 1 of
+   their first page; render exactly that, nothing re-distributed. */
+function head127(s,pg){var L=window.MLAYOUT127&&MLAYOUT127[pg-1];
+ if(L&&L.indexOf(-s.n)<0)return '';
+ return '<div class="surahhead">'+s.name+'</div>'}
+function tailHead127(pg){var L=window.MLAYOUT127&&MLAYOUT127[pg-1];
+ if(!L||L[14]>=0||L[14]===-999)return '';
+ var s=QURAN[-L[14]-1];return s?'<div class="surahhead">'+s.name+'</div>':''}
+/* v132 (Mohamed: \u0622\u0644\u0627\u0621 came back as \u0621\u064e\u0627\u0644\u0627\u0621 page 159): madda words display with alif-madda in the mushaf, tajweed and everywhere outside (ayah of day, search, modal) - one central display fix, data/search/tasmee untouched. */
+function fixMadda132(t){return String(t||'').replace(/\u0621\u064E\u0627/g,'\u0622')}
+function ayahPlain(s,i){if(window.MUSHAF124&&MUSHAF124[s.n-1]&&MUSHAF124[s.n-1][i])return fixMadda132(MUSHAF124[s.n-1][i]);let t=s.ayahs[i][1];if(i===0&&s.n!==1&&s.n!==9)t=t.split(/\s+/).slice(4).join(' ');return fixMadda132(fixDisc103(t))}
+/* v118 (Mohamed, page 156 sample, all pages): the v109 span wrapped the
+   small-meem mark ALONE, breaking the Arabic cluster - the tanween alif
+   detached (haqqan read as haqq + isolated alif) and the meem floated
+   under it. Root fix in display only (font file untouched): drop the
+   U+06E2/U+06ED codepoint, keep the whole cluster (letter + tanween +
+   alif) shaped as one, and overlay a small meem above the tanween as in
+   the printed mushaf. Zero-width overlay, so the approved 17-line layout
+   and medallion do not move. ZWJ keeps noon-ba joining (anbi'uni).
+   Lam-alif-hamza (bil-akhira) displayed as lam + alif-madda. */
+/* v120: the v118 overlay meem broke on Mohamed's device (full-size
+   separate meem after the word, page 159). Root fix: no overlay and no
+   wrapping at all - the original U+06E2/U+06ED mark stays in the text
+   and is drawn by the mushaf font's own glyph (removed from the
+   unicode-range fallback face below), small above the tanween/letter
+   exactly as in the printed mushaf, cluster connected. Verified by
+   actual rendering of pages 156/159 words. Lam-alif-hamza display kept. */
+/* v122 (Mohamed, page 160: ala' written wrong; marks must sit ABOVE
+   the word, small, taking no line space): Tanzil data encodes alif
+   madda as hamza+fatha+alif (1343 places: ala', amana, bil-akhira);
+   rendered literally that is a separate hamza before the alif, which
+   is not how the Madina mushaf prints it. Display-only: that exact
+   sequence becomes U+0622 alif-madda (data/search/tasmee matching
+   untouched). Pause marks (salla/qala/jeem etc., standalone tokens
+   in the data) are wrapped zero-width superscript above the end of
+   the previous word, so they eat no line space and do not push the
+   words apart; the typesetter merges them into the previous token. */
+function wrapMeem109(h){return String(h||'')
+ .replace(/\u0621\u064E\u0627/g,'\u0622')
+ .replace(/\s+([\u06D6-\u06DC])\s+/g,'<span class="pmark122">$1</span> ')
+ .replace(/([^\s<>])([\u06D6-\u06DC])(?=\s|<|$)/g,'$1<span class="pmark122">$2</span>')}
+function ayahShown(s,i){if(S.tj)return wrapMeem109(fixDisc103(tajHTML(fixMadda132(s.ayahs[i][3]))).replace(/^۞\s*/,'').replace(/\u0621\u064E(\u200d<\/span>\u200d|\u200d<span[^>]*>\u200d)\u0627/g,'\u0622$1'));return ayahPlain(s,i).replace(/([\u06D6-\u06DC\u06E9]+)(?=\s|$)/g,'<span class="pmark124">$1</span>')}
 /* v64: quarter-hizb marker at every one of the 240 rub starts.
    Starts = Tanzil glyph positions in data.js + 60 hizb starts +
    25 surah-start quarters the glyph omits (verified by rub number). */
@@ -1075,7 +1139,16 @@ const RUBSTARTS=['1:1','2:26','2:44','2:60','2:75','2:92','2:106','2:124','2:142
 const RUBMAP={};RUBSTARTS.forEach(function(k,ix){RUBMAP[k]=ix+1});
 function rubMark(s,i){if(s.n===1&&i===0)return '';var r=RUBMAP[s.n+':'+(i+1)];if(!r)return '';
  /* v68: inline star at the start of the quarter-start ayah, no box/label */
+ /* v105: every rub' al-hizb counted and numbered in the text for the
+    daily wird: rub number (1-240) + its hizb number (1-60) beside ۞ */
  return '<span class="rubmark" title="ربع الحزب '+arNum(r)+' — الحزب '+arNum(Math.ceil(r/4))+'" aria-label="ربع الحزب '+arNum(r)+'">۞</span> '}
+/* v106: hizb/rub' number lives in the page header (where the page number
+   was on top; the page number stays at the bottom), never between ayahs.
+   Current rub' = last quarter start at or before this ayah. */
+function rubOf106(s,i){var r=1;for(var k=0;k<RUBSTARTS.length;k++){var p=RUBSTARTS[k].split(':');
+ if(+p[0]<s.n||(+p[0]===s.n&&+p[1]<=i+1))r=k+1;else break}return r}
+function rubLabel106(s,i){var r=rubOf106(s,i);
+ return 'الحزب '+arNum(Math.ceil(r/4))+' — الربع '+arNum(r)}
 /* mushaf */
 let cur=null;
 function renderSurahs(){const q=$('search').value.trim();let h='';
@@ -1098,13 +1171,14 @@ window.scrollTo(0,Math.min(target,maxY))})}
 const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function renderPage(){if(window.__renderReflow88&&__renderReflow88())return;let h='',first=null,lastSurah=null,lastJuz=null;
 QURAN.forEach(s=>{s.ayahs.forEach((a,i)=>{if(a[5]!==curPage)return;if(!first){first=[s,i];lastJuz=a[6]}
-if(a[6]!==lastJuz){lastJuz=a[6];h+='<span class="juzmark">الجزء '+arNum(a[6])+'</span>'}
+if(a[6]!==lastJuz){lastJuz=a[6]} /* v123: juz/hizb/rub in top header only, never between ayahs */
 if(lastSurah!==s.n){lastSurah=s.n;
- if(i===0)h+='<div class="surahhead">'+s.name+'</div>'+(s.n!==9&&s.n!==1?'<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'')}
+ if(i===0)h+=head127(s,curPage)+(s.n!==9&&s.n!==1?'<div class="bism">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':'')}
 h+=rubMark(s,i)+'<span class="ayah" id="ay'+s.n+'_'+(i+1)+'" onclick="ayahTap('+s.n+','+i+')">'+ayahShown(s,i)+' <span class="anum"><b>۝'+arNum(i+1)+'</b></span></span> '})});
+h+=tailHead127(curPage);
 $('rBody').innerHTML=h;
 if(first){cur=first[0].n;$('rTitle').textContent='';$('rMeta').textContent='';
-$('pgSurah').textContent=first[0].name;$('pgJuz').textContent='الجزء '+arNum(first[0].ayahs[first[1]][6]);$('pgPage').textContent='صفحة '+arNum(curPage);
+$('pgSurah').textContent=first[0].name;$('pgJuz').textContent='الجزء '+arNum(first[0].ayahs[first[1]][6]);$('pgPage').textContent=rubLabel106(first[0],first[1]);
 S.bookmark={s:first[0].n,a:first[1]+1,page:curPage,ts:Date.now()};save();drawMark()}
 if($('pgNum'))$('pgNum').textContent='صفحة '+curPage+' / 604';
 $('pgFoot').innerHTML='<span>'+arNum(curPage)+'</span>';if($('pgProg'))$('pgProg').style.width=(curPage/604*100)+'%';$('mPage').classList.toggle('opening',curPage<=2);
@@ -1140,7 +1214,7 @@ S.bookmark={s:n,a:a,page:QURAN[n-1].ayahs[a-1][5],ts:Date.now()};save();drawMark
 let repeat=1;
 function ayahTap(n,i){const s=QURAN[n-1],a=s.ayahs[i];S.bookmark={s:n,a:i+1,page:a[5],ts:Date.now()};save();drawMark();
 const words=a[4].split('$').filter(Boolean).map(w=>{const p=w.split('|');return p[0]+' = '+(p[1]||'')}).join('<br>');
-$('modalBody').innerHTML='<button class="modalx" onclick="closeModal()" aria-label="إغلاق">✕</button><div class="ayah">'+a[1]+' <span class="anum"><b>۝'+arNum(i+1)+'</b></span></div><p class="mut">'+s.name+' • آية '+(i+1)+'</p>'
+$('modalBody').innerHTML='<button class="modalx" onclick="closeModal()" aria-label="إغلاق">✕</button><div class="ayah">'+wrapMeem109(fixDisc103(ayahPlain(s,i)))+' <span class="anum"><b>۝'+arNum(i+1)+'</b></span></div><p class="mut">'+s.name+' • آية '+(i+1)+'</p>'
 +'<button onclick="playAyah('+a[0]+')">▶ تلاوة (العفاسي)</button>'
 +'<button class="husary" onclick="playHusary('+a[0]+',1)">🎧 الحصري للتحفيظ</button>'
 +'<button onclick="playRepeat('+a[0]+')">🔁 تكرار ×'+repeat+'</button>'
@@ -1156,7 +1230,7 @@ $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 function playAyah(g){const au=$('audio');au.src='https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+g+'.mp3';au.play()}
 function playRepeat(g){let c=0;const au=$('audio');au.onended=()=>{c++;if(c<repeat){au.currentTime=0;au.play()}else au.onended=null};playAyah(g)}
 function fav(n,a){const k=n+':'+a;if(!S.favs.includes(k))S.favs.push(k);save();drawFavs();toast('أُضيفت إلى المفضلة ⭐')}
-function drawFavs(){$('favBox').innerHTML=S.favs.length?S.favs.map(k=>{const[n,a]=k.split(':').map(Number);
+function drawFavs(){if(!$('favBox'))return;$('favBox').innerHTML=S.favs.length?S.favs.map(k=>{const[n,a]=k.split(':').map(Number);
 return '<div class="surah" onclick="openSurah('+n+','+a+')"><span>'+QURAN[n-1].name+' '+a+'</span></div><div class="ayah">'+ayahPlain(QURAN[n-1],a-1)+'</div>'}).join(''):'لا توجد آيات مفضلة بعد'}
 /* tasmee (tools section; independent of mushaf reader) */
 let TS=null;
@@ -1164,28 +1238,53 @@ function tasmeeSurahChanged(){const n=+$('tSurah').value,len=QURAN[n-1].ayahs.le
 $('tFrom').max=len;$('tTo').max=len;
 if(+$('tFrom').value>len)$('tFrom').value=1;
 $('tTo').value=Math.min(len,Math.max(+$('tFrom').value||1,10))}
+/* v121 (Mohamed compared both engines in v120 and chose Golden Quran):
+   one engine only, no engine switch anywhere in the UI. */
+const TASMEE_ENGINES={
+ golden:{name:'محرك التسميع',short:'محرك التسميع',desc:'حَكَم كلمات وحركات'}};
+function tasmeeEngine(){return 'golden'}
+function tasmeeEngineName(e){return 'محرك التسميع'}
 function startTasmee(){const n=+$('tSurah').value||1,len=QURAN[n-1].ayahs.length;
 let from=Math.max(1,Math.min(len,+$('tFrom').value||1));
 let to=Math.max(from,Math.min(len,+$('tTo').value||len));
 $('tFrom').value=from;$('tTo').value=to;
-TS={s:n,from:from,to:to,idx:from-1,try:0,correct:0,wrong:0,done:false,pos:0,forIdx:-1,chunks:[],words:[],emptyRestarts:0,partialBest:0,partialHeard:'',golden:true,goldenData:null,goldenOn:false,peek:false,helpWords:{},helpAyahs:{},scored:false,_gKey:null,gpageAuto:0,gview:null,gpageShown:-1};wantMic=false;S.tasmeeStats=S.tasmeeStats||{sessions:0,correct:0,wrong:0,points:0};S.tasmeeStats.sessions++;saveTasmeeLast();$('tasmeeHome').classList.add('hidden');$('tasmeeSession').classList.remove('hidden');
-drawTasmee();window.scrollTo({top:0,behavior:'smooth'});startGoldenSession()}
+TS={s:n,from:from,to:to,idx:from-1,try:0,correct:0,wrong:0,done:false,pos:0,forIdx:-1,chunks:[],words:[],emptyRestarts:0,partialBest:0,partialHeard:'',golden:true,goldenData:null,goldenOn:false,peek:!!(S.tasmeeOpts&&S.tasmeeOpts.showText),voice:!S.tasmeeOpts||S.tasmeeOpts.voice!==false,normalRead:!!(S.tasmeeOpts&&S.tasmeeOpts.normal),manual:{},startAt:Date.now(),dismissed:{},helpWords:{},helpAyahs:{},scored:false,engine:tasmeeEngine(),engineEvents:0,verdicts:{},frontier:-1,lastJudged:-1,_gKey:null,gpageAuto:0,gview:null,gpageShown:-1};wantMic=false;S.tasmeeStats=S.tasmeeStats||{sessions:0,correct:0,wrong:0,points:0};S.tasmeeStats.sessions++;saveTasmeeLast();$('tasmeeHome').classList.add('hidden');$('tasmeeSession').classList.remove('hidden');
+drawTasmee();if(TS.voice)startGoldenSession();else drawGolden()}
 
 function escHtml(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 /* v95: half a printed mushaf page per tasmee view, then flip to next half */
-function goldenChunks(){const key=TS.s+'|'+TS.from+'|'+TS.to;
+/* v108: words actually recited in tasmee. Our data prepends the basmala to
+   ayah 1 of every surah except Al-Fatiha/At-Tawba; the session header already
+   shows it once (.gbism), so it must not appear again as recited words. */
+function tasmeeWords(ai){const w=ayahWords(QURAN[TS.s-1].ayahs[ai-1][1]);
+ return (ai===1&&TS.s!==1&&TS.s!==9)?w.slice(4):w}
+function goldenChunks(){const key=TS.s+'|'+TS.from+'|'+TS.to+'|'+innerWidth+'x'+innerHeight;
  if(TS._gChunksKey===key&&TS._gChunks)return TS._gChunks;
- const surah=QURAN[TS.s-1],chunks=[];let i=TS.from;
- while(i<=TS.to){const pg=surah.ayahs[i-1][5];let j=i;
-  while(j<TS.to&&surah.ayahs[j][5]===pg)j++;
-  /* ayahs i..j are on one printed page: split into two halves by word count */
-  let total=0;for(let k=i;k<=j;k++)total+=ayahWords(surah.ayahs[k-1][1]).length;
-  let acc=0,mid=j;
-  for(let k=i;k<j;k++){acc+=ayahWords(surah.ayahs[k-1][1]).length;
-   if(acc>=total/2){mid=k;break}}
-  if(mid>=j)chunks.push({from:i,to:j});
-  else{chunks.push({from:i,to:mid});chunks.push({from:mid+1,to:j})}
-  i=j+1}
+ /* v116 MEASURED fill (Mohamed: five ayahs then a new page with a big
+    empty box underneath - v115's character estimator charged every
+    short ayah two lines and counted tashkeel as width, so it stopped
+    half-empty). Now ayahs are packed by their real rendered height:
+    candidate ayahs are rendered into a hidden .gtext clone at the
+    session width/font and added while the measured height fits the
+    box target. It flips only when the box is genuinely full. */
+ const target=Math.max(320,Math.round(innerHeight*0.38)); /* v135: ayah box doubled, pack to the taller box */
+ const meas=document.createElement('div');
+ meas.className='gtext';
+ meas.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;overflow:visible;flex:none;height:auto;width:'+Math.max(260,innerWidth-44)+'px';
+ document.body.appendChild(meas);
+ const ayahHTML=ai=>tasmeeWords(ai).map(t=>'<span class="gword pending">'+wrapMeem109(escHtml(t))+'</span> ').join('')
+  +'<span class="ganum">۝'+String(ai).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+'</span> ';
+ const chunks=[];let i=TS.from;
+ while(i<=TS.to){let j=i;meas.innerHTML='';
+  while(j<=TS.to){
+   const before=meas.innerHTML;
+   meas.innerHTML=before+ayahHTML(j);
+   if(j>i&&meas.scrollHeight>target){meas.innerHTML=before;break}
+   j++;
+   if(meas.scrollHeight>=target)break}
+  if(j===i)j=i+1;
+  chunks.push({from:i,to:j-1});i=j}
+ meas.remove();
  TS._gChunksKey=key;TS._gChunks=chunks;return chunks}
 function goldenPages(){return Math.max(1,goldenChunks().length)}
 function goldenPage(){const pg=(TS.gview!==null&&TS.gview!==undefined)?TS.gview:TS.gpageAuto;
@@ -1205,59 +1304,172 @@ function tasmeeVariant(a,b){if(!a||!b)return false;if(a===b)return true;
  const sa=stripAl(a),sb=stripAl(b);if(sa===sb)return true;
  const pa=a.replace(/^[وف]/,''),pb=b.replace(/^[وف]/,'');
  if(pa===pb||stripAl(pa)===stripAl(pb))return true;
- if(Math.abs(a.length-b.length)<=2&&(a.indexOf(b)===0||b.indexOf(a)===0))return true;
  return false}
-/* Tolerance layer over the official engine: a word the engine heard as a
-   normalisation variant of the expected word is correct; a near miss or a
-   harakat-only difference is orange, never a red wrong word. */
-function adjustGoldenWord(w){if(!w||w.s!=='WRONG')return w;
- const exp=normTasmee(w.t),got=normTasmee(w.spoken);
- if(!exp||!got)return w;
- if(exp===got||tasmeeVariant(exp,got))w.s='CORRECT';
- else if(editDist(exp,got)<=1&&exp.length>=4)w.s='HARAKAT';
- else if(editDist(stripAl(exp),stripAl(got))<=1&&exp.length>=5)w.s='HARAKAT';
+/* v105 strict correction (Mohamed: tashkeel/pronunciation must be caught,
+   even «غير المغضوب عليكم» passed before). The old tolerance layer turned
+   engine WRONG into CORRECT/HARAKAT for near misses - removed. Now:
+   - engine WRONG stays WRONG, HARAKAT stays HARAKAT (orange);
+   - if the engine heard a DIFFERENT word than expected (spoken text
+     differs beyond ال/و/ف normalisation) it is WRONG even if the engine
+     marked it CORRECT - عليكم for عليهم is caught;
+   - «قراءة عادية» option only forgives harakat, never a different word. */
+function tasmeeSkeleton(w){const n=normTasmee(spokenArabic(w)||w);
+ if(n.length<=2)return n;
+ return n[0]+n.slice(1).replace(/[اوي]/g,'')}
+function adjustGoldenWord(w){if(!w)return w;
+ /* v138 (Mohamed, Baqara 7-12): heard strip wrote «ولا» as he said
+    it, but the box marked «وما» correct/orange - verdict and heard
+    text disagreed. Align them by consonant skeleton of the engine's
+    own spoken text vs the mushaf word:
+    - spoken skeleton clearly a DIFFERENT word (ولا vs وما,
+      عليكم vs عليهم) -> WRONG even if engine said CORRECT/HARAKAT;
+    - spoken skeleton MATCHES the word but engine said WRONG ->
+      UNCERTAIN (never CORRECT, no false red alarm);
+    - harakat-only differences keep the engine verdict untouched. */
+ if((w.s==='CORRECT'||w.s==='HARAKAT'||w.s==='WRONG')&&w.spoken&&w.t){
+  const sp=String(w.spoken).trim();
+  if(sp&&!/\\s/.test(sp)){
+   const a=tasmeeSkeleton(sp),b=tasmeeSkeleton(w.t);
+   const na=normTasmee(spokenArabic(sp)||sp),nb=normTasmee(w.t);
+   if(a&&b&&a.length>=2&&b.length>=2){
+    if(a!==b&&a[0]===b[0]&&!a.endsWith(b)&&!b.endsWith(a)&&!tasmeeVariant(na,nb)&&(w.s==='CORRECT'||w.s==='HARAKAT'))w.s='WRONG';
+    else if((a===b||tasmeeVariant(na,nb))&&w.s==='WRONG')w.s='UNCERTAIN'}}}
  return w}
 function goldenHelped(ai,wi){return !!(TS.helpWords&&TS.helpWords[ai+'-'+wi])}
 function goldenHelpCount(){return TS.helpWords?Object.keys(TS.helpWords).length:0}
-function goldenCls(w,ai,wi){if(ai!==undefined&&goldenHelped(ai,wi))return'helped';
+function goldenCls(w,ai,wi){if(ai!==undefined&&TS.manual&&TS.manual[ai+'-'+wi])return'correct';if(ai!==undefined&&goldenHelped(ai,wi))return'helped';
  if(TS.peek)return'peek';
- if(w.s==='CORRECT')return'correct';if(w.s==='HARAKAT')return'harakat';
+ if(w.s==='CORRECT')return'correct';if(w.s==='UNCERTAIN')return'uncertain';if(w.s==='HARAKAT')return'harakat';
  if(w.s==='WRONG')return'wrong';if(w.s==='CURRENT')return'current';return'pending'}
 function goldenWordAt(ai,wi){const data=TS.goldenData&&TS.goldenData.ayahs;
  const ga=data&&data[ai-TS.from];
  if(ga&&ga.words[wi])return ga.words[wi];
- return{t:ayahWords(QURAN[TS.s-1].ayahs[ai-1][1])[wi]||'',s:'PENDING'}}
+ return{t:tasmeeWords(ai)[wi]||'',s:'PENDING'}}
 function goldenAyahDone(ai){const data=TS.goldenData&&TS.goldenData.ayahs;
  const ga=data&&data[ai-TS.from];
  return !!((TS.helpAyahs&&TS.helpAyahs[ai])||TS.peek||TS.done||(ga&&ga.words.length&&ga.words.every(w=>w.s!=='PENDING'&&w.s!=='CURRENT')))}
 function goldenWordsHTML(){const surah=QURAN[TS.s-1];let h='';const pr=goldenPageRange();
- if(pr.pg===0&&TS.from===1&&TS.s!==1&&TS.s!==9)h+='<div class="gbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+ if(pr.pg===0&&TS.from===1&&TS.s!==1&&TS.s!==9)h+='<div class="gbism">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>';
  for(let ai=pr.from;ai<=pr.to;ai++){const a=surah.ayahs[ai-1];
-  const local=ayahWords(a[1]);
+  const local=tasmeeWords(ai);
   local.forEach((t,wi)=>{const w=goldenWordAt(ai,wi);
    const title=w.spoken?('سمع: '+w.spoken+(w.reason&&w.reason!=='NONE'?' — '+w.reason:'')):'';
-   h+='<span class="gword '+goldenCls(w,ai,wi)+'" data-k="'+ai+'-'+wi+'" title="'+escHtml(title)+'">'+escHtml(w.t||t)+'</span> '});
+   h+='<span class="gword '+goldenCls(w,ai,wi)+'" data-k="'+ai+'-'+wi+'" title="'+escHtml(title)+'">'+wrapMeem109(escHtml(w.t||t))+'</span> '});
   h+='<span class="ganum'+(goldenAyahDone(ai)?'':' ghide')+'" data-anum="'+ai+'">۝'+String(ai).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+'</span> '}
  return h}
-function goldenResultHTML(){if(!TS.done||!TS.goldenData)return'';
- const surah=QURAN[TS.s-1];let items='';
- TS.goldenData.ayahs.forEach((x,i)=>{const ai=TS.from+i;
-  const helped=x.words.some((w,wi)=>goldenHelped(ai,wi));
-  if(!helped&&!x.words.some(w=>w.s==='WRONG'||w.s==='HARAKAT'))return;
-  const words=x.words.map((w,wi)=>'<span class="'+(goldenHelped(ai,wi)?'mhelp':w.s==='WRONG'?'mw':w.s==='HARAKAT'?'mh':'')+'">'+escHtml(w.t)+'</span>').join(' ');
-  items+='<div class="gmistake"><b>الآية '+ai+'</b><div class="gayah">'+words+'</div>'
-   +'<button onclick="playHusary('+surah.ayahs[ai-1][0]+',1)">🎧 اسمع الآية '+ai+' بالحصري</button></div>'});
- return '<h3>تقبّل الله منك — آيات متقنة: '+TS.correct+'، آيات تحتاج مراجعة: '+TS.wrong+'</h3>'
-  +(items?'<p>الأحمر خطأ، والبرتقالي خطأ حركات، والأزرق كلمات أظهرتها للمساعدة وتُحسب تحتاج مراجعة.</p>'+items
-         :'<p>ما شاء الله، لا أخطاء في هذه الجلسة.</p>')
-  +'<button class="gold" style="width:100%;font-size:19px" onclick="startTasmee()">🔁 إعادة التسميع</button>'}
+/* v119 phoneme -> Arabic renderer (heard/mistake phonemes).
+   a/i/u = fatha/kasra/damma, A/I/U = madd, ں (ikhfaa noon) -> ن,
+   ۾ -> م. عليكم phonemes عaلaيكuم render عَلَيْكُم; الضالون
+   ضAلUن renders ضَالُون. Articulatory class names (pure Latin,
+   e.g. a pronunciation class) are never shown as spoken text. */
+function phonemeArabic(ph){
+ ph=String(ph||'');
+ let out='';
+ for(let i=0;i<ph.length;i++){const c=ph[i];
+  if(c==='a')out+='\u064e';else if(c==='i')out+='\u0650';else if(c==='u')out+='\u064f';
+  else if(c==='A')out+=(out?'\u064e\u0627':'\u0622');
+  else if(c==='I')out+=(out?'\u0650\u064a':'\u0625\u064a');
+  else if(c==='U')out+=(out?'\u064f\u0648':'\u0623\u0648');
+  else if(c==='\u06ba')out+='\u0646';
+  else if(c==='\u06fe')out+='\u0645';
+  else if(c==='\u06e5')out+='\u0648';
+  else if(c==='\u06e6')out+='\u064a';
+  else if(c==='|'||c==='~'||c===':')continue;
+  else if(/[\u0621-\u064a]/.test(c)){
+   if(out.endsWith(c)&&!/[\u064e\u0650\u064f]/.test(ph[i-1]||''))out+='\u0651';
+   else{out+=c;
+    if((c==='\u064a'||c==='\u0648')&&ph[i-1]==='a'&&!/[aiuAIU]/.test(ph[i+1]||''))out+='\u0652'}}
+  else if(c===' ')out+=' '}
+ return out.trim()}
+function spokenArabic(x){
+ x=String(x||'').trim();if(!x)return'';
+ if(!/[\u0621-\u064a\u06ba\u06fe]/.test(x))return''; /* class name, not speech */
+ if(/[aiuAIU\u06ba\u06fe|~]/.test(x))return phonemeArabic(x);
+ return x}
+/* v119 live heard strip (kept full-size in v121, Mohamed liked it):
+   what came out of his mouth, written verbatim live - accumulated
+   finals readable + current live readable from the engine, coloured
+   per word by the latest verdicts. No faint mushaf-word fallback:
+   a word with no heard text is simply not in the strip. */
+function heardWordsHTML(final){
+ if(!TS||!TS.goldenData)return'';
+ const judgedCls=(idx,v)=>{
+  const judged=final||TS.done||idx<=(TS.frontier===undefined?-1:TS.frontier);
+  if(!v||!judged)return'held';
+  return v.s==='WRONG'?'wrong':v.s==='HARAKAT'?'harakat':v.s==='UNCERTAIN'?'uncertain':'correct'};
+ const gh=TS.goldenHeard||{};
+ const readable=((gh.finals||'')+' '+(gh.live||'')).trim();
+ const words=readable?readable.split(/\s+/):[];
+ let h='',any=false;
+ if(words.length){
+  words.forEach((w,i)=>{const v=TS.verdicts&&TS.verdicts[i];
+   h+='<span class="hw '+judgedCls(i,v)+'">'+wrapMeem109(escHtml(w))+'</span> ';any=true});
+  /* never blank a judged spoken word the readable text missed */
+  const spokenIdx=Object.keys(TS.verdicts||{}).map(Number).filter(i=>TS.verdicts[i].spoken);
+  if(spokenIdx.length>words.length)
+   spokenIdx.slice(words.length).forEach(i=>{
+    h+='<span class="hw '+judgedCls(i,TS.verdicts[i])+'"> '+wrapMeem109(escHtml(spokenArabic(TS.verdicts[i].spoken)||TS.verdicts[i].spoken))+'</span> ';any=true});
+  return any?h:''}
+ /* readable unavailable: verdict spoken text, still verbatim */
+ let i=0,lastAyah=-1;
+ TS.goldenData.ayahs.forEach((x,xi)=>{const ai=TS.from+xi;
+  x.words.forEach(w=>{const v=TS.verdicts&&TS.verdicts[i];const idx=i;i++;
+   if(!v||!v.spoken)return;
+   if(any&&ai!==lastAyah)h+=' <span class="ghlabel">\u06dd'+String(lastAyah).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+'</span> ';
+   lastAyah=ai;any=true;
+   h+='<span class="hw '+judgedCls(idx,v)+'">'+wrapMeem109(escHtml(spokenArabic(v.spoken)||v.spoken))+'</span> '})});
+ return any?h:''}
+function goldenResultHTML(){if(!TS.done)return'';
+ const surah=QURAN[TS.s-1];
+ let ok=0,bad=0,unread=0,uncert=0,items='',errN=0;
+ const reasonAr={VOWEL:'خطأ في الحركة / التشكيل',MADD:'خطأ في المد',GHUNNAH:'خطأ في الغنة',wrong_word:'كلمة مختلفة عمّا في المصحف',omitted_word:'كلمة محذوفة لم تُقرأ',added_word:'كلمة زائدة ليست في المصحف',skipped_passage:'جزء لم يُقرأ',harakat:'خطأ في الحركة / التشكيل',vowel:'خطأ في الحركة / التشكيل',shadda:'خطأ في الشدة',madd_natural:'المد الطبيعي أقصر من اللازم',madd:'خطأ في المد',ghunna:'خطأ في الغنة',tafkheem:'خطأ في التفخيم / الترقيق',qalqalah:'خطأ في القلقلة',makharij:'خطأ في مخرج الحرف',short_vowel:'خطأ في الحركة / التشكيل',long_vowel:'خطأ في المد',vowel_length:'خطأ في طول الحركة / المد',missing_shadda:'شدة ناقصة',tafkheem:'خطأ في التفخيم / الترقيق',ghunna:'خطأ في الغنة',qalqalah:'خطأ في القلقلة'};
+ if(TS.goldenData)TS.goldenData.ayahs.forEach((x,i)=>{const ai=TS.from+i;
+  x.words.forEach((w,wi)=>{if(goldenHelped(ai,wi))bad++;
+   else if(w.s==='CORRECT')ok++;else if(w.s==='UNCERTAIN')uncert++;else if(w.s==='WRONG'||w.s==='HARAKAT')bad++;else unread++});
+  const errs=x.words.map((w,wi)=>({w:w,wi:wi})).filter(o=>o.w.s==='WRONG'||o.w.s==='HARAKAT'||goldenHelped(ai,o.wi));
+  if(!errs.length||TS.dismissed[ai])return;errN++;
+  const spoken=x.words.map((w,wi)=>{const sp=spokenArabic(w.spoken);
+   return '<span class="'+(goldenHelped(ai,wi)?'mhelp':w.s==='WRONG'?'mw':w.s==='HARAKAT'?'mh':sp?'':'munheard')+'">'+wrapMeem109(escHtml(sp||'—'))+'</span>'}).join(' ');
+  const correct=x.words.map(w=>wrapMeem109(escHtml(w.t))).join(' ');
+  const reasons=[...new Set(errs.map(o=>{if(goldenHelped(ai,o.wi))return'مساعدة — أُظهرت لك الكلمة';
+   const base=(reasonAr[o.w.reason]||(o.w.reason&&o.w.reason.indexOf('consonant_')===0?'خطأ في مخرج الحرف':o.w.s==='WRONG'?'كلمة مختلفة عمّا في المصحف':'خطأ في الحركات'))+(o.w.tentative?' (مشتبه فيه)':'');
+   const sp=spokenArabic(o.w.spoken);
+   return sp?base+' — سمعنا «'+sp+'» بدل «'+(spokenArabic(o.w.expectedText)||o.w.t)+'»':base+' — لم يصلنا من المحرك نص ما قلته في «'+o.w.t+'»'}))].join(' • ');
+  items+='<div class="gmistake"><div class="gmhead"><b>⚠ آية '+ai+'</b><span>'+reasons+'</span></div>'
+   +'<div class="gmlabel">ما سمعناه منك ✕</div><div class="gayah">'+spoken+'</div>'
+   +'<div class="gmlabel gok">الصحيح في المصحف ✓</div><div class="gayah gok">'+correct+'</div>'
+   +'<button class="glisten" onclick="playHusary('+surah.ayahs[ai-1][0]+',1)">🎧 اسمع الحتة دي بالحصري مرتل</button>'
+   +'<button class="gdismiss" onclick="TS.dismissed['+ai+']=1;drawGolden()">✓ قرأتها صحيحة</button></div>'});
+ else{ok=Object.keys(TS.manual||{}).length;bad=goldenHelpCount();unread=Math.max(0,goldenTotalWords()-ok-bad)}
+ const dur=Math.max(0,Math.round((Date.now()-(TS.startAt||Date.now()))/1000));
+ const mm=Math.floor(dur/60),ss=('0'+(dur%60)).slice(-2);
+ const grade=bad===0&&unread===0&&uncert===0?'ممتاز':(ok>=bad*3?'جيد جدًا':'واصل، تقبّل الله');
+ return '<div class="greport" role="dialog" aria-label="تقرير التسميع">'
+  +'<div class="grhead"><div><h3>النتيجة</h3><p>'+surah.name+' • آية '+TS.from+' – '+TS.to+'</p></div>'
+  +'<button class="grclose" onclick="tasmeeBackHome()" aria-label="الخروج من التقرير">✕</button></div>'
+  +'<div class="ggrade">'+grade+'</div><p class="grmeta" style="font-size:19px;font-weight:800">المحرك: '+tasmeeEngineName(TS.engine)+'</p><p class="grmeta">المدة '+mm+':'+ss+' • '+(TS.voice?'بالصوت':'بدون صوت')+'</p>'
+  +'<div class="grow ok"><span>✓ صحيح</span><b>'+ok+'</b></div>'
+  +'<div class="grow bad"><span>✕ خطأ</span><b>'+bad+'</b></div>'
+  +'<div class="grow un"><span>👁 لم تُقرأ</span><b>'+unread+'</b></div>'
+  +(uncert?'<div class="grow un"><span>❔ غير مؤكدة — سمعناها بلا دليل كافٍ فلم تُحسب صحيحة</span><b>'+uncert+'</b></div>':'')
+  +'<p class="grmeta">أحداث حكم وصلت من محرك '+tasmeeEngineName(TS.engine)+': '+(TS.engineEvents||0)+'</p>'
+  +(heardWordsHTML(true)?'<div class="gmistake"><div class="gmlabel">🎧 نطقك كما سمعناه كلمة كلمة (بما فيه آخر آية)</div><div class="gayah gheard" style="max-height:none;margin:4px 0 0">'+heardWordsHTML(true)+'</div></div>':'')
+  +'<div class="gbtns"><button onclick="shareTasmeeRec()">⏺ مشاركة تسجيل الجلسة</button><button onclick="deleteTasmeeRec()">🗑 حذف التسجيل</button></div>'
+  +(errN?'<h4 class="grerrs">⚠ تفاصيل الأخطاء ('+errN+')</h4>'+items:'<p class="grnone">ما شاء الله، لا أخطاء في هذه الجلسة.</p>')
+  +'<div class="gbtns"><button onclick="startTasmee()">↻ إعادة المحاولة</button>'
+  +'<button class="gold" onclick="tasmeeBackHome()">✓ تم</button></div></div>'}
 function drawGolden(){const surah=QURAN[TS.s-1];const pr=goldenPageRange();const a=surah.ayahs[pr.from-1];
  const flip=(TS.gpageShown!==-1&&TS.gpageShown!==pr.pg);TS.gpageShown=pr.pg;
- let counts={CORRECT:0,HARAKAT:0,WRONG:0,PENDING:0,CURRENT:0,HELP:goldenHelpCount()};
+ let counts={CORRECT:0,HARAKAT:0,WRONG:0,PENDING:0,CURRENT:0,UNCERTAIN:0,HELP:goldenHelpCount()};
  if(TS.goldenData)TS.goldenData.ayahs.forEach((x,i)=>x.words.forEach((w,wi)=>{
   if(goldenHelped(TS.from+i,wi))return;counts[w.s]=(counts[w.s]||0)+1}));
+ /* v126: before the engine's first snapshot, remaining = all session
+    words, never a false "باقي 0 كلمة" (Mohamed's v125 screenshot). */
+ else counts.PENDING=Math.max(0,goldenTotalWords()-counts.HELP);
  document.body.classList.add('gsession');
- const key=[TS.s,TS.from,TS.to,pr.pg,TS.peek?1:0].join('|');
+ document.body.classList.toggle('gdone',!!TS.done);
+ const key=[TS.s,TS.from,TS.to,pr.pg,TS.peek?1:0,TS.engine].join('|');
+ const rebuilt=(TS._gKey!==key);
  const box=$('tasmeeBox');
  if(TS._gKey!==key||!box.querySelector('.gwrap')){TS._gKey=key;
   box.innerHTML='<div class="gwrap">'
@@ -1265,17 +1477,20 @@ function drawGolden(){const surah=QURAN[TS.s-1];const pr=goldenPageRange();const
   +'<span class="gscore" id="gScore"></span></div>'
   +'<div class="gpage'+(flip?' flip':'')+'"><div class="ghead"><div class="gstrip">❁ '+surah.name+' ❁</div>'
   +'<div class="gmeta"><span>الآيات '+pr.from+' – '+pr.to+'</span><span>الصفحة '+a[5]+'</span><span>الجزء '+a[6]+'</span></div></div>'
-  +'<div class="gtext">'+goldenWordsHTML()+'</div>'
+  +'<div class="gtext" onclick="goldenTapReveal()">'+goldenWordsHTML()+'</div>'
   +(goldenPages()>1?'<div class="gpager"><button onclick="goldenViewPage(-1)" '+(pr.pg<=0?'disabled':'')+' aria-label="الصفحة السابقة">▶</button><span>صفحة التسميع '+(pr.pg+1)+' من '+goldenPages()+'</span><button onclick="goldenViewPage(1)" '+(pr.pg>=goldenPages()-1?'disabled':'')+' aria-label="الصفحة التالية">◀</button></div>':'')
   +'</div>'
+  +'<div class="gheard" id="gHeard" aria-label="ما سمعناه منك"></div>'
   +'<div class="gstatusbar" id="gStatus"></div>'
+  +'<div style="height:8px;background:#0003;border-radius:4px;margin:3px 14px;overflow:hidden"><div id="lvlBar2" style="height:100%;width:0%;background:#a98a56;transition:width .15s"></div></div>'
   +'<div class="gmarks" id="gMarks"></div>'
   +'<div class="greveal"><button class="grevealbtn" onclick="revealGoldenWord()"><span class="greye">👁</span> إظهار الكلمة</button>'
   +'<button class="grevealbtn ayah" onclick="revealGoldenAyah()"><span class="greye">📜</span> إظهار الآية</button></div>'
   +'<div class="gcontrols"><span class="gside gspacer"></span>'
   +'<button class="gmic" id="gMic" onclick="toggleGoldenMic()" aria-label="إيقاف أو استئناف الاستماع"></button>'
   +'<button class="gside end" onclick="endGoldenSession()">إنهاء</button></div>'
-  +'<button class="husary ghusary" onclick="husaryCurrent(1)">🎧 اسمع الآية الحالية بالحصري</button>'
+  +'<div class="ghusaryrow"><button class="husary ghusary" onclick="toggleTasmeeRec()">'+(tasmeeRecOn()?'⏺ التسجيل: مفعّل':'⏺ التسجيل: متوقف')+'</button>'
+  +'<button class="husary ghusary" onclick="husaryCurrent(1)">🎧 الحصري</button></div>'
   +'<div class="gresult" id="gResult"></div>'
   +'<div id="tLive"></div><div id="tMsg"></div><div id="gDiag" style="font-size:13px;text-align:center"></div></div>'}
  /* incremental update only: words are written in place, nothing reflows */
@@ -1287,14 +1502,33 @@ function drawGolden(){const surah=QURAN[TS.s-1];const pr=goldenPageRange();const
  box.querySelectorAll('.ganum').forEach(el=>{
   el.classList.toggle('ghide',!goldenAyahDone(+el.dataset.anum))});
  const sc=$('gScore');if(sc)sc.innerHTML='<b>'+counts.CORRECT+' صحيحة</b> • <span class="o">'+counts.HARAKAT+' حركة</span> • <span class="r">'+counts.WRONG+' خطأ</span>'+(counts.HELP?' • <span class="h">'+counts.HELP+' مساعدة</span>':'');
- const st=$('gStatus');if(st)st.textContent=TS.done?'تقبّل الله منك':TS.goldenOn?'نسمعك… اقرأ من حفظك':'اضغط الميكروفون واقرأ';
- const mk=$('gMarks');if(mk)mk.innerHTML='<span class="ok">✅ صحيحة '+counts.CORRECT+'</span><span class="o">🟠 حركة '+counts.HARAKAT+'</span><span class="r">❌ خطأ '+counts.WRONG+'</span>'+(counts.HELP?'<span class="h">🔵 مساعدة '+counts.HELP+'</span>':'');
+ const st=$('gStatus');if(st)st.textContent=TS.done?'تقبّل الله منك':!TS.voice?'اقرأ في سرّك ومرّر إصبعك أو اضغط لتكشف الكلمات':!TS.goldenOn?'اضغط الميكروفون واقرأ':!TS.listening?'بنجهز الميكروفون…' :'نسمعك… اقرأ من حفظك';
+ const mk=$('gMarks');if(mk)mk.innerHTML='<span class="ok">✅ صحيحة '+counts.CORRECT+'</span><span class="o">🟠 حركة '+counts.HARAKAT+'</span><span class="r">❌ خطأ '+counts.WRONG+'</span>'+(counts.UNCERTAIN?'<span class="o">❔ غير مؤكدة '+counts.UNCERTAIN+'</span>':'')+(counts.HELP?'<span class="h">🔵 مساعدة '+counts.HELP+'</span>':'')+'<span>باقي '+(counts.PENDING+counts.CURRENT)+' كلمة</span>';
+ const gh=$('gHeard');if(gh){const hh='<span class="ghlabel">🎧 سمعناك تقول: </span>'+(heardWordsHTML(false)||'<span class="hw held">…</span>');
+  if(gh.innerHTML!==hh){gh.innerHTML=hh;gh.scrollTop=gh.scrollHeight}}
  const mic=$('gMic');if(mic){mic.classList.toggle('on',!!TS.goldenOn);
   const t=TS.goldenOn?'⏸':'🎙️';if(mic.textContent!==t)mic.textContent=t}
  const rs=$('gResult');if(rs){const rh=goldenResultHTML();
-  if(rs.innerHTML!==rh)rs.innerHTML=rh}}
-function startGoldenSession(){if(!TS)return;TS.goldenOn=true;
- if(window.Android&&Android.startGoldenTasmee){Android.startGoldenTasmee(TS.s,TS.from,TS.to,JSON.stringify(QURAN[TS.s-1].ayahs.slice(TS.from-1,TS.to).map(a=>ayahWords(a[1]))));drawGolden()}
+  if(rs.innerHTML!==rh)rs.innerHTML=rh}
+ /* v119: centre the tasmee text vertically when the box has slack */
+ if(!TS.done){const gt=box.querySelector('.gtext');
+  if(gt){try{const curPad=parseFloat(gt.style.paddingTop)||4;
+   const range=document.createRange();range.selectNodeContents(gt);
+   const contentH=range.getBoundingClientRect().height;
+   const slack=gt.clientHeight-contentH;
+   const want=slack>24?Math.round(slack/2):4;
+   if(Math.abs(want-curPad)>2)gt.style.setProperty('padding-top',want+'px','important')}catch(e){}}}}
+function tasmeeRecOn(){return !!(S.tasmeeOpts&&S.tasmeeOpts.record)}
+function toggleTasmeeRec(){S.tasmeeOpts=S.tasmeeOpts||{};S.tasmeeOpts.record=!S.tasmeeOpts.record;save();
+ if(window.Android&&Android.setTasmeeRecording)Android.setTasmeeRecording(!!S.tasmeeOpts.record);
+ toast(S.tasmeeOpts.record?'⏺ تسجيل الجلسة مفعّل — على الجهاز فقط':'⏹ تسجيل الجلسة متوقف');drawGolden()}
+function shareTasmeeRec(){if(window.Android&&Android.shareTasmeeRecording)Android.shareTasmeeRecording();
+ else toast('المشاركة متاحة في نسخة الأندرويد')}
+function deleteTasmeeRec(){if(window.Android&&Android.deleteTasmeeRecording)Android.deleteTasmeeRecording();
+ toast('حُذف تسجيل الجلسة')}
+function startGoldenSession(){if(!TS)return;TS.goldenOn=true;TS.listening=false;TS.goldenHeard=null;TS.engine=tasmeeEngine();TS.engineEvents=0;TS.verdicts={};TS.frontier=-1;TS.lastJudged=-1;TS.goldenData=null;
+ if(window.Android&&Android.setTasmeeRecording)Android.setTasmeeRecording(tasmeeRecOn());
+ if(window.Android&&Android.startGoldenTasmee){Android.startGoldenTasmee(TS.engine,TS.s,TS.from,TS.to,JSON.stringify(QURAN[TS.s-1].ayahs.slice(TS.from-1,TS.to).map((a,i)=>tasmeeWords(TS.from+i))));drawGolden()}
  else{TS.goldenOn=false;drawGolden();if($('gStatus'))$('gStatus').textContent='محرك التسميع الرسمي متاح في نسخة الأندرويد'}}
 function toggleGoldenMic(){if(!TS)return;
  if(TS.goldenOn){TS.goldenOn=false;if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();drawGolden()}
@@ -1314,7 +1548,7 @@ function revealGoldenWord(){if(!TS||TS.done)return;
  toast('أظهرنا لك الكلمة — تُحسب مساعدة، أكمل التسميع')}
 function revealGoldenAyah(){if(!TS||TS.done)return;
  const pos=goldenCurrentPos(),ai=pos.ai;
- const words=ayahWords(QURAN[TS.s-1].ayahs[ai-1][1]);let added=0;
+ const words=tasmeeWords(ai);let added=0;
  words.forEach((t,wi)=>{const k=ai+'-'+wi;
   const w=goldenWordAt(ai,wi);
   if((w.s==='PENDING'||w.s==='CURRENT')&&!TS.helpWords[k]){TS.helpWords[k]=1;added++}});
@@ -1322,19 +1556,111 @@ function revealGoldenAyah(){if(!TS||TS.done)return;
  const el=document.querySelector('.gword[data-k="'+ai+'-'+pos.wi+'"]');
  if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
  toast(added?'أظهرنا لك الآية '+ai+' — تُحسب مساعدة، أكمل التسميع':'الآية '+ai+' ظاهرة بالفعل')}
-function endGoldenSession(){if(!TS)return;TS.goldenOn=false;
- if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();tasmeeBackHome()}
-window.onGoldenListening=function(){if(TS){TS.goldenOn=true;const e=$('gStatus');if(e)e.textContent='نسمعك… اقرأ من حفظك'}};
+function goldenTapReveal(){if(!TS||TS.voice||TS.done)return;
+ const surah=QURAN[TS.s-1];
+ for(let ai=TS.from;ai<=TS.to;ai++){const words=tasmeeWords(ai);
+  for(let wi=0;wi<words.length;wi++){const k=ai+'-'+wi;
+   if(!TS.manual[k]&&!goldenHelped(ai,wi)){TS.manual[k]=1;
+    if(Object.keys(TS.manual).length+goldenHelpCount()>=goldenTotalWords())finishGoldenManual();
+    drawGolden();return}}}}
+function goldenTotalWords(){let n=0;for(let ai=TS.from;ai<=TS.to;ai++)n+=tasmeeWords(ai).length;return n}
+function finishGoldenManual(){if(TS.done)return;TS.done=true;TS.peek=true;
+ TS.correct=TS.to-TS.from+1;TS.wrong=0;const st=tasmeeStats();st.correct+=TS.correct;st.points+=TS.correct*10;logTasmeeDay(TS.correct,0);save();saveTasmeeLast()}
+function endGoldenSession(){if(!TS||TS.ending)return;
+ if(TS.done){tasmeeBackHome();return}
+ const wasOn=TS.goldenOn;TS.goldenOn=false;TS.listening=false;
+ /* v116: wait for the engine itself to finish judging the tail
+    (onEngineEnded), with a fallback; the report then shows every
+    verdict heard, including the last words held back by the frontier. */
+ if(wasOn&&TS.voice){TS.ending=true;drawGolden();const es=$('gStatus');if(es)es.textContent='بنحكم على آخر كلماتك بما فيها آخر آية…';
+  if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();
+  const sess=TS;setTimeout(function(){if(TS!==sess||!TS.ending)return;TS.ending=false;finishGoldenReport()},6000);return}
+ if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();
+ finishGoldenReport()}
+function applyAllVerdicts(){if(!TS||!TS.goldenData||!TS.verdicts)return;let i=0;
+ /* v117 final flush: every verdict actually heard is revealed and
+    judged in the report, including the last ayah held by the frontier. */
+ TS.frontier=Number.MAX_SAFE_INTEGER;
+ TS.goldenData.ayahs.forEach(x=>x.words.forEach(w=>{const v=TS.verdicts[i++];
+  if(v){w.s=v.s;w.spoken=v.spoken;w.reason=v.reason;w.expectedText=v.expectedText;w.tentative=v.tentative;w.excluded=v.excluded}}))}
+function finishGoldenReport(){if(!TS)return;applyAllVerdicts();
+ const has=TS.goldenData||Object.keys(TS.manual||{}).length||goldenHelpCount();
+ if(!has){tasmeeBackHome();return}
+ TS.done=true;TS.peek=true;
+ if(!TS.scored){TS.scored=true;let ok=0,bad=0;
+  if(TS.goldenData)TS.goldenData.ayahs.forEach((x,i)=>{const wrong=x.words.some((w,wi)=>w.s==='WRONG'||w.s==='HARAKAT'||goldenHelped(TS.from+i,wi));if(wrong){bad++;TS.idx=TS.from-1+i;markWeak()}else ok++});
+  TS.correct=ok;TS.wrong=bad;const st=tasmeeStats();st.correct+=ok;st.wrong+=bad;st.points+=ok*10;logTasmeeDay(ok,bad);save()}
+ saveTasmeeLast();drawGolden();
+ const rs=$('gResult');if(rs)rs.scrollIntoView({behavior:'smooth'})}
+
+window.onEngineEnded=function(engine){if(!TS)return;
+ if(engine&&TS.engine&&engine!==TS.engine)return;
+ if(TS.ending){TS.ending=false;finishGoldenReport();return}
+ /* v117: engine stopped on its own (final pause) - reveal and judge
+    everything actually heard, including the held tail/last ayah. */
+ applyAllVerdicts();drawGolden()};
+window.onGoldenListening=function(engine){if(!TS)return;
+ if(engine&&TS.engine&&engine!==TS.engine)return;
+ TS.goldenOn=true;TS.listening=true;const e=$('gStatus');
+ if(e)e.textContent='نسمعك… اقرأ، والكلمة تتعلم بعد ما تكمّلها';
+ /* v126 dead-mic watchdog: after auto-detection the engine once
+    claimed listening but heard silence and sent no progress.
+    If no real audio level and no heard word arrive within 7s and
+    nothing is judged yet, restart the engine once automatically
+    (recognizer fully destroyed natively by then). */
+ const sess=TS;TS._listenAt=Date.now();TS._levelMax=0;TS._levelEvents=0;TS._levelNow=0;
+ const dg0=$('gDiag');if(dg0)dg0.textContent='تشخيص: المحرك يستمع • بنراقب وصول الصوت…';
+ setTimeout(function(){if(TS!==sess||!TS.goldenOn||TS.done||TS.ending)return;
+  const heard=TS.goldenHeard&&(TS.goldenHeard.readable||TS.goldenHeard.raw);
+  const judged=Object.keys(TS.verdicts||{}).length;
+  const audio=TS._lastAudioAt&&TS._lastAudioAt>TS._listenAt;
+  const dg=$('gDiag');
+  if(dg)dg.textContent='تشخيص: أعلى مستوى صوت '+(TS._levelMax||0).toFixed(3)+' • أول صوت '+(audio?'وصل':'لسه')+' • كلمات مسموعة '+(heard?'وصلت':'لا')+' • إعادة تشغيل '+(TS._micRestarts||0);
+  if(!heard&&!judged&&(TS._levelMax||0)<=0.001){
+   /* v132: watchdog NEVER restarts the engine. v124 (mic working)
+      had no watchdog; the 6s auto-restart could kill a slow-starting
+      engine repeatedly so it never progressed. Report only. */
+   const st=$('gStatus');if(st)st.textContent='المحرك لا يسمع صوتًا بعد — اقرأ بصوت واضح، أو اضغط الميكروفون لإعادة المحاولة';
+   if(dg)dg.textContent='تشخيص: مفيش صوت واصل للمحرك (أعلى مستوى '+(TS._levelMax||0).toFixed(3)+')؛ الجلسة مستمرة من غير إعادة تشغيل تلقائية'}
+  else if(!heard&&!judged&&(TS._levelMax||0)>0.001){
+   const st=$('gStatus');if(st)st.textContent='نسمعك… الصوت واصل، اقرأ من أول الآية بصوت واضح';
+   if(dg)dg.textContent='تشخيص: الميكروفون شغال والصوت واصل للمحرك (أعلى مستوى '+(TS._levelMax||0).toFixed(3)+') • لسه مفيش كلمات اتعرفت • الجلسة مستمرة من غير إعادة تشغيل'}
+  else if(!heard&&!judged){
+   const st=$('gStatus');if(st)st.textContent='المحرك لا يسمع صوتًا — اضغط الميكروفون لإعادة المحاولة';
+   if(dg)dg.innerHTML='تشخيص: السبب — '+((TS._levelMax||0)>0.02
+    ?'الصوت واصل للمحرك (أعلى مستوى '+(TS._levelMax||0).toFixed(3)+') لكن مفيش كلمات اتعرفت؛ اقرأ من أول الآية بصوت واضح'
+    :'مفيش صوت واصل للمحرك أصلًا (أعلى مستوى '+(TS._levelMax||0).toFixed(3)+')؛ الميكروفون مكتوم أو مشغول')}},6000)};
 window.onGoldenError=function(msg){if(TS){TS.goldenOn=false;drawGolden();const e=$('gStatus');if(e)e.textContent='تعذر بدء التسميع — جرّب مرة أخرى';var dg=$('gDiag');if(dg)dg.textContent=msg}};
 window.onGoldenProgress=function(data){if(!TS||!TS.golden)return;
+ if(data&&data.engine&&data.engine!=='golden')return;
+ if(data&&typeof data.engineEvents==='number')TS.engineEvents=data.engineEvents;
+ /* doubt rule: a word the engine excluded / never heard is UNCERTAIN,
+    never CORRECT. */
+ if(data&&data.ayahs)data.ayahs.forEach(x=>x.words.forEach(w=>{if(w.excluded&&w.s==='CORRECT')w.s='UNCERTAIN'}));
  if(data&&data.ayahs)data.ayahs.forEach(x=>x.words.forEach(adjustGoldenWord));
+ /* v119 Golden: render the LATEST engine snapshot exactly. No sticky
+    error store and no frontier demotion; the lane's tail-hold already
+    keeps the unfinished last word unjudged, and settle/final snapshots
+    supersede provisional ones. */
+ TS.goldenHeard={finals:data.heardFinalsReadable||'',live:data.heardLiveReadable||'',
+  readable:data.heardReadable||'',raw:data.heardRaw||'',settled:!!data.settled};
+ if(data.heardOnly){drawGolden();return}
+ if(data.ayahs){
+  TS.verdicts={};let i=0;
+  data.ayahs.forEach(x=>x.words.forEach(w=>{const idx=i++;
+   if(w.s!=='PENDING'&&w.s!=='CURRENT')
+    TS.verdicts[idx]={s:w.s,spoken:w.spoken||'',reason:w.reason||'NONE',
+     expectedText:w.expectedText||'',tentative:!!w.tentative,excluded:!!w.excluded}}));
+  const judgedIdx=Object.keys(TS.verdicts).map(Number);
+  TS.lastJudged=judgedIdx.length?Math.max.apply(null,judgedIdx):-1;
+  TS.frontier=TS.lastJudged}
  TS.goldenData=data;
  if(typeof data.current==='number'){TS.idx=Math.min(TS.to-1,TS.from-1+Math.max(0,data.current));
   const np=goldenChunkOf(TS.from+Math.max(0,Math.min(TS.to-TS.from,data.current)));
   if(np!==TS.gpageAuto){TS.gpageAuto=np;TS.gview=null}}
  saveTasmeeLast();
  if(data.complete&&!TS.scored){TS.scored=true;TS.done=true;TS.goldenOn=false;
-  let ok=0,bad=0;data.ayahs.forEach((x,i)=>{const wrong=x.words.some((w,wi)=>w.s==='WRONG'||goldenHelped(TS.from+i,wi));
+  let ok=0,bad=0;data.ayahs.forEach((x,i)=>{const wrong=x.words.some((w,wi)=>w.s==='WRONG'||w.s==='HARAKAT'||goldenHelped(TS.from+i,wi));
    if(wrong){bad++;TS.idx=TS.from-1+i;markWeak()}else ok++});
   TS.correct=ok;TS.wrong=bad;const st=tasmeeStats();st.correct+=ok;st.wrong+=bad;st.points+=ok*10;logTasmeeDay(ok,bad);save();saveTasmeeLast()}
  if(data.complete)TS.peek=true;
@@ -1606,9 +1932,24 @@ $('tLive').innerHTML='<p class="red big">'+(m[code]||('تعذر التعرف ع�
 window.onModelStatus=function(t){const el=$('tLive');if(el&&el.innerHTML.indexOf('سمعتك تقول')<0)el.innerHTML='<p class="big">'+t+'</p>';onAsrDiag(t)};
 let diagLines=[];
 window.onAsrDiag=function(t){diagLines.push(t);if(diagLines.length>9)diagLines.shift();
-const d=$('asrDiag');if(d)d.innerHTML=diagLines.join('<br>');const g=$('gDiag');if(g)g.textContent=t};
-window.onAudioLevel=function(rms,inSpeech){const b=$('lvlBar');if(!b)return;
-b.style.width=Math.min(100,Math.round(rms*900))+'%';b.style.background=inSpeech?'#2e9e5b':'#a98a56'};
+const d=$('asrDiag');if(d)d.innerHTML=diagLines.join('<br>');
+/* v130: session diagnosis keeps the last 3 lines visible instead of
+   each message overwriting the previous, so the reason stays readable */
+window._lastDiag131=t;const g=$('gDiag');if(g)g.innerHTML=diagLines.slice(-3).map(x=>String(x).replace(/</g,'&lt;')).join('<br>')}; /* v134: detailed mic diag ALWAYS visible in session, never hidden in closed settings */
+window.onAudioLevel=function(rms,inSpeech){if(TS&&TS.listening){TS._levelMax=Math.max(TS._levelMax||0,rms);
+ TS._levelNow=rms;TS._levelEvents=(TS._levelEvents||0)+1;
+ if(rms>0.02)TS._lastAudioAt=Date.now();
+ /* v131: diagnosis line shows the REAL live mic level, so Mohamed
+    can see the mic working (or not) while he reads. */
+ var now131=Date.now();
+ if(now131-(TS._diagAt131||0)>400){TS._diagAt131=now131;
+  var g131=$('gDiag');
+  if(g131)g131.innerHTML=(diagLines.length?diagLines.slice(-3).map(x=>String(x).replace(/</g,'&lt;')).join('<br>')+'<br>':'')
+   +'تشخيص: مستوى صوت الميكروفون الآن '+rms.toFixed(3)+' • أعلى مستوى '+(TS._levelMax||0).toFixed(3)
+   +' • '+(inSpeech?'كلام مسموع':'لا كلام بعد')+' • مقاطع صوت وصلت '+TS._levelEvents}
+ } /* v127: stale recognizer RMS after auto-detect faked 'audio' and disarmed the dead-mic watchdog */
+['lvlBar','lvlBar2'].forEach(function(id){const b=$(id);if(!b)return;
+b.style.width=Math.min(100,Math.round(rms*900))+'%';b.style.background=inSpeech?'#2e9e5b':'#a98a56'})};
 function selfTestAsr(){if(window.Android&&Android.selfTestAsr)Android.selfTestAsr();
 else onAsrDiag('الاختبار الذاتي متاح في تطبيق الأندرويد فقط')}
 window.onSpeechReady=function(){speechAlive();if(wantMic)setMicUI(true);
@@ -1617,7 +1958,7 @@ if($('tLive')&&TS&&!TS.done&&$('tLive').innerHTML.indexOf('سمعتك تقول')
 
 /* v0.8: Husary memorization audio + tajweed hints + word alignment + weak ayahs */
 function playHusary(g,times){const au=$('audio');let c=0;
-au.onerror=()=>{au.onerror=null;au.src='https://cdn.islamic.network/quran/audio/128/ar.husary/'+g+'.mp3';au.play().catch(()=>{})};
+au.onerror=()=>{au.onerror=null;au.src='https://cdn.islamic.network/quran/audio/128/ar.husary/'+g+'.mp3'; /* v106: Husary murattal */au.play().catch(()=>{})};
 au.onended=()=>{c++;if(c<(times||1)){au.currentTime=0;au.play().catch(()=>{})}else au.onended=null};
 au.src='https://cdn.islamic.network/quran/audio/128/ar.husarymujawwad/'+g+'.mp3';
 au.play().catch(()=>{if($('tLive'))$('tLive').innerHTML='<p class="red">تعذر تشغيل صوت الحصري؛ تحقق من الإنترنت وحاول مرة أخرى.</p>'})}
@@ -1703,6 +2044,14 @@ const max=Math.max(1,...days.map(x=>x.correct));const week=days.reduce((a,x)=>a+
 box.innerHTML='<h3>📈 تقدم الحفظ</h3><p class="tsum">اليوم: <b>'+today+'</b> آية متقنة • آخر ٧ أيام: <b>'+week+'</b> آية</p><div class="tbars">'
 +days.map(x=>'<div class="tbar'+(x.today?' today':'')+'"><b>'+(x.correct||'')+'</b><i style="height:'+Math.max(4,Math.round(x.correct/max*78))+'px"></i><span>'+x.label+'</span></div>').join('')
 +'</div>'+(week?'':'<p class="tsum" style="margin:10px 0 0">ابدأ جلسة تسميع وسيظهر تقدمك هنا يومًا بيوم.</p>')}
+function tasmeeOpts(){S.tasmeeOpts=S.tasmeeOpts||{voice:true,showText:false,normal:false};return S.tasmeeOpts}
+function setTasmeeOpt(k,v){const o=tasmeeOpts();o[k]=v;save();renderTasmeeSurahs()}
+function tasmeeOptsHTML(){const o=tasmeeOpts();
+ return '<div class="topts"><div class="tmode'+(o.voice?' on':'')+'" onclick="setTasmeeOpt(\'voice\',true)"><span class="tic2">🎙️</span><b>بالصوت</b><p>اقرأ بصوتك والتطبيق يستمع ويصحّح</p>'+(o.voice?'<span class="tcheck">✓</span>':'')+'</div>'
+ +'<div class="tmode'+(!o.voice?' on':'')+'" onclick="setTasmeeOpt(\'voice\',false)"><span class="tic2">🔇</span><b>بدون صوت</b><p>اقرأ في سرّك ومرّر إصبعك لتكشف الكلمات</p>'+(!o.voice?'<span class="tcheck">✓</span>':'')+'</div></div>'
+ +'<p><b>الخيارات</b></p>'
+ +'<label class="ttoggle"><span>👁 إظهار النص</span><input type="checkbox" '+(o.showText?'checked':'')+' onchange="setTasmeeOpt(\'showText\',this.checked)"></label>'
+ +'<label class="ttoggle"><span>قراءة عادية (بدون ترتيل)<br><small>قد تكون أنسب للقراءة السريعة وللأطفال الصغار — والتصحيح يبقى صارمًا في الحروف والحركات</small></span><input type="checkbox" '+(o.normal?'checked':'')+' onchange="setTasmeeOpt(\'normal\',this.checked)"></label>'}
 function renderTasmeeHome(scroll=true){const last=S.tasmeeLast;const cl=$('continueLabel');
 if(cl)cl.textContent=last?(QURAN[last.s-1].name+' • آية '+(last.idx+1)+' – '+last.to+(last.done?' • مكتملة':'')):'الفاتحة • آية 1 – 7';
 drawTasmeeChart();renderTasmeeSurahs()}
@@ -1710,7 +2059,7 @@ function renderTasmeeSurahs(){const box=$('tSurahList');if(!box)return;const q=(
 const sel=+$('tSurah').value||1;let h='';
 QURAN.forEach(s=>{if(q&&!surahMatch100(s,q))return;
 h+='<div class="tsurah'+(s.n===sel?' sel':'')+'" onclick="chooseTasmeeSurah('+s.n+')"><span class="num">'+s.n+'</span><span><h4>'+s.name+'</h4><p>'+s.en+'</p></span><span class="meta">'+s.ayahs.length+' آية<br>'+(s.rev==='Meccan'?'مكية':'مدنية')+'</span><span class="chev">‹</span></div>';
-if(s.n===sel)h+='<div class="trange"><b>'+s.name+'</b><div style="display:flex;gap:8px"><div style="flex:1"><label>من الآية</label><input type="number" id="hFrom" min="1" max="'+s.ayahs.length+'" value="'+($('tFrom').value||1)+'"></div><div style="flex:1"><label>إلى الآية</label><input type="number" id="hTo" min="1" max="'+s.ayahs.length+'" value="'+($('tTo').value||Math.min(10,s.ayahs.length))+'"></div></div><button class="gold" style="width:100%;font-size:19px" onclick="startChosenTasmee()">▶ بدء تسميع '+s.name+'</button></div>'});
+if(s.n===sel)h+='<div class="trange"><b>'+s.name+' — '+s.ayahs.length+' آية</b><p>نطاق الآيات</p><div style="display:flex;gap:8px"><div style="flex:1"><label>من آية</label><input type="number" id="hFrom" min="1" max="'+s.ayahs.length+'" value="'+($('tFrom').value||1)+'"></div><div style="flex:1"><label>إلى آية</label><input type="number" id="hTo" min="1" max="'+s.ayahs.length+'" value="'+($('tTo').value||Math.min(10,s.ayahs.length))+'"></div></div>'+tasmeeOptsHTML()+'<button class="gold" style="width:100%;font-size:19px" onclick="startChosenTasmee()">🎙️ ابدأ التسميع</button></div>'});
 box.innerHTML=h||'<div class="card">لا توجد سورة بهذا الاسم أو الرقم</div>'}
 function chooseTasmeeSurah(n){$('tSurah').value=n;tasmeeSurahChanged();renderTasmeeSurahs()}
 function startChosenTasmee(){if($('hFrom'))$('tFrom').value=$('hFrom').value;if($('hTo'))$('tTo').value=$('hTo').value;startTasmee()}
@@ -1718,14 +2067,17 @@ function continueTasmee(){const last=S.tasmeeLast;
 if(!last){$('tSurah').value=1;tasmeeSurahChanged();$('tFrom').value=1;$('tTo').value=7}
 else{$('tSurah').value=last.s;tasmeeSurahChanged();$('tFrom').value=last.done?last.from:(last.idx+1);$('tTo').value=last.to}
 startTasmee()}
-function tasmeeBackHome(){document.body.classList.remove('gsession');stopAutoDetect();stopMicHard();if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();if(TS)TS.goldenOn=false;$('tasmeeSession').classList.add('hidden');$('tasmeeHome').classList.remove('hidden');renderTasmeeHome();drawWeak();window.scrollTo({top:0,behavior:'smooth'})}
+function tasmeeBackHome(){document.body.classList.remove('gsession');stopAutoDetect();stopMicHard();if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();if(TS)TS.goldenOn=false;$('tasmeeSession').classList.add('hidden');$('tasmeeHome').classList.remove('hidden');renderTasmeeHome();drawWeak()}
 function buildAutoIndex(){if(AUTO.index)return AUTO.index;const map={};
 QURAN.forEach(s=>s.ayahs.forEach((a,i)=>{const ws=wordsOf(ayahPlain(s,i));
 ws.forEach((w,k)=>{(map[w]=map[w]||[]).push([s.n,i,k,ws])})}));
 AUTO.index=map;return map}
 function detectAyah(spoken){let sw=wordsOf(bestAlt(spoken));
+/* v125: basmala/istiadha alone keep listening, never a false detect */
+if(sw.join(' ')==='بسم الله الرحمن الرحيم'||sw.join(' ')==='اعوذ بالله من الشيطان الرجيم')return null;
 if(sw.join(' ').indexOf('اعوذ بالله من الشيطان الرجيم')===0)sw=sw.slice(5);
 if(sw.join(' ').indexOf('بسم الله الرحمن الرحيم')===0&&sw.length>4)sw=sw.slice(4);
+if(sw.join(' ')==='بسم الله الرحمن الرحيم')return null;
 if(sw.length<3)return null;const map=buildAutoIndex();const cand={};
 sw.slice(0,3).forEach((w,off)=>{(map[w]||[]).forEach(c=>{const start=c[2]-off;if(start<0)return;
 const key=c[0]+':'+c[1]+':'+start;cand[key]=[c[0],c[1],start,c[3]]})});
@@ -1757,10 +2109,17 @@ if(heard)$('autoStatus').textContent='سمعتك تقول: '+heard;
 const d=detectAyah(t);const need=isFinal?3:5;
 if(d&&d.score>=need&&(d.score>=5||d.score>d.second)){
 const s=d.s,a=d.a;stopAutoDetect();
-$('autoStatus').textContent='تم التعرف: '+QURAN[s-1].name+' — الآية '+a;
-toast('🎙️ '+QURAN[s-1].name+' — الآية '+a);
+/* v125 root fix: the auto-detect recognizer still held the mic when
+   the tasmee engine started, so the session listened to silence and
+   never progressed (continuing, basmala, or restarting all failed).
+   Stop it, wait for the mic to be released, then start the session
+   from the detected ayah and tell him to begin from its start. */
+$('autoStatus').textContent='تم التعرف: '+QURAN[s-1].name+' — الآية '+a+'… بنجهز الميكروفون';
+toast('🎙️ '+QURAN[s-1].name+' — الآية '+a+' — ابدأ من أول الآية');
 $('tSurah').value=s;tasmeeSurahChanged();$('tFrom').value=a;
-$('tTo').value=Math.min(QURAN[s-1].ayahs.length,a+9);startTasmee();return}
+$('tTo').value=Math.min(QURAN[s-1].ayahs.length,a+9);
+setTimeout(function(){startTasmee();
+ const st=$('gStatus');if(st)st.textContent='بنجهز الميكروفون… ابدأ من أول الآية '+a},1100);return}
 if(isFinal&&AUTO.on){AUTO.restarts++;
 if(AUTO.restarts<=12){setTimeout(()=>{if(AUTO.on&&!nativeListen()&&webRec){try{webRec.start()}catch(e){}}},120)}
 else{stopAutoDetect();$('autoStatus').textContent='لم أتعرف على الموضع بعد؛ اقرأ آية كاملة بصوت واضح أو اختر السورة'}}}
@@ -1783,6 +2142,25 @@ a[0][0]=a[0][0].replace('أَعُوذُ بِاللَّهِ مِنَ الشَّي
 const parts=a[1][0].split(' • '),names=['سورة الإخلاص','سورة الفلق','سورة الناس'];
 if(parts.length===3)a.splice(1,1,...parts.map(function(x,i){return [(i===0?x:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ '+x),names[i],3]}));
 a.unshift(['الْحَمْدُ لِلَّهِ وَحْدَهُ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى مَنْ لَا نَبِيَّ بَعْدَهُ','',1]);})})();
+/* v105: sleep azkar complete (Hisn al-Muslim), was only 2 */
+AZKAR['أذكار النوم']=[
+['أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ، بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾','آية الكرسي — البقرة 255',1],
+['﴿آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۝ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ﴾','خواتيم سورة البقرة',1],
+['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ﴾','سورة الإخلاص — انفث وامسح جسدك',3],
+['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾','سورة الفلق — انفث وامسح جسدك',3],
+['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ﴾','سورة الناس — انفث وامسح جسدك',3],
+['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿قُلْ يَا أَيُّهَا الْكَافِرُونَ ۝ لَا أَعْبُدُ مَا تَعْبُدُونَ ۝ وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ ۝ وَلَا أَنَا عَابِدٌ مَّا عَبَدتُّمْ ۝ وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ ۝ لَكُمْ دِينُكُمْ وَلِيَ دِينِ﴾','سورة الكافرون',1],
+['بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا','',1],
+['اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ','اجعلها آخر ما تقول',1],
+['اللَّهُمَّ رَبَّ السَّمَاوَاتِ وَرَبَّ الْأَرْضِ وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ، اللَّهُمَّ أَنْتَ الْأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الْآخِرُ فَلَيْسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ','',1],
+['الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَكَفَانَا وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ','',1],
+['اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ','',1],
+['اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ','',3],
+['بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ','',1],
+['اللَّهُمَّ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْيَاهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ','',1],
+['سُبْحَانَ اللَّهِ','',33],
+['الْحَمْدُ لِلَّهِ','',33],
+['اللَّهُ أَكْبَرُ','',34]];
 S.azProg=S.azProg||{};
 function azState(){const d=today();let st=S.azProg[azCat];
 if(!st||st.d!==d){st={d:d,i:0,lefts:{},v:2};S.azProg[azCat]=st}
@@ -1792,14 +2170,14 @@ function azLeft(st,i){return (i in st.lefts)?st.lefts[i]:AZKAR[azCat][i][2]}
 function azGo(i,dir){const list=AZKAR[azCat],st=azState();
 st.i=Math.max(0,Math.min(list.length,i));azSlide='';
 if(st.i>=list.length){st.done=1;save();if(window.checkAzkarSmart)checkAzkarSmart()}else azSaveSoon();
-drawAzkar();window.scrollTo(0,0)}
+drawAzkar()}
 function azTap(){if(Date.now()-azSwipeAt<450)return;const list=AZKAR[azCat],st=azState();
 if(st.i>=list.length)return;
 let left=azLeft(st,st.i)-1;st.lefts[st.i]=Math.max(0,left);azSaveSoon();
 if(navigator.vibrate)navigator.vibrate(left<=0?40:10);
 if(left<=0){checkAzkarSmart();azGo(st.i+1,1);return}
 const c=document.querySelector('.azleft b');if(c)c.textContent=azNum(left);else drawAzkar()}
-function azReset(){S.azProg[azCat]={d:today(),i:0,lefts:{},v:2};azSlide='';save();drawAzkar();window.scrollTo(0,0)}
+function azReset(){S.azProg[azCat]={d:today(),i:0,lefts:{},v:2};azSlide='';save();drawAzkar()}
 
 function azNum(n){return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}
 function azTextHTML(z){const t=z[0],title=z[1]||'';
@@ -1813,7 +2191,7 @@ let h=pre?'<div class="azbism">'+pre+'</div>':'';
 h+='<div>'+verses.map((v,i)=>v+' <span class="anum"><b>۝'+(kursi?'٢٥٥':azNum(i+1))+'</b></span>').join(' ')+'</div>';
 return h}
 function drawAzkar(){document.body.dataset.azcat=azCat;if(azTabsCat!==azCat){azTabsCat=azCat;const cats=Object.keys(AZKAR).concat(['أحاديث']);
-$('azTabs').innerHTML=cats.map(c=>'<button class="'+(c===azCat?'on':'')+'" onclick="azCat=\''+c+'\';azSlide=\'\';drawAzkar();window.scrollTo(0,0)">'+c+'</button>').join('')}
+$('azTabs').innerHTML=cats.map(c=>'<button class="'+(c===azCat?'on':'')+'" onclick="azCat=\''+c+'\';azSlide=\'\';drawAzkar()">'+c+'</button>').join('')}
 if(azCat==='أحاديث'){$('azkarBox').innerHTML='<div class="card"><h2>📜 أحاديث صحيحة فقط ('+azNum(HADITH.length)+')</h2><p class="mut">كلها من صحيح البخاري ومسلم، بنصها الكامل، مع مصدر كل حديث</p>'+HADITH.map(h=>'<p class="big">«'+h[0]+'»</p><p class="mut">'+h[1]+'</p>').join('')+'</div>';return}
 const list=AZKAR[azCat],st=azState(),n=list.length;
 if(st.i>=n){$('azkarBox').innerHTML='<div class="azpage'+(azSlide?' '+azSlide:'')+'"><div class="azhead"><span>'+azCat+'</span><span>'+azNum(n)+' / '+azNum(n)+'</span></div>'
@@ -2158,16 +2536,21 @@ function syncHabits(){clearTimeout(habitSyncT);habitSyncT=setTimeout(()=>{
 function testHabit(){syncHabits();setTimeout(()=>{if(window.Android&&Android.testHabitReminder)Android.testHabitReminder()},600)}
 function playAdhan(){if(window.Android&&Android.testAdhan){Android.testAdhan();$('adhanState').textContent='🔊 الأذان يعمل الآن (من داخل التطبيق، دون إنترنت)'}else{const au=$('audio');au.src='adhan.mp3';au.play().then(()=>{$('adhanState').textContent='🔊 الأذان يعمل الآن'}).catch(()=>{$('adhanState').textContent='تعذّر التشغيل'})}}
 function stopAdhan(){if(window.Android&&Android.stopAdhanNative)Android.stopAdhanNative();const au=$('audio');au.pause();au.currentTime=0;$('adhanState').textContent=''}
-let lastAdhanMin='';
 function syncAdhan(){if(window.Android&&Android.setAdhan){const nx=Android.setAdhan(!!S.adhanAuto,S.lat,S.lon);$('adhanState').textContent=S.adhanAuto?('✅ الأذان التلقائي مفعّل — الأذان القادم: '+nx):'الأذان التلقائي متوقف'}}
-setInterval(()=>{if(!S.adhanAuto)return;const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-if(hm===lastAdhanMin)return;
-const hit=prayerTimes(S.lat,S.lon,now).filter(p=>p[0]!=='الشروق').find(p=>fmt(p[1])===hm);
-if(hit){lastAdhanMin=hm;$('adhanState').textContent='حان وقت '+hit[0];playAdhan()}},20000);
+/* v115: removed the in-page 20 s adhan timer. It fired playAdhan()
+   (the test path, notification «الأذان (تجربة)») at prayer time while
+   the app was open, on top of the native scheduled adhan - that was
+   the adhan coming twice, once real and once «تجربة». The native
+   AdhanScheduler is now the only source of the real adhan. */
 /* fajr alarm */
 let alarmInt=null,alarmAudio=null;
 function syncFajrAlarm(){if(window.Android&&Android.setFajrAlarm){const nx=Android.setFajrAlarm(!!S.fajrAuto,S.fajrOffset||0,S.lat,S.lon);$('alarmState').textContent=S.fajrAuto?('✅ منبه الفجر مفعّل — سيرنّ تلقائيًا الساعة '+nx+' بصوت واهتزاز، ولا يتوقف إلا بصورة الحوض'):'منبه الفجر متوقف'}}
-window.ring=ring;function testAlarm(){ring()}
+window.ring=ring;function testAlarm(){var y=window.scrollY;window.__trial124=true;window.__alarmY124=y;$('cancelTrialBtn').classList.remove('hidden');window.__keepScroll124=true;try{ring()}finally{window.__keepScroll124=false}
+ /* v124 (Mohamed): pressing trial must not jump to the top - stay
+    at the Fajr alarm / camera position. */
+ requestAnimationFrame(function(){window.scrollTo(0,y);
+  var c=$('cam');if(c&&!c.classList.contains('hidden'))c.scrollIntoView({block:'nearest'});
+  else if($('alarmState'))$('alarmState').scrollIntoView({block:'nearest'})})}
 function fingerprint(video){const crops=[[0,0,1,1],[.12,.08,.76,.84],[.22,.15,.56,.7],[0,.18,1,.82]];const W=video.videoWidth||32,H=video.videoHeight||32;
 return{v:2,crops:crops.map(cr=>{const c=document.createElement('canvas');c.width=32;c.height=32;const x=c.getContext('2d');
 x.drawImage(video,cr[0]*W,cr[1]*H,cr[2]*W,cr[3]*H,0,0,32,32);const d=x.getImageData(0,0,32,32).data,g=[],col=[0,0,0];
@@ -2181,13 +2564,13 @@ const corr=(da&&db)?num/Math.sqrt(da*db):0;
 const cd=Math.sqrt(a.col.reduce((s,v,i)=>s+(v-b.col[i])*(v-b.col[i]),0))/441;
 let sc=Math.pow(Math.max(0,corr),1.3)*88+(1-cd)*12;if(corr<.45)sc=Math.min(sc,45);return Math.round(Math.max(0,Math.min(100,sc)))}
 let enrollMode=false;
-function openCam(btn){navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(st=>{
+function openCam(btn){var y=window.scrollY;navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(st=>{
 $('cam').srcObject=st;$('cam').classList.remove('hidden');$('snapBtn').classList.remove('hidden');
-$('snapBtn').textContent=btn}).catch(()=>toast('⚠️ تعذّر فتح الكاميرا'))}
-function enrollRef(){enrollMode='enroll';
+$('snapBtn').textContent=btn;window.scrollTo(0,y);$('cam').scrollIntoView({block:'nearest'})}).catch(()=>toast('⚠️ تعذّر فتح الكاميرا'))}
+function enrollRef(){enrollMode='enroll';window.__trial124=true;window.__alarmY124=window.scrollY;$('cancelTrialBtn').classList.remove('hidden');
 $('alarmState').innerHTML='وجّه الكاميرا إلى حوض الوضوء كاملًا من الأعلى، ثم اضغط زر الالتقاط لحفظه';
 openCam('📸 التقاط وحفظ صورة حوضي')}
-function testRef(){enrollMode='test';
+function testRef(){enrollMode='test';window.__trial124=true;window.__alarmY124=window.scrollY;$('cancelTrialBtn').classList.remove('hidden');
 $('alarmState').innerHTML='وجّه الكاميرا إلى حوض الوضوء كاملًا من الأعلى، ثم اضغط زر الالتقاط للتجربة';
 openCam('📸 تجربة التعرف على الحوض')}
 function clearRef(){S.sinkRefs=[];save();refState();
@@ -2231,7 +2614,13 @@ let best=null;for(const r of regions){const v=sinkScoreRegion(video,r[0],r[1],r[
 if(!best||v.score>best.score)best=v}
 return best}
 function stopCam(){const v=$('cam');if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());
-v.classList.add('hidden');$('snapBtn').classList.add('hidden')}
+v.classList.add('hidden');$('snapBtn').classList.add('hidden');$('cancelTrialBtn').classList.add('hidden')}
+function cancelTrial(){window.__trial124=false;enrollMode=false;
+if(alarmInt){clearInterval(alarmInt);alarmInt=null}
+if(navigator.vibrate)navigator.vibrate(0);
+if(window.Android&&Android.stopFajrAlarm)Android.stopFajrAlarm();
+stopCam();$('alarmState').innerHTML='<span class="mut">أُلغيت التجربة</span>';
+if(typeof window.__alarmY124==='number')window.scrollTo(0,window.__alarmY124)}
 function snap(){const v=$('cam');let frames=0,bestG=0,bestM=0,model=null;const enrollFps=[];
 $('snapBtn').textContent='جارٍ التحليل…';
 const grab=()=>{const g=sinkScore(v).score,m=bestMatch(v);if(enrollMode==='enroll')enrollFps.push(fingerprint(v));
@@ -2277,7 +2666,7 @@ document.documentElement.style.setProperty('--fs',S.fs+'px');
 tjLabels();
 const dayIdx=Math.floor(Date.now()/864e5)%6236;let acc=0,ad=null;
 for(const s of QURAN){if(dayIdx<acc+s.ayahs.length){ad=[s,dayIdx-acc];break}acc+=s.ayahs.length}
-$('ayahDay').innerHTML=ad[0].ayahs[ad[1]][1]+' <span class="anum"><b>۝'+arNum(ad[1]+1)+'</b></span>';$('ayahDayRef').textContent='سورة '+ad[0].name+' • آية '+(ad[1]+1)+' • صفحة '+ad[0].ayahs[ad[1]][5];
+$('ayahDay').innerHTML=wrapMeem109(fixDisc103(ayahPlain(ad[0],ad[1])))+' <span class="anum"><b>۝'+arNum(ad[1]+1)+'</b></span>';$('ayahDayRef').textContent='سورة '+ad[0].name+' • آية '+(ad[1]+1)+' • صفحة '+ad[0].ayahs[ad[1]][5];
 $('ayahDayTafsir').textContent=ad[0].ayahs[ad[1]][2];
 $('ayahDayWords').innerHTML=ad[0].ayahs[ad[1]][4].split('$').filter(Boolean).map(w=>{const p=w.split('|');return p[0]+' = '+(p[1]||'')}).join(' • ');
 $('ayahDay').onclick=()=>openSurah(ad[0].n,ad[1]+1);$('ayahDayGo').onclick=()=>openSurah(ad[0].n,ad[1]+1);
@@ -2443,17 +2832,25 @@ window.alert=function(msg){toast(msg)};
  };
  var pinch=null,suppressUntil=0;
  function dist(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy)}
+ /* v132 (Mohamed: pinch zoom was cancelled - restore it): two fingers
+    on the mushaf drive the SAME official scale as the settings slider
+    (__applyScale88 0.65-1.35, snapped, default marked) - same printed
+    pages/lines at every size, font only grows/shrinks. */
+ var pinchScale0=1,pinchAt=0;
  document.addEventListener('touchstart',function(e){
-   if(false){ /* v87: pinch zoom removed, breaks 17-line formatting */
-     pinch={d:dist(e.touches),fs:window.__mfsCur||current};manual=true;window.__mfsManual=true;suppressUntil=Date.now()+900;e.preventDefault();
+   if(e.touches.length===2&&!document.getElementById('pg-reader').classList.contains('hidden')
+      &&e.target.closest&&e.target.closest('#mPage')){
+     pinch={d:dist(e.touches)};pinchScale0=window.__mfsScale88||1;
+     suppressUntil=Date.now()+900;e.preventDefault();
    }
  },{passive:false,capture:true});
  document.addEventListener('touchmove',function(e){
    if(pinch&&e.touches.length===2){e.preventDefault();suppressUntil=Date.now()+900;
-     setFs(pinch.fs*dist(e.touches)/Math.max(1,pinch.d));}
+     var now=Date.now();
+     if(now-pinchAt>120&&window.__applyScale88){pinchAt=now;
+       window.__applyScale88(pinchScale0*dist(e.touches)/Math.max(1,pinch.d),false);}}
  },{passive:false,capture:true});
- function end(e){if(pinch&&e.touches.length<2){pinch=null;suppressUntil=Date.now()+700;
-   manual=true;window.__mfsManual=true}}
+ function end(e){if(pinch&&e.touches.length<2){pinch=null;suppressUntil=Date.now()+700}}
  document.addEventListener('touchend',function(e){
    if(Date.now()<suppressUntil&&e.target.closest&&e.target.closest('#mPage')){
      e.stopPropagation();e.stopImmediatePropagation();}
@@ -2481,14 +2878,15 @@ requestAnimationFrame(function(){fitMushaf(false)});
  var busy=false;
  function pageData(pg){if(window.__content88&&(window.__mfsScale88||1)!==1){var c88=__content88(pg,'vay');if(c88)return c88;}var h='',first=null,lastSurah=null,lastJuz=null;
   QURAN.forEach(function(s){s.ayahs.forEach(function(a,i){if(a[5]!==pg)return;if(!first){first=[s,i];lastJuz=a[6]}
-   if(a[6]!==lastJuz){lastJuz=a[6];h+='<span class="juzmark">الجزء '+arNum(a[6])+'</span>'}
-   if(lastSurah!==s.n){lastSurah=s.n;if(i===0)h+='<div class="surahhead">'+s.name+'</div>'+(s.n!==9&&s.n!==1?'<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'')}
+   if(a[6]!==lastJuz){lastJuz=a[6]} /* v123: juz/hizb/rub in top header only, never between ayahs */
+   if(lastSurah!==s.n){lastSurah=s.n;if(i===0)h+=head127(s,pg)+(s.n!==9&&s.n!==1?'<div class="bism">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':'')}
    h+=rubMark(s,i)+'<span class="ayah" id="vay'+s.n+'_'+(i+1)+'" onclick="ayahTap('+s.n+','+i+')">'+ayahShown(s,i)+' <span class="anum"><b>۝'+arNum(i+1)+'</b></span></span> '})});
+  h+=tailHead127(pg);
   return {h:h,first:first};
  }
  function pageEl(pg){var d=pageData(pg),el=document.createElement('div');el.className='mushafpage vpage';el.dataset.page=pg;
   var surah=d.first?d.first[0].name:'',juz=d.first?d.first[0].ayahs[d.first[1]][6]:'';
-  el.innerHTML='<div class="pghead"><span>'+surah+'</span><span>'+(d.headLabel||('صفحة '+arNum(pg)))+'</span><span>الجزء '+arNum(juz)+'</span></div><div class="vbody">'+d.h+'</div><div class="pgfoot"><span>'+(d.footLabel||arNum(pg))+'</span></div>';
+  el.innerHTML='<div class="pghead"><span>'+surah+'</span><span>'+(d.headLabel||(d.first?rubLabel106(d.first[0],d.first[1]):''))+'</span><span>الجزء '+arNum(juz)+'</span></div><div class="vbody">'+d.h+'</div><div class="pgfoot"><span>'+(d.footLabel||arNum(pg))+'</span></div>';
   return el}
  function range(box){var els=box.querySelectorAll('.vpage');return els.length?[+els[0].dataset.page,+els[els.length-1].dataset.page]:[curPage,curPage]}
  function trim(box){var els=box.querySelectorAll('.vpage');
@@ -2816,7 +3214,7 @@ body[data-azcat="أذكار بعد الصلاة"] #pg-azkar::before,body[data-az
   document.body.dataset.azcat=azCat;
   var cats=Object.keys(AZKAR).concat(['أحاديث'],Object.keys(SPECIALS));
   document.getElementById('azTabs').innerHTML=cats.map(function(c){
-   return '<button class="'+(c===azCat?'on':'')+'" onclick="azCat=\''+c+'\';azSlide=\'\';drawAzkar();window.scrollTo(0,0)">'+c+'</button>'}).join('');
+   return '<button class="'+(c===azCat?'on':'')+'" onclick="azCat=\''+c+'\';azSlide=\'\';drawAzkar()">'+c+'</button>'}).join('');
   if(SPECIALS[azCat]){
    document.getElementById('azkarBox').innerHTML='<div class="card specialcard">'+SPECIALS[azCat]()+'</div>';
    return;}
@@ -2982,14 +3380,15 @@ body.bars-on.reading #rollbar{transform:none;opacity:1;pointer-events:auto}
   var h='',first=null,lastSurah=null,lastJuz=null;
   QURAN.forEach(function(s){s.ayahs.forEach(function(a,i){if(a[5]!==pg)return;
    if(!first){first=[s,i];lastJuz=a[6]}
-   if(a[6]!==lastJuz){lastJuz=a[6];h+='<span class="juzmark">الجزء '+arNum(a[6])+'</span>'}
+   if(a[6]!==lastJuz){lastJuz=a[6]} /* v123: juz/hizb/rub in top header only, never between ayahs */
    if(lastSurah!==s.n){lastSurah=s.n;
-    if(i===0)h+='<div class="surahhead">'+s.name+'</div>'
-     +(s.n!==9&&s.n!==1?'<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'')}
+    if(i===0)h+=head127(s,pg)
+     +(s.n!==9&&s.n!==1?'<div class="bism">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>':'')}
    h+=rubMark(s,i)+'<span class="ayah">'+ayahShown(s,i)+' <span class="anum"><b>۝'+arNum(i+1)+'</b></span></span> '})});
+  h+=tailHead127(pg);
   var surah=first?first[0].name:'',juz=first?first[0].ayahs[first[1]][6]:'';
-  return '<div class="mushafpage"><div class="pghead"><span>'+surah+'</span><span>صفحة '
-   +arNum(pg)+'</span><span>الجزء '+arNum(juz)+'</span></div>'
+  return '<div class="mushafpage"><div class="pghead"><span>'+surah+'</span><span>'
+   +(first?rubLabel106(first[0],first[1]):'')+'</span><span>الجزء '+arNum(juz)+'</span></div>'
    +'<div class="ubody">'+h+'</div><div class="pgfoot"><span>'+arNum(pg)+'</span></div></div>';
  }
  function fitBody(body){
@@ -3542,6 +3941,8 @@ body:not(.dark)[data-azcat="أذكار الصباح"] .azbackbar button,body:not
 .rubmark{display:inline;background:none!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0;color:#9c7f52;font-family:'BayanNaskh','BayanFallback','Noto Naskh Arabic',serif;
  font-size:calc(var(--mfs,28px)*.82);font-weight:700;line-height:inherit;vertical-align:baseline}
 body.dark .rubmark{color:#c3aa7a}
+.rubnum{font-size:.56em;font-weight:700;color:#9c7f52;white-space:nowrap;margin:0 .18em;vertical-align:middle}
+body.dark .rubnum{color:#c3aa7a}
 </style>
 
 <style>
@@ -3605,7 +4006,7 @@ body.dark .rubmark{color:#c3aa7a}
  var meas=document.createElement('canvas').getContext('2d');
  function fixedFs(){
   var w=Math.min(window.innerWidth||412,520);
-  return Math.max(19.5,Math.min(23.5,w*0.052)); /* v100: KFGQPC Hafs advances ~12.5% narrower than old Noto; ~21.4px on 412px phone keeps same page fill, 17 justified rows */
+  return Math.max(20.2,Math.min(25,w*0.0563)); /* v127: ~23.2px on a 412px phone; median official line fills ~88% and justifies by its spaces, wider lines are fitted below */
  }
  function pageNo(body){
   var page=body.closest('.mushafpage');if(!page)return 0;
@@ -3620,15 +4021,40 @@ body.dark .rubmark{color:#c3aa7a}
  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
  /* walk the rendered body into blocks: header rows + word tokens */
  function tokenize(body){
-  var blocks=[],words=[];
-  function flush(){if(words.length){blocks.push({words:words});words=[]}}
+  var blocks=[],words=[],cur=null;
+  function flushWord(){
+   if(cur&&cur.t){cur.html=cur.open+cur.parts.join('')+'</span>';words.push(cur)}
+   cur=null;
+  }
+  function flush(){flushWord();if(words.length){blocks.push({words:words});words=[]}}
+  function addFrag(text,ctx){
+   if(!text)return;
+   if(!cur){
+    cur={t:'',parts:[],open:'<span class="mw ayah"'
+      +(ctx.id?' id="'+ctx.id+'"':'')
+      +(ctx.oc?' onclick="'+ctx.oc+'"':'')+'>'};
+    if(ctx.id)ctx.id=null;
+   }
+   cur.t+=text;
+   cur.parts.push(ctx.st?'<span style="'+ctx.st+'">'+esc(text)+'</span>':esc(text));
+  }
   function walk(node,ctx){
    if(node.nodeType===3){
-    node.textContent.split(/\s+/).forEach(function(w){
-     if(w)words.push({t:w,html:'<span class="mw ayah"'+(ctx.id?' id="'+ctx.id+'"':'')
-       +(ctx.oc?' onclick="'+ctx.oc+'"':'')+(ctx.st?' style="'+ctx.st+'"':'')
-       +'>'+esc(w)+'</span>'});
-     if(ctx.id)ctx.id=null;
+    /* v123: a word stays ONE token even when tajweed colour spans
+       split it into fragments - whitespace alone ends a word. The
+       old splitter made every coloured fragment its own flex item,
+       so tajweed words fell apart into spaced letters at every size. */
+    node.textContent.replace(/\u0640/g,'').split(/(\s+)/).forEach(function(part){ /* v131: kashida is display-only, never re-measured */
+     if(!part)return;
+     if(/^\s+$/.test(part)){flushWord();return}
+     if(/^[\u06D6-\u06DC\u06E9]$/.test(part)){
+      if(cur){cur.t+=part;cur.parts.push('<span class="pmark122">'+part+'</span>')}
+      else if(words.length&&!words[words.length-1].anum){
+       var pw=words[words.length-1];pw.t+=part;
+       pw.html=pw.html.replace(/<\/span>$/,'<span class="pmark122">'+part+'</span></span>');}
+      return;
+     }
+     addFrag(part,ctx);
     });
     return;
    }
@@ -3639,8 +4065,17 @@ body.dark .rubmark{color:#c3aa7a}
     var h=node.cloneNode(true);h.classList.add('mhead');
     blocks.push({head:h.outerHTML});return;
    }
+   if(cl.contains('pmark122')||cl.contains('pmark124')){
+    var mk=node.textContent;
+    if(cur){cur.t+=mk;cur.parts.push('<span class="pmark124">'+esc(mk)+'</span>')}
+    else if(words.length&&!words[words.length-1].anum){
+     var pw2=words[words.length-1];pw2.t+=mk;
+     pw2.html=pw2.html.replace(/<\/span>$/,'<span class="pmark124">'+esc(mk)+'</span></span>');}
+    return;
+   }
    if(cl.contains('anum')||cl.contains('rubmark')){
-    words.push({t:node.textContent,anum:cl.contains('anum'),
+    flushWord();
+    words.push({t:node.textContent,anum:cl.contains('anum'),rub:cl.contains('rubmark'),
      html:'<span class="mw ayah"'+(ctx.oc?' onclick="'+ctx.oc+'"':'')+'>'
        +node.outerHTML+'</span>'});
     return;
@@ -3649,7 +4084,9 @@ body.dark .rubmark{color:#c3aa7a}
    if(cl.contains('ayah')){
     c.oc=node.getAttribute('onclick')||ctx.oc;
     if(node.id)c.id=node.id;
-   }else if(node.getAttribute&&node.getAttribute('style')){
+   }else if(node.getAttribute&&node.getAttribute('style')
+     &&!cl.contains('mline')&&!cl.contains('mfit')&&!cl.contains('mw')){
+    /* v131: layout container styles are not word styles */
     c.st=node.getAttribute('style');
    }
    for(var i=0;i<node.childNodes.length;i++)walk(node.childNodes[i],c);
@@ -3660,15 +4097,32 @@ body.dark .rubmark{color:#c3aa7a}
   flush();
   return blocks;
  }
- function widths(words,fs){
+ function widths(words,fs,exact,reflow123){
+  /* v105: exact measure for juz Amma (582-604) + short/multi-surah pages.
+     Rendered short lines are centred with a .40em flex gap and the ayah
+     medallion really measures ~1.13em wide (ornament + margins); the old
+     measure used a .22em space and a .72em medallion, so every packed
+     row overflowed both sides and words were eaten at the frame edges.
+     Medallion shape/design untouched - only its measured width. */
   meas.font='500 '+fs+'px BayanNaskh,"BayanFallback",serif';
-  var sp=meas.measureText(' ').width;
+  /* v123 reflow: measure what is actually rendered - medallion is a
+     fixed-width ornament (0.78em at .94em font + .12em margins),
+     rub star renders at .66em, pause marks are zero-width above the
+     word, and the justified gap target is .30em. The old formula
+     under/over-estimated all of these, so zoomed pages packed to
+     99.5% on wrong widths and rows overflowed / gaps exploded. */
+  var sp=reflow123?fs*0.30:(exact?fs*0.40:meas.measureText(' ').width);
   return {sp:sp,ws:words.map(function(w){
-   return w.anum?fs*(0.42+0.30*Math.max(1,w.t.replace(/۝/g,'').length)):meas.measureText(w.t).width})};
+   if(reflow123){
+    if(w.anum)return fs*0.87;
+    if(w.rub)return fs*0.61;
+    return meas.measureText(w.t.replace(/[\u06D6-\u06DC]/g,'')).width;
+   }
+   return w.anum?(exact?fs*0.87:fs*(0.42+0.30*Math.max(1,w.t.replace(/۝/g,'').length))):meas.measureText(exact?w.t.replace(/[\u06D6-\u06DC\u06E9]/g,''):w.t).width})}; /* v128: medallion measures 0.85em rendered (was 1.14, over-shrinking every line); pause marks are zero-width above the word */
  }
  /* split words into exactly R rows minimising slack variance */
- function split(words,R,W,fs,lastFree){
-  var m=widths(words,fs),ws=m.ws,sp=m.sp,n=ws.length;
+ function split(words,R,W,fs,lastFree,exact,reflow123){
+  var m=widths(words,fs,exact,reflow123),ws=m.ws,sp=m.sp,n=ws.length;
   if(R<1)R=1; if(R>n)R=n;
   var pre=[0];for(var i=0;i<n;i++)pre.push(pre[i]+ws[i]);
   var INF=1e18,dp=[],back=[];
@@ -3681,7 +4135,22 @@ body.dark .rubmark{color:#c3aa7a}
      if(dp[i2]>=INF)continue;
      var width=pre[j3]-pre[i2]+sp*(j3-i2-1);
      var slack=(W-width)/W,c;
-     if(slack<0)c=slack*slack*((window.__mfsScale88&&window.__mfsScale88!==1)?6000:400)+0.5;
+     if(reflow123){
+      /* v123: cost by the actual justified gap between words, not by
+         slack fraction - at large sizes few words share a line, so the
+         same slack fraction meant one huge gap. Overflow (words alone
+         wider than the page) is priced out almost absolutely. */
+      var cnt=j3-i2,wordsW=pre[j3]-pre[i2];
+      if(wordsW>W)c=Math.pow((wordsW-W)/W,2)*200000+20;
+      else{
+       var gap=(W-wordsW)/Math.max(1,cnt-1)/fs;
+       c=Math.pow(gap-0.34,2)*Math.max(1,cnt-1)*0.6;
+       if(width>W)c+=Math.pow((width-W)/W,2)*20000+2;
+       if(gap>1.15)c+=(gap-1.15)*(gap-1.15)*6;
+       if(r===R&&lastFree)c*=0.15;
+      }
+     }
+     else if(slack<0)c=slack*slack*(exact?20000:400)+0.5;
      else c=slack*slack*((r===R&&lastFree)?0.15:1);
      if(j3-i2===1&&words[i2].anum)c+=2; /* never orphan an ayah number */
      if(i2>0&&words[i2].anum)c+=1.5; /* ayah marker stays with its ayah, never starts a row */
@@ -3732,7 +4201,120 @@ body.dark .rubmark{color:#c3aa7a}
   }
   return rows;
  }
+ /* v128 kashida: elongate sparse lines inside the words with
+    tatweel, as the printed mushaf does. Inserted immediately after
+    a joining base letter, before its marks (render-verified: the
+    cluster stays connected, marks stay above). Never after a
+    non-joining letter, never before alif (lam-alif ligature),
+    never in the ayah medallion or rub' star. Display only: the
+    stored text, search and tasmee are untouched. */
+ function kashida128(row,count){
+  if(count<=0)return;
+  var NONJOIN='\u0627\u0623\u0625\u0622\u0671\u062f\u0630\u0631\u0632\u0648\u0624\u0629\u0649\u0621';
+  var pos=[]; /* {w:wordIndex, at:htmlIndex, score} */
+  row.forEach(function(w,wi){
+   if(w.anum||w.rub)return;
+   var html=w.html,inTag=false,bases=[];
+   for(var i=0;i<html.length;i++){
+    var ch=html[i];
+    if(ch==='<'){inTag=true;continue}
+    if(ch==='>'){inTag=false;continue}
+    if(inTag)continue;
+    var code=html.charCodeAt(i);
+    if(code>=0x0621&&code<=0x064A&&code!==0x0640)
+     bases.push({ch:ch,at:i+1});
+   }
+   bases.forEach(function(b,bi){
+    if(bi>=bases.length-1)return; /* last letter: nothing to join to */
+    if(NONJOIN.indexOf(b.ch)>=0)return;
+    var nxt=bases[bi+1].ch;
+    if('\u0627\u0623\u0625\u0622\u0671'.indexOf(nxt)>=0)return;
+    pos.push({w:wi,at:b.at,score:bi>0?2:1});
+   });
+  });
+  if(!pos.length)return;
+  pos.sort(function(a,b){return b.score-a.score});
+  var add={};
+  for(var k=0;k<count;k++){
+   var p=pos[k%pos.length];
+   var key=p.w+':'+p.at;
+   add[key]=(add[key]||0)+1;
+  }
+  var byWord={};
+  Object.keys(add).forEach(function(key){
+   var parts=key.split(':');
+   (byWord[parts[0]]=byWord[parts[0]]||[]).push({at:+parts[1],n:add[key]});
+  });
+  Object.keys(byWord).forEach(function(wi){
+   var list=byWord[wi].sort(function(a,b){return b.at-a.at});
+   var html=row[wi].html;
+   list.forEach(function(ins){
+    var tat='';for(var t=0;t<ins.n;t++)tat+='\u0640';
+    html=html.slice(0,ins.at)+tat+html.slice(ins.at);
+   });
+   row[wi].html=html;
+  });
+ }
  function typeset(body,pg,opening,fs,W){
+  /* v127: the printed Madina page as it is - 15 official lines, the
+     same words on the same line on every copy, at every font size
+     and with tajweed colours. The app distributes nothing. */
+  var L=(window.MLAYOUT127&&pg>=1&&pg<=604)?MLAYOUT127[pg-1]:null;
+  if(L){
+   var blocks=tokenize(body),heads=[],words=[];
+   blocks.forEach(function(b){
+    if(b.head)heads.push(b.head);
+    else b.words.forEach(function(w){words.push(w)});});
+   var tj=(typeof S!=='undefined'&&S.tj);
+   var html='',wi=0,hi=0,ok=true;
+   for(var li=0;li<15;li++){
+    var c=L[li];
+    if(c<0){html+=(hi<heads.length?heads[hi++]:'<div class="mhead"></div>');continue}
+    if(c===0){html+='<div class="mline mcenter"></div>';continue}
+    var n=c+((tj&&window.MLAYOUT127TJ&&MLAYOUT127TJ[pg+':'+(li+1)])||0);
+    var row=words.slice(wi,wi+n);wi+=n;
+    if(row.length<n)ok=false;
+    var m=widths(row,fs,true,false);
+    var wordsW=m.ws.reduce(function(a,x){return a+x},0);
+    if(tj)wordsW*=1.09; /* v128: tajweed text renders ~9% wider than canvas measure (measured on all 604 pages; the old 1.27 over-shrank every coloured line) */
+    /* v128: a printed line is justified to the frame, every line.
+       Only a genuinely short surah-ending line (and the two opening
+       pages) stays centred, as in the printed mushaf; a short line
+       in the middle of a surah (81, 110, 192, 604...) is justified
+       like its neighbours. Justification targets a uniform 0.27em
+       word gap: horizontal fit absorbs the rest, capped at 1.28 -
+       beyond that the line is elongated with kashida inside the
+       words, exactly how the printed mushaf justifies sparse lines,
+       instead of fattening glyphs or opening huge gaps. Dense lines
+       squeeze at most to 0.78 and never overflow: fit is also capped
+       by W/wordsW, so no line can clip. A final DOM-measured pass
+       (adjust128) re-fits every line on its real rendered width. */
+    var surahEnd=(li<14&&L[li+1]<0)||(li===14&&(pg===604||
+     (window.MLAYOUT127[pg]&&MLAYOUT127[pg][0]<0)));
+    var center=opening||(surahEnd&&wordsW+fs*0.38*(row.length-1)<W*0.86);
+    var fit=1;
+    if(center){
+     var totC=wordsW+fs*0.38*(row.length-1);
+     if(totC>W)fit=W/totC; /* opening/tajweed lines shrink, never clip */
+    }else{
+     var req=(W-fs*0.27*(row.length-1))/wordsW;
+     if(req>1.22){
+      var slack=W-1.24*wordsW-fs*0.27*(row.length-1);
+      kashida128(row,Math.round(slack/(fs*0.20)));
+      fit=1.24;
+     }else fit=Math.max(0.78,req);
+     if(fit*wordsW>W)fit=W/wordsW;
+    }
+    html+='<div class="mline'+(center?' mcenter':'')
+     +((opening&&pg===1&&li===1)?' ofirst':'')+'">'
+     +'<div class="mfit"'+(fit!==1?' style="width:'+(100/fit).toFixed(3)+'%;flex:0 0 '+(100/fit).toFixed(3)+'%;transform:scaleX('+fit.toFixed(4)+')"':'')+'>'
+     +row.map(function(w){return w.html}).join('')+'</div></div>';
+   }
+   if(ok&&wi===words.length&&hi===heads.length)return html;
+   /* layout/token mismatch: never hide a word - fall through to the
+      old typesetter below rather than drop text. */
+   if(window.console)console.warn('v127 layout mismatch page',pg,wi,words.length,hi,heads.length);
+  }
   var blocks=tokenize(body);
   var headRows=0,totalW=0;
   blocks.forEach(function(b){
@@ -3753,21 +4335,49 @@ body.dark .rubmark{color:#c3aa7a}
      which stretched word gaps hugely; use natural row count, centred
      lines, and let rows share the page height evenly (CSS .shortpage) */
   var short=!opening&&(((window.__mfsScale88||1)===1)?(headRows>=4||sumNat<11):(sumNat<target*0.65));
+  /* v105: re-typeset ALL of juz Amma (582-604) and every short page with
+     the exact measure + 4px safety, so no word is clipped at either side.
+     Ordinary approved 17-line pages elsewhere keep the old measure. */
+  var reflow123=!opening&&(window.__mfsScale88||1)!==1;
+  var exact105=!opening&&(short||reflow123||(pg>=582&&pg<=604));
+  var W105=reflow123?W-14:(exact105?W-10:W); /* v123: canvas-vs-rendered rounding safety */
+  if(exact105){
+   natural=groups.map(function(b){
+    var m2=widths(b.words,fs,true,reflow123);
+    return (m2.ws.reduce(function(a,x){return a+x},0)+m2.sp*b.words.length)/W105;});
+   sumNat=natural.reduce(function(a,x){return a+x},0)||1;
+  }
+  if(reflow123)short=sumNat<target*0.65; /* v123: decide on exact widths */
   if(short){
-   alloc=natural.map(function(x){return Math.max(1,Math.ceil(x-0.12))});
+   alloc=natural.map(function(x){return Math.max(1,Math.ceil(x-0.02))});
    textRows=alloc.reduce(function(a,x){return a+x},0);
   }
   var left=short?0:textRows-groups.length;
-  if(!short&&(window.__mfsScale88||1)!==1&&groups.length){
-   /* v88 reflow: each word group first gets the minimum rows its
-      width needs, so no row is forced wider than the page */
-   alloc=natural.map(function(x){return Math.max(1,Math.ceil(x-0.02))});
-   var used=alloc.reduce(function(a,x){return a+x},0);
-   if(used<textRows){
-    var order88=natural.map(function(x,i){return i})
-     .sort(function(a,b){return (natural[b]-alloc[b])-(natural[a]-alloc[a])});
-    for(var k88=0;used<textRows&&order88.length;k88++){
-     alloc[order88[k88%order88.length]]++;used++;}
+  if(!short&&reflow123&&groups.length){
+   /* v123: allocations sum to EXACTLY textRows. The old ceil-per-group
+      sum could exceed the row count on multi-surah pages, and the
+      extra rows were clipped below the page (hidden words); when it
+      fell short, round-robin extras gave some groups far too many
+      rows and huge justified gaps. Proportional largest-remainder
+      keeps every group's line density alike. */
+   var exactAlloc=natural.map(function(x){return textRows*x/sumNat});
+   alloc=exactAlloc.map(function(x,i){
+    return Math.max(1,Math.min(groups[i].words.length,Math.floor(x)))});
+   var usedA=alloc.reduce(function(a,x){return a+x},0);
+   var orderA=exactAlloc.map(function(x,i){return i})
+    .sort(function(a,b){return (exactAlloc[b]-Math.floor(exactAlloc[b]))
+     -(exactAlloc[a]-Math.floor(exactAlloc[a]))});
+   for(var kA=0;usedA<textRows&&orderA.length;kA++){
+    var giA=orderA[kA%orderA.length];
+    if(alloc[giA]<groups[giA].words.length){alloc[giA]++;usedA++;}
+    else if(kA>orderA.length*4)break;
+   }
+   var orderB=natural.map(function(x,i){return i})
+    .sort(function(a,b){return (alloc[b]-natural[b])-(alloc[a]-natural[a])});
+   for(var kB=0;usedA>textRows&&orderB.length;kB++){
+    var giB=orderB[kB%orderB.length];
+    if(alloc[giB]>1){alloc[giB]--;usedA--;}
+    else if(kB>orderB.length*4)break;
    }
    left=0;
   }
@@ -3798,12 +4408,12 @@ body.dark .rubmark{color:#c3aa7a}
     var ratio91=Math.max(0.98,Math.min(1.30,(0.94*sum91*W)/tot91));
     body.style.setProperty('--ofs',ratio91.toFixed(3));
     rows=splitDiamond(b.words,shape91,W,fs*ratio91);
-   }else rows=split(b.words,alloc[gi],W,fs,!opening&&!short);
+   }else rows=split(b.words,alloc[gi],W105,fs,!opening&&!short,exact105,reflow123);
    gi++;
    rows.forEach(function(row,ri){
-    var m=widths(row,fs);
+    var m=widths(row,fs,exact105,reflow123);
     var naturalW=m.ws.reduce(function(a,x){return a+x},0)+m.sp*(row.length-1);
-    var center=opening||short||naturalW<W*0.68;
+    var center=opening||short||naturalW<W105*0.68;
     html+='<div class="mline'+(center?' mcenter':'')
      +((opening&&pg===1&&ri===0)?' ofirst':'')+'">'
      +row.map(function(w){return w.html}).join('')+'</div>';
@@ -3814,12 +4424,18 @@ body.dark .rubmark{color:#c3aa7a}
   return html;
  }
  function restore(body){
-  /* only restore if the body still holds our typeset output; after a
-     page flip renderPage has already put the new page in, and that
-     new content must never be replaced by the old page source */
+  /* v131 root fix: restore whenever the body still holds OUR
+     typeset output (.mline/.mhead present) for the same page.
+     The old innerHTML===rec.out test never held - adjust128
+     mutates .mfit styles after rec.out is stored and serialization
+     differs - so a refit tokenized the typeset DOM and copied each
+     line container's width/flex/transform style onto every word,
+     shattering the page (Mohamed v130 page 159). Raw new content
+     from renderPage has no .mline, so it is never replaced. */
   if(srcMap&&srcMap.has(body)){
    var rec=srcMap.get(body);
-   if(body.innerHTML===rec.out)body.innerHTML=rec.src;
+   if(body.querySelector('.mline,.mhead')&&(rec.pg==null||rec.pg===pageNo(body)))
+    body.innerHTML=rec.src;
   }
   body.classList.remove('mgrid','opening','shortpage');
   body.style.width='';body.style.transform='';body.style.paddingTop='0px';
@@ -3851,9 +4467,9 @@ body.dark .rubmark{color:#c3aa7a}
   if(geo&&Math.abs(geo.w-(window.innerWidth||geo.w))>2){window.__mGeo=null;geo=null;cache={}}
   if(geo){avail=geo.avail}
   else if(body.id==='rBody'&&avail>200){window.__mGeo={avail:avail,w:window.innerWidth||412}}
-  var fs=fixedFs()*(window.__mfsScale88||1);
-  var rows88=window.__rows88?__rows88():17;
-  var pitch=avail/rows88;
+  var fs=fixedFs()*(window.__mfsScale88||1)*((typeof S!=='undefined'&&S.tj)?0.93:1); /* v128 tajweed width compensation */
+  var rows88=15; /* v127: official Madina lines */
+  var pitch=avail/15*((window.__mfsScale88||1)>1?(window.__mfsScale88||1):1);
   var W0=body.clientWidth;
   if(refB&&refB!==body&&refB.clientWidth>80)W0=refB.clientWidth;
   if(window.__mGeo&&window.__mGeo.W)W0=window.__mGeo.W;
@@ -3861,24 +4477,34 @@ body.dark .rubmark{color:#c3aa7a}
   if(W0<80)W0=(window.innerWidth||412)-32;
   var key0=pg+':'+Math.round(W0)+'x'+Math.round(avail)+':'
    +(!!(typeof S!=='undefined'&&S.tj))+':'+(body.id==='rBody'?1:0)+':'+fs.toFixed(1);
-  if(body.dataset.mgridKey===key0&&body.classList.contains('mgrid')){
+  if(body.dataset.mgridKey===key0&&body.classList.contains('mgrid')
+     &&body.querySelector('.mline,.mhead')){
    body.dataset.fitMode='grid17';return fs;
   }
   body.style.setProperty('--mfs',fs+'px');
+  /* v123: centred short lines at zoom use the same .30em gap the
+     typesetter measured with; default keeps its .40em. */
+  body.style.setProperty('--sgap',
+   (window.__mfsScale88||1)!==1?'.30em':'.40em');
   body.style.setProperty('--mlh',(pitch/fs).toFixed(4));
   body.style.setProperty('--pitch',pitch.toFixed(2)+'px');
   body.style.setProperty('--rows88',String(rows88));
   body.style.width='';body.style.transform='';body.style.paddingTop='0px';
+  body.style.overflowY=(window.__mfsScale88||1)>1?'auto':'hidden';
   var W=W0;
   if(W<80)W=(window.innerWidth||412)-32;
   var isMain=(body.id==='rBody');
   var key=pg+':'+Math.round(W)+'x'+Math.round(avail)+':'
    +(!!(typeof S!=='undefined'&&S.tj))+':'+(isMain?1:0)+':'+fs.toFixed(1);
-  if(body.dataset.mgridKey===key&&body.classList.contains('mgrid')){
+  /* v123: renderPage replaces innerHTML with raw words before fit;
+     the same page/scale key must not skip re-typesetting (that left
+     the page unformatted, e.g. re-rendering page 1 at zoom). */
+  if(body.dataset.mgridKey===key&&body.classList.contains('mgrid')
+     &&body.querySelector('.mline,.mhead')){
    body.dataset.fitMode='grid17';return fs;
   }
   if(body.classList.contains('mgrid'))restore(body);
-  if(srcMap)srcMap.set(body,{src:body.innerHTML,out:null});
+  if(srcMap)srcMap.set(body,{src:body.innerHTML,out:null,pg:pg});
   var html=cache[key];
   if(!html){html=typeset(body,pg,opening,fs,W);cache[key]=html}
   body.innerHTML=html;
@@ -3892,7 +4518,36 @@ body.dark .rubmark{color:#c3aa7a}
   body.dataset.mgridKey=key;
   body.dataset.fitMode='grid17';body.dataset.fitFs=fs.toFixed(1);
   body.dataset.fitLines=body.querySelectorAll('.mline,.mhead').length;
+  adjust128(body,fs,W);
+  if(srcMap&&srcMap.has(body))srcMap.get(body).out=body.innerHTML;
   return fs;
+ }
+ /* v128: final per-line fit on the REAL rendered width (sum of the
+    word boxes), so canvas-measure error, tajweed fragment shaping
+    and kashida width can never leave a line clipped or with a huge
+    gap. Same policy as the typesetter: uniform 0.27em gaps, fit in
+    [0.78,1.32], never wider than the frame; centred natural lines
+    only shrink if they would overflow. */
+ function adjust128(body,fs,W){
+  body.querySelectorAll('.mline .mfit').forEach(function(mf){
+   var words=mf.querySelectorAll('.mw');
+   if(!words.length)return;
+   var nat=0;words.forEach(function(w){nat+=w.offsetWidth});
+   if(nat<=0)return;
+   var n=words.length,fit;
+   if(mf.parentNode.classList.contains('mcenter')){
+    var tot=nat+fs*0.38*(n-1);
+    fit=tot>W?W/tot:1;
+   }else{
+    var req=(W-fs*0.27*(n-1))/nat;
+    fit=Math.max(0.78,Math.min(1.35,req));
+    if(fit*nat>W)fit=W/nat;
+   }
+   if(Math.abs(fit-1)<0.001){mf.removeAttribute('style');return}
+   mf.style.width=(100/fit).toFixed(3)+'%';
+   mf.style.flex='0 0 '+(100/fit).toFixed(3)+'%';
+   mf.style.transform='scaleX('+fit.toFixed(4)+')';
+  });
  }
  window.__fitBodyFull=fit;
  function applyMain(v){
@@ -3959,7 +4614,17 @@ body.dark .rubmark{color:#c3aa7a}
   window.fitMushaf();fitJoined(under);fitJoined(vp)}
  requestAnimationFrame(function(){window.fitMushaf()});
  if(document.fonts&&document.fonts.ready)
-  document.fonts.ready.then(function(){setTimeout(refitAll,30)});
+  document.fonts.ready.then(function(){setTimeout(function(){
+   /* v130 root fix (first open page 159 clipped/overlapping): the
+      first typeset ran before mushaf.ttf loaded, canvas measured
+      fallback widths, adjust128 fitted on fallback boxes, and the
+      v78 freeze then blocked the fonts.ready refit forever. Clear
+      the freeze + cache and re-typeset on the real font. */
+   var r=document.getElementById('rBody');
+   if(r){delete r.dataset.frozenPage;delete r.dataset.mgridKey}
+   refitAll();
+   document.body.classList.add('fonts130');
+  },30)});
 })();
 </script>
 <style>
@@ -4364,7 +5029,7 @@ body.tasfull #pg-tasbeeh{height:100dvh;overflow:hidden}
  S.wird=S.wird||{mode:'pages',pages:3,days:(S.khatma||30),read:{}};
  if(!S.wird.read)S.wird.read={};
  function wirdTarget81(){
-  if(S.wird.mode==='days')return Math.max(1,Math.ceil(604/Math.max(1,+S.wird.days||30)));
+  if(S.wird.mode==='days'&&+S.wird.days>0)return Math.max(1,Math.ceil(604/+S.wird.days));
   return Math.max(1,Math.min(604,+S.wird.pages||3));
  }
  function wirdReadToday81(){
@@ -4381,22 +5046,33 @@ body.tasfull #pg-tasbeeh{height:100dvh;overflow:hidden}
    +'<option value="pages"'+(S.wird.mode==='pages'?' selected':'')+'>عدد صفحات يوميًا</option>'
    +'<option value="days"'+(S.wird.mode==='days'?' selected':'')+'>ختمة على عدد أيام</option></select></label>'
    +'<label>صفحات يوميًا<input id="wirdPages" type="number" min="1" max="604" value="'+(+S.wird.pages||3)+'" onchange="wirdSet81()"></label>'
-   +'<label>الختمة على كم يوم؟<input id="wirdDays" type="number" min="1" max="3650" value="'+(+S.wird.days||30)+'" onchange="wirdSet81()"></label>'
-   +'<label>البدء من صفحة<input id="wirdStart" type="number" min="1" max="604" value="'+(+S.wird.startPage||(window.__printedPage88?__printedPage88():curPage)||1)+'" onchange="wirdSet81()"></label></div>'
+   +'<label>الختمة على كم يوم؟ (اختياري)<select id="wirdDaysSel" onchange="wirdDaysSel130()">'
+   +'<option value=""'+(!S.wird.days?' selected':'')+'>غير محدد</option>'
+   +[10,20,30,40,50,60,70,80,90,100].map(function(d){return '<option value="'+d+'"'+(+S.wird.days===d?' selected':'')+'>'+d+' يومًا</option>'}).join('')
+   +'<option value="custom"'+(S.wird.days&&[10,20,30,40,50,60,70,80,90,100].indexOf(+S.wird.days)<0?' selected':'')+'>رقم آخر…</option></select></label>'
+   +'<label id="wirdDaysCustomWrap" style="'+(S.wird.days&&[10,20,30,40,50,60,70,80,90,100].indexOf(+S.wird.days)<0?'':'display:none')+'">عدد الأيام<input id="wirdDays" type="number" min="1" max="3650" value="'+(+S.wird.days||'')+'" onchange="wirdSet81()"></label></div>'
    +'<p class="mut">خصّصه كما تشاء: مثلًا 3 صفحات يوميًا، أو ختمة على 30 يومًا. الصفحات التي تفتحها تُعرض كتقدم فقط ولا تُتمّ الورد تلقائيًا؛ الإتمام بعلامة صح يدوية تضغطها أنت بنفسك بعد القراءة فعلًا.</p>'
    +(wirdDone81()
     ?'<button class="gold" onclick="wirdManual82(false)">✅ أتممت الورد — اضغط للإلغاء</button> '
-    :'<button class="gold" onclick="wirdManual82(true)">✔ علامة إتمام الورد يدويًا</button> ')
-   +'<button onclick="wirdGo81()">▶ اقرأ ورد اليوم</button> '
-   +'<button onclick="resume()">أكمل من آخر موضع</button>';
+    :'<button class="gold" onclick="wirdManual82(true)">✔ أتممت الورد</button> ')
+   +'<button class="gold" onclick="resume()">▶ أكمل من آخر موضع</button>'; /* v130: only these two (Mohamed) */
+ };
+ window.wirdDaysSel130=function(){
+  var sel=document.getElementById('wirdDaysSel');if(!sel)return;
+  if(sel.value==='custom'){
+   var w=document.getElementById('wirdDaysCustomWrap');if(w)w.style.display='';
+   var inp=document.getElementById('wirdDays');if(inp)inp.focus();return;
+  }
+  S.wird.days=sel.value?+sel.value:0; /* 0 = غير محدد */
+  if(S.wird.days)S.khatma=S.wird.days;
+  save();drawWird();
  };
  window.wirdSet81=function(){
   var m=document.getElementById('wirdMode'),p=document.getElementById('wirdPages'),
-      d=document.getElementById('wirdDays'),st=document.getElementById('wirdStart');
+      d=document.getElementById('wirdDays');
   if(m)S.wird.mode=m.value;
   if(p)S.wird.pages=Math.max(1,Math.min(604,+p.value||3));
-  if(d){S.wird.days=Math.max(1,Math.min(3650,+d.value||30));S.khatma=S.wird.days}
-  if(st)S.wird.startPage=Math.max(1,Math.min(604,+st.value||1));
+  if(d&&d.value){S.wird.days=Math.max(1,Math.min(3650,+d.value));S.khatma=S.wird.days}
   save();drawWird();
  };
  window.setKhatma=function(days){S.wird.mode='days';S.wird.days=days;S.khatma=days;S.khatmaStart=today81();save();drawWird()};
@@ -4572,7 +5248,6 @@ body.tasfull #pg-tasbeeh{height:100dvh;overflow:hidden}
   var h='<div class="asmadetail"><button class="ghost" onclick="azOpen(\'الأسماء الحسنى\')">→ رجوع للأسماء</button>'
    +'<h2>'+esc81(x.name)+'</h2><p><b>'+esc81(x.short||'')+'</b></p><p>'+esc81(x.detail||'')+'</p></div>';
   document.getElementById('azkarBox').innerHTML='<div class="card specialcard">'+h+'</div>';
-  window.scrollTo(0,0);
  };
  window.toggleSharh81=function(i){
   var e=document.getElementById('hsharh-'+i);if(e)e.classList.toggle('hidden');
@@ -4611,20 +5286,12 @@ body.tasfull #pg-tasbeeh{height:100dvh;overflow:hidden}
  };
 
  /* ---------- tasmee tolerance + tajweed reasons ---------- */
+ /* v114 fix: v81 tolerance wrapper REMOVED. It turned engine WRONG
+    into CORRECT/HARAKAT by edit distance, so «عليكم» for «عليهم» and
+    «الضالون» for «الضالين» passed in every engine. The strict
+    adjustGoldenWord above is the only adjustment now. */
  var prevAdjust81=window.adjustGoldenWord;
- window.adjustGoldenWord=function(w){
-  if(!w)return w;
-  if(w.s==='WRONG'){
-   var exp=normTasmee(w.t),got=normTasmee(w.spoken);
-   if(exp&&got){
-    if(exp===got||tasmeeVariant(exp,got)){w.s='CORRECT';w.reason='NONE'}
-    else if(editDist(exp,got)<=1&&exp.length>=3){w.s='HARAKAT';w.reason=w.reason&&w.reason!=='NONE'?w.reason:'VOWEL'}
-    else if(exp.length>=6&&editDist(exp,got)<=2){w.s='HARAKAT';w.reason=w.reason&&w.reason!=='NONE'?w.reason:'VOWEL'}
-    else if(editDist(stripAl(exp),stripAl(got))<=1&&exp.length>=4){w.s='HARAKAT';w.reason=w.reason&&w.reason!=='NONE'?w.reason:'VOWEL'}
-   }
-  }
-  return w;
- };
+ window.adjustGoldenWord=function(w){return prevAdjust81?prevAdjust81(w):w};
  var REASON81={VOWEL:'خطأ حركة',MADD:'خطأ مد',GHUNNAH:'خطأ غنة',HARAKAT:'خطأ حركات'};
  var prevGoldenResult81=window.goldenResultHTML;
  window.goldenResultHTML=function(){
@@ -4763,8 +5430,8 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
    if(oldTj)oldTj.replaceWith(tjWrap);else mainSet.appendChild(tjWrap);
    var langWrap=document.createElement('div');
    langWrap.innerHTML='<div class="setrow"><b>🌐 لغة البرنامج</b><span class="mut">الواجهة فقط</span></div>'
-    +'<div class="setcapsule"><button id="langAr82" onclick="setLang82(\'ar\')">العربية</button>'
-    +'<button id="langEn82" onclick="setLang82(\'en\')">English</button></div>';
+    +'<div class="setcapsule" role="group" aria-label="لغة البرنامج"><button id="langAr82" onclick="setLang82(\'ar\')">العربية</button>'
+    +'<button id="langEn82" onclick="setLang82(\'en\')">English</button></div>'; /* v130: same capsule as day/night */
    mainSet.appendChild(langWrap);
   }
  }
@@ -4832,7 +5499,7 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
  function duaItems82(list,cat){
   return list.map(function(x,i){
    var key=cat+':'+i;
-   return '<div class="duaItem"><small>'+esc(x[0])+'</small>'+starBtn('dua',key)
+   return '<div class="duaItem"><small>'+esc(x[0])+'</small>'
     +'<p>'+esc(x[1].replace(/۝/g,''))+'</p><div class="ddbtns">'
     +'<button onclick="copyDua(this.dataset.t)" data-t="'+esc(x[1].replace(/۝/g,''))+'">📋 نسخ</button>'
     +'<button onclick="shareDua(this.dataset.t)" data-t="'+esc(x[1].replace(/۝/g,''))+'">↗ مشاركة</button></div></div>';
@@ -4851,7 +5518,6 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
    +'<div class="duatabs">'+tabs.map(function(t){
      return '<button class="'+(duaTab82===t[0]?'on':'')+'" onclick="setDuaTab82(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'
    +'<div id="duaList82">'+duaItems82(D[duaTab82]||[],duaTab82)+'</div></div>';
-  window.scrollTo(0,0);
  }
  window.filterHadith82=function(q){
   q=norm(q);
@@ -4894,7 +5560,6 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
    document.querySelectorAll('.hadithitem').forEach(function(el,i){
     if(el.dataset.fav82)return;el.dataset.fav82='1';
     var src=el.querySelector('.hsrc');
-    if(src){var s=document.createElement('span');s.innerHTML=starBtn('hadith',String(i));src.appendChild(s);}
     var sh=document.createElement('button');
     sh.className='ghost';sh.style.marginTop='10px';sh.textContent='🖼 مشاركة كصورة';
     sh.onclick=function(){
@@ -5005,7 +5670,7 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
    +'<div class="audiobtns" style="margin-top:8px"><button onclick="audioPlay82(true)">▶ تشغيل المحمّلة</button>'
    +'<button class="ghost" onclick="audioStop82()">⏹ إيقاف</button>'
    +'<button class="ghost" onclick="audioDelete82()">حذف التحميل</button>'
-   +'<button class="ghost" onclick="audioFav82(this)">⭐ مفضلة</button></div>'
+   +'</div>'
    +(last?'<div class="audiobtns" style="margin-top:8px"><button onclick="audioResume82()">⏯ أكمل من آخر موضع — '+esc(QURAN[(last.surah||1)-1].name)+' • الآية '+(last.ayah||1)+'</button></div>':'')
    +'<div id="audioState" class="mut" style="margin-top:10px"></div><div id="audioList"></div>';
   var r=document.getElementById('audioReciter'),s=document.getElementById('audioSurah');
@@ -5040,31 +5705,30 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
    var c=document.getElementById('audioCard');if(c)c.scrollIntoView({block:'center'});
   },200);};
  window.drawFav82=function(){
+  /* v130 (Mohamed): favourites removed; this card is «تحميلاتي» -
+     audio he downloaded in-app + what he listened to last. */
   var box=document.getElementById('fav82Body');if(!box)return;
-  var tabs=[['hadith','أحاديث ('+S.fav82.hadith.length+')'],
-            ['dua','أدعية ('+S.fav82.dua.length+')'],
-            ['audio','صوتيات ('+S.fav82.audio.length+')']];
-  var h='<div class="duatabs">'+tabs.map(function(t){
-    return '<button class="'+(favTab82===t[0]?'on':'')+'" onclick="setFavTab82(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>';
-  if(favTab82==='hadith'){
-   h+=S.fav82.hadith.length?S.fav82.hadith.map(function(k){
-    var x=(window.HADITH500||[])[+k];if(!x)return'';
-    return '<div class="favitem" onclick="openFavHadith82('+k+')"><b>'+esc(x.source||'')+(x.number?' — رقم '+esc(x.number):'')+'</b>'
-     +esc(String(x.text||'').slice(0,180))+'…</div>'}).join('')
-    :'<p class="mut">لا أحاديث مفضلة بعد — اضغط ☆ بجوار أي حديث.</p>';
-  }else if(favTab82==='dua'){
-   var D=window.DUAS82||{};
-   h+=S.fav82.dua.length?S.fav82.dua.map(function(k){
-    var p=k.split(':'),x=(D[p[0]]||[])[+p[1]];if(!x)return'';
-    return '<div class="favitem" onclick="openFavDua82(\''+k+'\')"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>'}).join('')
-    :'<p class="mut">لا أدعية مفضلة بعد — اضغط ☆ بجوار أي دعاء.</p>';
+  var h='';
+  var last=S.audio82;
+  if(last){
+   var lrec=REC82.find(function(x){return x.id===last.recId});
+   h+='<div class="favitem" onclick="audioResume82()"><b>⏯ آخر ما سمعته</b>'
+    +esc(lrec?lrec.name:'')+' • سورة '+esc(QURAN[(last.surah||1)-1].name)
+    +' • الآية '+(last.ayah||1)+' — اضغط للإكمال</div>';
+  }
+  var list=[];
+  if(window.Android&&Android.listDownloadedAudio){
+   try{list=JSON.parse(Android.listDownloadedAudio()||'[]')}catch(e){}
+  }
+  if(list.length){
+   h+=list.map(function(x){
+    var i=String(x.key).lastIndexOf('-'),rec=REC82.find(function(r){return r.id===String(x.key).slice(0,i)});
+    var surah=+String(x.key).slice(i+1);
+    return '<div class="favitem" onclick="openFavAudio82(\''+esc(x.key)+'\')"><b>⬇ '
+     +esc(rec?rec.name:x.key)+'</b>سورة '+esc(QURAN[surah-1]?QURAN[surah-1].name:surah)
+     +' <span class="mut">('+((x.size||0)/1048576).toFixed(1)+' MB)</span></div>'}).join('');
   }else{
-   h+=S.fav82.audio.length?S.fav82.audio.map(function(k){
-    var i=k.lastIndexOf('-'),rec=REC82.find(function(x){return x.id===k.slice(0,i)});
-    var surah=+k.slice(i+1);
-    return '<div class="favitem" onclick="openFavAudio82(\''+k+'\')"><b>'+esc(rec?rec.name:k)+'</b>'
-     +'سورة '+esc(QURAN[surah-1]?QURAN[surah-1].name:surah)+'</div>'}).join('')
-    :'<p class="mut">لا صوتيات مفضلة بعد — اضغط «⭐ مفضلة» في الصوتيات.</p>';
+   h+='<p class="mut">لا توجد ملفات صوتية محمّلة بعد — حمّل سورة من «الصوتيات» في الأدوات وستظهر هنا.</p>';
   }
   box.innerHTML=h;
  };
@@ -5103,7 +5767,7 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
   var statsCard=document.createElement('div');statsCard.className='card';statsCard.id='stats82Card';
   statsCard.innerHTML='<h2>📊 إحصائيتي الأسبوعية</h2><div id="stats82Body"></div>';
   var favCard=document.createElement('div');favCard.className='card';favCard.id='fav82Card';
-  favCard.innerHTML='<h2>⭐ المفضلة — أحاديث وأدعية وصوتيات</h2><div id="fav82Body"></div>';
+  favCard.innerHTML='<h2>⬇ تحميلاتي</h2><div id="fav82Body"></div>';
   if(ayahCard){ayahCard.after(statsCard);statsCard.after(favCard);}
   else{profile82.appendChild(statsCard);profile82.appendChild(favCard);}
   /* share ayah of day as image */
@@ -5361,7 +6025,7 @@ body.dark .anum,body.dark .ganum{color:#c9ae76!important}
 #pg-azkar .aznav{gap:8px;margin-top:10px}
 
 /* ayah of the day + general text */
-#ayahDay{line-height:2.05;text-align:center}
+#ayahDay{line-height:2.05;text-align:center;font-family:'BayanNaskh','BayanFallback','Noto Naskh Arabic',serif;font-size:26px}
 #ayahDayRef{text-align:center;margin:8px 0 2px;line-height:1.7}
 #ayahDayTafsir{line-height:2.0;text-align:justify}
 #ayahDayWords{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
@@ -5437,7 +6101,6 @@ body.tasbeeh-on main{padding:0!important;max-width:none;height:100dvh}
  window.show=function(p){
   var r=prevShow83.apply(this,arguments);
   document.body.classList.toggle('tasbeeh-on',p==='tasbeeh');
-  if(p==='tasbeeh')window.scrollTo(0,0);
   return r;
  };
  if(!document.getElementById('pg-tasbeeh').classList.contains('hidden'))
@@ -5643,7 +6306,7 @@ body:not(.dark) #rollUnder .ubody.mgrid.opening .anum{color:#8a6f45!important}
 #rBody.mgrid.shortpage .mline,#vPages .vbody.mgrid.shortpage .mline,
 #rollUnder .ubody.mgrid.shortpage .mline{
  height:auto!important;flex:1 1 0!important;justify-content:center!important;
- gap:.40em;align-items:center}
+ gap:var(--sgap,.40em);align-items:center}
 #rBody.mgrid.shortpage .mhead,#vPages .vbody.mgrid.shortpage .mhead,
 #rollUnder .ubody.mgrid.shortpage .mhead{
  height:auto!important;flex:1 1 0!important}
@@ -5916,30 +6579,11 @@ body:not(.dark) .setfoot92 .sf1{color:#7a5c14}
  window.openNotifications81=openNotifications92;
 
  /* --- tasmee: much more mic tolerance, tajweed reasons kept --- */
+ /* v114 fix: v92 "much more mic tolerance" wrapper REMOVED for the
+    same reason - it upgraded WRONG/HARAKAT at edit distance <=1 to
+    CORRECT and silently cancelled every engine's strictness. */
  var prevAdjust92=window.adjustGoldenWord;
- window.adjustGoldenWord=function(w){
-  if(!w)return w;
-  if(w.s==='WRONG'||w.s==='HARAKAT'){
-   var exp=(typeof normTasmee==='function')?normTasmee(w.t):'';
-   var got=(typeof normTasmee==='function')?normTasmee(w.spoken):'';
-   if(exp&&got&&typeof editDist==='function'){
-    var d=editDist(exp,got);
-    var dAl=(typeof stripAl==='function')?editDist(stripAl(exp),stripAl(got)):99;
-    var variant=(typeof tasmeeVariant==='function')&&tasmeeVariant(exp,got);
-    if(exp===got||variant||dAl===0
-       ||(d<=1&&exp.length>=3)||(d<=2&&exp.length>=7)){
-     w.s='CORRECT';w.reason='NONE';return w;
-    }
-    if(w.s==='WRONG'&&((d<=2&&exp.length>=4)||(d<=3&&exp.length>=9)
-       ||(dAl<=2&&exp.length>=5))){
-     w.s='HARAKAT';
-     w.reason=w.reason&&w.reason!=='NONE'?w.reason:'VOWEL';
-     return w;
-    }
-   }
-  }
-  return w;
- };
+ window.adjustGoldenWord=function(w){return prevAdjust92?prevAdjust92(w):w};
 
  /* --- support/donation button (not linked yet, no ads) + settings footer --- */
  window.supportDonate92=function(){
@@ -5960,7 +6604,7 @@ body:not(.dark) .setfoot92 .sf1{color:#7a5c14}
   settings.appendChild(card);
   var foot=document.createElement('div');foot.className='setfoot92';foot.id='setFoot92';
   foot.innerHTML='<div class="sf1">صدقة جارية عن والدي رحمه الله</div>'
-   +'<div class="sf2">Dr. Mohamed Saad</div>';
+   +'<div class="sf2">Designed by Dr. Mohamed Saad</div>';
   settings.appendChild(foot);
  }
  settingsExtras92();
@@ -6187,10 +6831,12 @@ body.dark .gword.helped{color:#93c5fd;background:rgba(59,130,246,.20)}
   {id:'fajr-makkah99',name:'أذان فجر مكة — الصلاة خير من النوم',desc:'المسجد الحرام',url:'https://www.salaattime.com/downloads/wave/athans/FajrMakkah.wav'},
   {id:'fajr-madina99',name:'أذان فجر المدينة — الصلاة خير من النوم',desc:'المسجد النبوي',url:'https://www.salaattime.com/downloads/wave/athans/FajrMadina.wav'},
   {id:'fajr-afeefi99',name:'الشيخ العفيفي — أذان الفجر',desc:'المسجد النبوي، المدينة المنورة',url:'https://archive.org/download/September112013MadeenahFajr/SheikhAfeefi_FajrAdhan_9-11-13.mp3'},
-  {id:'fajr-thubayty99',name:'الشيخ الثبيتي — أذان الفجر',desc:'المسجد النبوي، المدينة المنورة',url:'https://archive.org/download/September112013MadeenahFajr/SheikhThubayty_Fajr_9-11-13_32kbps.mp3'}
+  {id:'fajr-thubayty99',name:'الشيخ الثبيتي — أذان الفجر',desc:'المسجد النبوي، المدينة المنورة',url:'https://archive.org/download/September112013MadeenahFajr/SheikhThubayty_Fajr_9-11-13_32kbps.mp3'},
+  {id:'phrase115',name:'الصلاة خير من النوم',desc:'الجملة دي فقط، تتكرر',url:''},
+  {id:'fajr-custom115',name:'نغمة من جهازي',desc:'اختر أي ملف صوت من جهازك',url:''}
  ];
- S.fajrSound99=S.fajrSound99||'default';var open99=false,au=null,auId='';
- function ready(v){return v.id==='default'||(window.Android&&Android.adhanVoiceState&&Android.adhanVoiceState(v.id)==='ready');}
+ S.fajrSound99=S.fajrSound99||'default';var open99=false,au=null,auId=''; /* v130: list closed by default (Mohamed) */
+ function ready(v){return v.id==='default'||v.id==='phrase115'||(window.Android&&Android.adhanVoiceState&&Android.adhanVoiceState(v.id)==='ready');}
  function sync(){if(window.Android&&Android.setFajrSound)Android.setFajrSound(S.fajrSound99);}
  function render(){
   var cur=SOUNDS.find(function(x){return x.id===S.fajrSound99})||SOUNDS[0];
@@ -6210,14 +6856,23 @@ body.dark .gword.helped{color:#93c5fd;background:rgba(59,130,246,.20)}
  window.fajrPreview99=function(id){
   var v=SOUNDS.find(function(x){return x.id===id});if(!v)return;
   if(au&&auId===id){au.pause();au=null;auId='';render();return;}
+  if(id==='phrase115'){try{var u=new SpeechSynthesisUtterance('الصلاة خير من النوم، الصلاة خير من النوم');u.lang='ar-SA';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+   if(typeof toast==='function')toast('الصلاة خير من النوم — تتكرر وقت المنبه');return;}
+  if(id==='fajr-custom115'){if(typeof toast==='function')toast(ready(v)?'نغمتك محفوظة وتعمل وقت المنبه':'اضغط «اختيار» لاختيار ملف من جهازك');return;}
   if(au)au.pause();
   au=new Audio(v.url||'adhan.mp3');auId=id;render();
   au.onended=function(){auId='';render();};
   au.play().then(function(){if(typeof toast==='function')toast('🔊 تجربة '+v.name+' — اضغط اسمه تاني للإيقاف');})
    .catch(function(){auId='';render();if(typeof toast==='function')toast('تعذّرت المعاينة — تحقق من الإنترنت');});
  };
+ window.onFajrTonePicked=function(ok){if(ok){S.fajrSound99='fajr-custom115';save();sync();render();
+   if(typeof toast==='function')toast('✅ نغمتك اتحفظت وهتشتغل وقت منبه الفجر')}};
  window.fajrSelect99=function(id){
   var v=SOUNDS.find(function(x){return x.id===id});if(!v)return;
+  if(id==='fajr-custom115'){open99=false;render();
+   if(window.Android&&Android.pickFajrTone)Android.pickFajrTone();
+   else if(typeof toast==='function')toast('اختيار ملف من الجهاز في نسخة الأندرويد');
+   return;}
   S.fajrSound99=id;open99=false;save();sync();render();
   if(id!=='default'&&!ready(v)){
    if(window.Android&&Android.downloadAdhanVoice){
@@ -6227,15 +6882,20 @@ body.dark .gword.helped{color:#93c5fd;background:rgba(59,130,246,.20)}
   }else if(typeof toast==='function')toast('✅ صوت منبه الفجر: '+v.name);
  };
  function build(){
-  var auto=document.getElementById('fajrAuto');
-  if(!auto||document.getElementById('fajrSoundBox99'))return;
+  /* v116: anchor INSIDE the Fajr card (before the timing select).
+     The old anchor #fajrAuto was moved to Settings by the v81 script,
+     so the whole tone picker landed in Settings and Mohamed never
+     saw it in the Fajr card. */
+  var off=document.getElementById('fajrOffset');
+  if(!off||document.getElementById('fajrSoundBox99'))return;
   var box=document.createElement('div');box.id='fajrSoundBox99';
   box.innerHTML='<div class="setrow"><b>🔊 صوت منبه الفجر</b></div>'
    +'<p class="mut">اختر صوت المنبه بنفسك من القائمة — اضغط الاسم لسماع تجربة، و«اختيار» لتثبيته. الصوت المختار يُنزَّل داخل التطبيق مرة واحدة فيعمل عند الفجر دون إنترنت، ويتكرر حتى توقفه بصورة الحوض.</p>'
    +'<button class="adhanvoice" id="fajrDropBtn99" onclick="fajrDrop99()"></button>'
    +'<div id="fajrSounds99" style="display:none"></div>'
    +'<p class="mut">مصادر الأصوات: أذان فجر مكة والمدينة من SalaatTime.com، وأذان الفجر بالمدينة من Internet Archive — مع الشكر لأصحابها. لا تُضمَّن التسجيلات داخل التطبيق؛ تُنزَّل باختيارك.</p>';
-  auto.parentNode.insertBefore(box,auto);
+  var anchor99=off.closest?off.closest('label'):off;
+  anchor99.parentNode.insertBefore(box,anchor99);
   render();sync();
  }
  build();setTimeout(build,900);setTimeout(build,2000);
@@ -6253,8 +6913,12 @@ body.dark .gword.helped{color:#93c5fd;background:rgba(59,130,246,.20)}
       number centred inside the ornament (never the old double-ornament).
    3) rub' al-hizb star kept, drawn with the fallback font's proper ۞. */
 @font-face{font-family:'BayanNaskh';src:url('quran.ttf') format('truetype');
- font-weight:400 700;font-display:swap;
+ font-weight:400 700;font-display:block;
  unicode-range:U+060C,U+061B,U+061F,U+06DF,U+06EA,U+06EB,U+06F0-06F9}
+/* v118: one uniform colour for every mushaf word - no ayah/word highlight
+   background in the reader (adkhulu appeared in a different colour) */
+#pg-reader .ayah,#pg-reader .ayah:hover,#pg-reader .ayah:active,.ayah.marked{background:transparent!important;outline:none!important}
+#pg-reader ::selection{background:transparent}
 .anum,.ganum,#pg-reader .anum,#rBody.mgrid.opening .anum,
 #vPages .vbody.mgrid.opening .anum,#rollUnder .ubody.mgrid.opening .anum{
  display:inline-block!important;text-align:center;min-width:0!important;
@@ -6420,4 +7084,305 @@ button[onclick^="setMark("] .bmk104{color:#fff}
  run();setTimeout(run,800);setTimeout(run,2500);
 })();
 </script>
+
+<style>
+/* v106: tasmee home in the reference shape, our colours */
+#tasmeeHome .ttitle h2{font-size:30px;margin:0}
+#tasmeeHome .autocard{background:linear-gradient(135deg,#e8c766,#d9b84a);color:#241a05;border-radius:24px}
+#tasmeeHome .autocard p{opacity:.85}
+#tasmeeHome .autocard .amic{background:rgba(36,26,5,.14);border-radius:50%;flex-basis:64px;width:64px;height:64px;font-size:32px}
+#tasmeeHome .trow,#tasmeeHome .tsurah{background:linear-gradient(160deg,#123528,#0d2a20);color:#f3ecd9;border:1px solid rgba(232,199,102,.28);border-radius:20px}
+#tasmeeHome .trow p,#tasmeeHome .tsurah p,#tasmeeHome .tsurah .meta{color:rgba(243,236,217,.72)}
+#tasmeeHome .trow .tic{color:#e8c766}
+#tasmeeHome .tsurah .num{background:rgba(232,199,102,.18);color:#e8c766;border-radius:50%;flex-basis:52px;width:52px;height:52px}
+#tasmeeHome .tsurah.sel{border-color:#e8c766;background:linear-gradient(160deg,#1a4633,#123528)}
+#tasmeeHome .tsearch{background:#0d2a20;color:#f3ecd9;border:1px solid rgba(232,199,102,.35);border-radius:999px;padding:14px 18px}
+#tasmeeHome .tsearch::placeholder{color:rgba(243,236,217,.55)}
+body:not(.dark) #tasmeeHome .trow,body:not(.dark) #tasmeeHome .tsurah{background:linear-gradient(160deg,#fffdf6,#f7efdb);color:#2c2412;border-color:rgba(120,96,45,.35)}
+body:not(.dark) #tasmeeHome .trow p,body:not(.dark) #tasmeeHome .tsurah p,body:not(.dark) #tasmeeHome .tsurah .meta{color:rgba(44,36,18,.68)}
+body:not(.dark) #tasmeeHome .tsurah .num{background:rgba(169,138,86,.18);color:#7a5c14}
+body:not(.dark) #tasmeeHome .tsearch{background:#fffdf6;color:#2c2412}
+/* v106: full report overlay, clear text in both modes */
+.greport{position:fixed;inset:0;z-index:120;overflow-y:auto;background:linear-gradient(180deg,#0b1f17,#10231c 55%,#0d2a20);color:#f3ecd9;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 110px;text-align:right}
+.greport .grhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.greport h3{font-size:30px;margin:0;color:#fff}
+.greport .grhead p{margin:4px 0 0;color:rgba(243,236,217,.78);font-size:17px}
+.greport .grclose{background:rgba(255,255,255,.10);color:#f3ecd9;border:1px solid rgba(232,199,102,.4);border-radius:50%;width:46px;height:46px;font-size:20px;flex:0 0 46px}
+.greport .ggrade{text-align:center;font-size:30px;font-weight:800;color:#34c79a;margin:14px 0 2px}
+.greport .grmeta{text-align:center;color:rgba(243,236,217,.82);margin:0 0 14px;font-size:17px}
+.greport .grow{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;margin:9px 0;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);font-size:20px;color:#f3ecd9}
+.greport .grow b{font-size:26px}
+.greport .grow.ok b{color:#34c79a}.greport .grow.bad b{color:#f87171}.greport .grow.un b{color:#d6d3cd}
+.greport .grerrs{font-size:21px;margin:20px 2px 8px;color:#fff}
+.greport .grnone{text-align:center;font-size:19px;color:#f3ecd9;margin:22px 0}
+.greport .gmistake{background:rgba(255,255,255,.06);border:1px solid rgba(248,113,113,.35);border-radius:18px;padding:14px 16px;margin:12px 0;text-align:right}
+.greport .gmhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.greport .gmhead b{color:#fca5a5;font-size:18px}
+.greport .gmhead span{color:rgba(243,236,217,.78);font-size:15px}
+.greport .gmlabel{color:rgba(243,236,217,.75);font-size:15px;margin-top:8px}
+.greport .gmlabel.gok{color:#34c79a}
+.greport .gayah{font-family:'BayanNaskh','BayanFallback','Noto Naskh Arabic',serif;font-size:24px;line-height:2.05;color:#f3ecd9}
+.greport .gayah.gok{color:#6ee7b7}
+.greport .gayah .mw{color:#fca5a5;text-decoration:underline wavy #f87171 1.5px;text-underline-offset:5px}
+.greport .gayah .mh{color:#fbbf24;text-decoration:underline wavy #d97706 1.5px;text-underline-offset:5px}
+.greport .glisten{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:#e8c766;color:#241a05;font-size:18px;font-weight:800}
+.greport .gdismiss{display:block;width:100%;margin-top:8px;padding:11px;border:1px solid rgba(232,199,102,.45);border-radius:14px;background:transparent;color:#e8c766;font-size:17px;font-weight:700}
+.greport .gbtns{display:flex;gap:10px;margin-top:18px}
+.greport .gbtns button{flex:1;padding:16px;border-radius:999px;font-size:19px;font-weight:800;border:1px solid rgba(232,199,102,.5);background:rgba(255,255,255,.08);color:#f3ecd9}
+.greport .gbtns button.gold{background:#e8c766;color:#241a05;border:0}
+/* v106: daily habit card in Tools */
+.habitgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.habitgrid .hb{background:rgba(255,255,255,.08);border:1px solid rgba(232,199,102,.30);border-radius:18px;padding:14px;text-align:center}
+.habitgrid .hb b{display:block;font-size:30px;color:#e8c766;line-height:1.2}
+body:not(.dark) .habitgrid .hb{background:rgba(255,255,255,.72);border-color:rgba(120,96,45,.30)}
+body:not(.dark) .habitgrid .hb b{color:#7a5c14}
+.habitbar{height:10px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden;margin:8px 0}
+.habitbar i{display:block;height:100%;background:#34c79a}
+</style>
+<script>
+/* v106: «عادتك اليومية» in Tools - today's reading pages, azkar,
+   tasmee and tasbeeh from the app's real logs, plus the week. */
+(function(){
+ function key106(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function drawHabit106(){
+  var box=document.getElementById('habit106Body');if(!box)return;
+  var d=key106();
+  var read=(S.wird&&S.wird.read&&S.wird.read[d])||[];
+  var pages=Array.isArray(read)?read.length:0;
+  var target=(S.wird&&S.wird.mode==='days')?Math.max(1,Math.ceil(604/Math.max(1,+S.wird.days||30))):Math.max(1,Math.min(604,+((S.wird||{}).pages)||3));
+  var wirdDone=!!(S.wird&&S.wird.manualDone&&S.wird.manualDone[d]);
+  var azDone=[];Object.keys(S.azProg||{}).forEach(function(c){var st=S.azProg[c];if(st&&st.d===d&&st.done)azDone.push(c)});
+  var t=(S.tasmeeDaily||{})[d]||{correct:0,wrong:0,sessions:0};
+  var tasbeeh=0;Object.keys(S.tasbeeh||{}).forEach(function(id){var r=S.tasbeeh[id];tasbeeh+=(r&&r.days&&r.days[d])||0});
+  var wp=0,waz=0,wt=0;
+  for(var i=0;i<7;i++){var dd=new Date();dd.setDate(dd.getDate()-i);var k=key106(dd);
+   var rr=(S.wird&&S.wird.read&&S.wird.read[k])||[];wp+=Array.isArray(rr)?rr.length:0;
+   waz+=(S.stats82&&S.stats82[k]&&S.stats82[k].azkar)||0;
+   var tt=(S.tasmeeDaily||{})[k];if(tt)wt+=tt.correct||0}
+  var pct=Math.min(100,Math.round(pages/target*100));
+  box.innerHTML='<div class="habitgrid">'
+   +'<div class="hb"><b>'+pages+'</b>صفحة قرأتها النهاردة<br><small>من وردك '+target+' صفحة'+(wirdDone?' ✅ أتممته':'')+'</small></div>'
+   +'<div class="hb"><b>'+azDone.length+'</b>أذكار أتممتها النهاردة<br><small>'+(azDone.length?azDone.join(' • '):'لسه ما أتممتش أذكار النهاردة')+'</small></div>'
+   +'<div class="hb"><b>'+(t.correct||0)+'</b>آية متقنة في التسميع النهاردة<br><small>'+(t.sessions||0)+' جلسة • '+(t.wrong||0)+' تحتاج مراجعة</small></div>'
+   +'<div class="hb"><b>'+tasbeeh+'</b>تسبيحة النهاردة<br><small>من المسبحة داخل التطبيق</small></div></div>'
+   +'<p style="margin:6px 0 2px"><b>تقدم ورد النهاردة: '+pages+' / '+target+' صفحة ('+pct+'٪)</b></p>'
+   +'<div class="habitbar"><i style="width:'+pct+'%"></i></div>'
+   +'<p class="mut">آخر ٧ أيام: '+wp+' صفحة مقروءة • '+waz+' أذكار مكتملة • '+wt+' آية متقنة في التسميع. الأرقام من قراءتك وأذكارك وتسميعك داخل التطبيق، وإتمام الورد بعلامتك اليدوية فقط.</p>';
+ }
+ window.drawHabit106=drawHabit106;
+ var tools=document.getElementById('pg-tools');
+ if(tools&&!document.getElementById('habit106Card')){
+  var card=document.createElement('div');card.className='card';card.id='habit106Card';
+  card.innerHTML='<h2>🌿 عادتك اليومية</h2><div id="habit106Body"></div>';
+  tools.insertBefore(card,tools.firstChild);
+ }
+ var prevShow=window.show;
+ if(typeof prevShow==='function'&&!prevShow.__v106){
+  var wrapped=function(p){var r=prevShow.apply(this,arguments);
+   if(p==='tools')drawHabit106();return r};
+  wrapped.__v106=true;window.show=wrapped;
+ }
+ drawHabit106();
+})();
+</script>
+<script>
+/* v130 (Mohamed): «منبهات إضافية على جهازك» removed entirely - it was
+   not what he meant. The phrase itself stays in the Fajr sound list
+   (phrase115, repeats at alarm time). */
+(function(){
+ function clean130(){
+  var b=document.getElementById('fajrDeviceBox112');if(b)b.remove();
+ }
+ clean130();setTimeout(clean130,900);setTimeout(clean130,2200);
+})();
+</script>
+
+<style>
+/* v119 tasmee session viewport fit, v121 Golden-only: the whole
+   session fits 100dvh with 84px reserved for the floating bottom
+   nav, the page is the flexible row, the heard strip stays its full
+   fixed 72px fully above the nav (Mohamed: keep it, do not shrink),
+   and the engine-switch row is gone so its height goes to the box.
+   Tasmee-scoped only; mushaf untouched. */
+body.gsession .gwrap{height:100dvh!important;min-height:0!important;display:grid!important;
+ grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto auto auto auto auto auto auto;
+ padding-bottom:84px!important;box-sizing:border-box!important;overflow:hidden!important}
+body.gsession.gdone .gwrap{height:auto!important;min-height:100dvh!important;overflow:visible!important}
+body.gsession .gtop{padding:6px 12px 2px!important}
+body.gsession .gpage{flex:none!important;height:auto!important;max-height:none!important;min-height:0!important;margin:2px 8px 0!important;padding:10px 14px 8px!important}
+body.gsession .gtext{overflow-y:auto!important;min-height:0!important}
+body.gsession .ghead{flex:none!important}
+body.gsession .gheard{height:72px!important;max-height:72px!important;box-sizing:border-box!important;margin:6px 10px 0!important;padding:6px 12px!important;font-size:18px!important;line-height:1.75!important}
+body.gsession .gstatusbar{min-height:24px!important;padding:4px 12px 0!important;font-size:15px!important}
+body.gsession .gmarks{padding:2px 12px 2px!important;font-size:14px!important}
+body.gsession .greveal{padding:2px 14px 0!important}
+body.gsession .grevealbtn{padding:8px 10px!important;font-size:15px!important}
+body.gsession .gcontrols{padding:2px 10px 0!important}
+body.gsession .gmic{width:72px!important;height:52px!important;font-size:38px!important}
+body.gsession .gside{padding:8px 6px!important;font-size:17px!important}
+body.gsession .ghusaryrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 14px 0}
+body.gsession .ghusaryrow .ghusary{width:100%!important;margin:0!important;padding:7px 4px!important;font-size:15.5px!important}
+body.gsession .gresult{max-height:38dvh;overflow-y:auto;overscroll-behavior:contain}
+body.gsession.gdone .gresult{max-height:none;overflow:visible}
+body.gsession #gDiag{padding-bottom:2px!important}
+</style>
+
+<script>
+/* v125: quiet legal attribution page, end of Settings only.
+   The engine name appears here and nowhere in daily use. */
+(function(){
+ function buildLic125(){
+  var settings=document.getElementById('pg-settings');
+  if(!settings||document.getElementById('licCard125'))return;
+  var card=document.createElement('div');card.className='card';card.id='licCard125';
+  card.innerHTML='<h2>ℹ️ حول التطبيق والتراخيص</h2>'
+   +'<p class="mut" style="line-height:1.9">البيان — مصحف وأذكار ومواقيت صلاة وتسميع صوتي، مجانًا بلا إعلانات. '
+   +'صدقة جارية عن والدي رحمه الله.<br>Designed by Dr. Mohamed Saad</p>'
+   +'<details><summary style="cursor:pointer;font-weight:700;padding:8px 0">المصادر والتراخيص</summary>'
+   +'<div class="mut" style="font-size:13.5px;line-height:2;text-align:right">'
+   +'<b>نص المصحف وخطه:</b> مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة — حزمة UthmanicHafs v3.0 وخط KFGQPC HAFS Uthmanic Script، دون أي تعديل.<br>'
+   +'<b>محرك التسميع:</b> Golden Quran Tasmee Engine 0.4.9 (github.com/Golden-Quran/tasmee-engine) — الكود بترخيص Unlicense، وأوزان النموذج بترخيص CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0)، وبيانات النطق المتوقع مبنية على نص تنزيل العثماني بترخيص CC BY 3.0 (tanzil.net). يعمل على الجهاز، والصوت لا يغادر الهاتف.<br>'
+   +'<b>تقسيم صفحات وسطور المصحف:</b> طبعة المدينة المنورة لمجمع الملك فهد (KFGQPC V2، 1421هـ) — 604 صفحات، 15 سطرًا في الصفحة، كما هي في المطبوع دون إعادة توزيع، ببيانات Quran.com / Quran Foundation (api.quran.com) لحقول الصفحة والسطر لكل كلمة.<br>'
+   +'<b>التلاوات الصوتية:</b> everyayah.com مع نسبة كل تلاوة لقارئها، ولا تُحمَّل ملفات إلا بطلبك.<br>'
+   +'<b>مواقيت الصلاة:</b> حساب تقريبي (أم القرى) — يُرجى التأكد من تقويم منطقتك.<br>'
+   +'<b>التعرف على حوض الوضوء:</b> نموذج EfficientNet-Lite0 ومكتبة TensorFlow Lite بترخيص Apache-2.0، ويعملان على الجهاز.<br>'
+   +'التصحيح في التسميع مساعد وقد يخطئ، وليس بديلًا عن معلّم مجاز.'
+   +'</div></details>';
+  var foot=document.getElementById('setFoot92');
+  if(foot&&foot.parentNode===settings)settings.insertBefore(card,foot);
+  else settings.appendChild(card);
+ }
+ buildLic125();setTimeout(buildLic125,900);setTimeout(buildLic125,2200);
+})();
+</script>
+
+<style>
+/* v125 fast-flip: the reader backdrop matches the page itself, so a
+   page in motion never reveals a dark/black screen behind it. */
+#pg-reader{background:radial-gradient(120% 90% at 50% 0%,#faf5e9 0%,#f7f0de 55%,#efe5cf 100%)!important}
+body.dark #pg-reader{background:radial-gradient(120% 90% at 50% 0%,#173a2b 0%,#102a20 55%,#0b2017 100%)!important}
+#rollUnder{background:transparent}
+#vPages{background:transparent}
+#mPage,#rollUnder .mushafpage,#vPages .vpage{contain:layout paint}
+/* v127: official 15 lines at a fixed pitch - a row never grows past
+   its pitch (opening pages were clipped top/bottom by min-content) */
+#rBody.mgrid .mline,#vPages .vbody.mgrid .mline,#rollUnder .ubody.mgrid .mline,
+#rBody.mgrid .mhead,#vPages .vbody.mgrid .mhead,#rollUnder .ubody.mgrid .mhead{min-height:0!important}
+#rBody.mgrid.opening .ayah,#rollUnder .ubody.mgrid.opening .ayah,
+#vPages .vbody.mgrid.opening{font-size:var(--mfs,24px)!important}
+#rBody.mgrid .mline,#vPages .vbody.mgrid .mline,#rollUnder .ubody.mgrid .mline,
+#rBody.mgrid .mhead,#vPages .vbody.mgrid .mhead,#rollUnder .ubody.mgrid .mhead,
+#rBody.mgrid.opening .mline,#vPages .vbody.mgrid.opening .mline,#rollUnder .ubody.mgrid.opening .mline,
+#rBody.mgrid.opening .mhead,#vPages .vbody.mgrid.opening .mhead,#rollUnder .ubody.mgrid.opening .mhead,
+#rBody.mgrid.shortpage .mline,#vPages .vbody.mgrid.shortpage .mline,#rollUnder .ubody.mgrid.shortpage .mline,
+#rBody.mgrid.shortpage .mhead,#vPages .vbody.mgrid.shortpage .mhead,#rollUnder .ubody.mgrid.shortpage .mhead{
+ height:var(--pitch,54px)!important;flex:0 0 var(--pitch,54px)!important}
+#rBody.mgrid.opening,#vPages .vbody.mgrid.opening,#rollUnder .ubody.mgrid.opening{
+ justify-content:flex-start!important}
+.mline .mfit{display:flex;justify-content:space-between;align-items:center;width:100%;transform-origin:100% 50%}
+.mline.mcenter .mfit{justify-content:center;gap:.38em;width:auto;transform-origin:50% 50%}
+</style>
+<script>
+/* v125 fast-flip root fix: rapid flips stacked .30s transitions and
+   their settle callbacks, so an earlier callback hid the under-page
+   mid-animation (dark flash) and reset transforms under the next
+   flip (layout jump). Flips now queue and run one clean step at a
+   time; each page appears in its final typeset layout. The drag
+   settle path (__rollSettling) bypasses the queue as before. */
+(function(){
+ var orig=window.pageNav;if(typeof orig!=='function'||orig.__v125)return;
+ var pending=0,timer=null,last=0,STEP=330;
+ function run(){
+  timer=null;
+  if(!pending)return;
+  var d=pending>0?1:-1;pending-=d;last=Date.now();
+  orig(d);
+  if(pending)timer=setTimeout(run,STEP);
+ }
+ window.pageNav=function(d){
+  if(window.__rollSettling||!d||Math.abs(d)!==1){last=Date.now();return orig(d)}
+  if(window.pageMode&&pageMode()!=='flip')return orig(d);
+  var wait=STEP-(Date.now()-last);
+  if(wait<=0&&!timer){last=Date.now();return orig(d)}
+  pending+=d;
+  if(pending>6)pending=6;if(pending<-6)pending=-6;
+  if(!timer)timer=setTimeout(run,Math.max(0,wait));
+ };
+ window.pageNav.__v125=true;
+})();
+</script>
+
+<style>
+/* v130: language capsule identical geometry to day/night capsule */
+#pg-settings .setcapsule{height:58px;box-sizing:border-box;align-items:stretch}
+#pg-settings .setcapsule button{height:auto;min-height:0;padding:0 8px!important;display:flex;align-items:center;justify-content:center}
+</style>
+<script>
+/* v130 tail */
+(function(){
+ /* fonts: show mushaf after real font, or after 1.5s at the latest */
+ function show130(){document.body.classList.add('fonts130')}
+ if(document.fonts&&document.fonts.load){
+  Promise.race([
+   Promise.all([document.fonts.load('500 23px BayanNaskh'),document.fonts.load('500 23px BayanFallback')]),
+   new Promise(function(r){setTimeout(r,1500)})]).then(show130).catch(show130);
+ }else show130();
+ /* language capsule initial selected state */
+ function langSync130(){
+  var en=(typeof S!=='undefined'&&S.lang82==='en');
+  var a=document.getElementById('langAr82'),b=document.getElementById('langEn82');
+  if(a)a.classList.toggle('on',!en);if(b)b.classList.toggle('on',en);
+ }
+ langSync130();setTimeout(langSync130,900);
+ /* any leftover favourites UI from older builds */
+ function cleanFav130(){
+  document.querySelectorAll('.favbtn').forEach(function(b){b.remove()});
+  var fb=document.getElementById('favBox');
+  if(fb&&fb.closest('.card'))fb.closest('.card').remove();
+ }
+ cleanFav130();setTimeout(cleanFav130,900);
+ /* downloads card refresh when entering profile */
+ var prevShow130=window.show;
+ if(typeof prevShow130==='function'&&!prevShow130.__v130){
+  var w130=function(p){var r=prevShow130.apply(this,arguments);
+   if(p==='profile'&&typeof drawFav82==='function')drawFav82();return r};
+  w130.__v130=true;window.show=w130;
+ }
+})();
+</script>
+
+<style>
+/* v135 (Mohamed): ayah box doubled + clearly readable font.
+   The page row takes ~double its v134 height by compacting every
+   surrounding row (nothing removed: heard strip, marks, reveal,
+   mic, husary/record, diag all stay). Font 20px -> 28px. */
+body.gsession .gwrap{padding-bottom:78px!important;grid-template-rows:auto 44dvh auto auto auto auto auto auto auto auto auto auto auto!important}
+body.gsession .gtop{padding:4px 12px 0!important}
+body.gsession .gtop .gttl{font-size:18px!important}
+body.gsession .gtop button{padding:5px 12px!important;font-size:14px!important}
+body.gsession .gpage{margin:2px 6px 0!important;padding:8px 12px 6px!important;overflow:hidden!important;min-height:0!important;max-height:44dvh!important}
+body.gsession .ghead{padding-bottom:4px!important;margin-bottom:4px!important}
+body.gsession .gstrip{font-size:17px!important;padding:1px 8px!important}
+body.gsession .gmeta{font-size:12px!important;margin-top:3px!important}
+body.gsession .gbism{font-size:24px!important;line-height:1.7!important}
+body.gsession .gtext{font-size:28px!important;line-height:2.05!important;padding:2px 2px 6px!important}
+body.gsession .gpager{padding-top:4px!important;font-size:13px!important}
+body.gsession .gpager button{width:32px!important;height:32px!important}
+body.gsession .gheard{height:56px!important;max-height:56px!important;margin:5px 8px 0!important;padding:5px 10px!important;font-size:18px!important;line-height:1.7!important}
+body.gsession .gstatusbar{min-height:21px!important;padding:3px 12px 0!important;font-size:15px!important}
+body.gsession .gmarks{padding:1px 10px 1px!important;font-size:13.5px!important}
+body.gsession .greveal{padding:2px 12px 0!important;gap:8px!important}
+body.gsession .grevealbtn{padding:7px 8px!important;font-size:15px!important}
+body.gsession .gcontrols{padding:2px 10px 0!important}
+body.gsession .gmic{width:68px!important;height:46px!important;font-size:32px!important}
+body.gsession .gside{padding:6px!important;font-size:16px!important}
+body.gsession .ghusaryrow{margin:2px 12px 0!important}
+body.gsession .ghusaryrow .ghusary{padding:5px 4px!important;font-size:14.5px!important}
+body.gsession #gDiag{font-size:11.5px!important;line-height:1.45!important;padding:1px 8px 0!important}
+body.gsession .gtop{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important}
+body.gsession .gtop button{justify-self:start!important}
+body.gsession .gtop .gttl{text-align:center!important}
+body.gsession .gtop .gscore{justify-self:end!important}
+@media (max-width:420px){body.gsession .gtext{font-size:27px!important;line-height:2.05!important}}
+</style>
 </body></html>
