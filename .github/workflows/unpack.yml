@@ -2,7 +2,7 @@ name: Unpack web app
 on:
   push:
     paths:
-      - albayan-web.zip
+      - 'albayan-web*.zip'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,6 +14,9 @@ jobs:
       - name: Unpack zip to repository root
         run: |
           set -e
+          ZIP=$(ls -S albayan-web*.zip | head -n 1)
+          echo "Package: $ZIP"
+          if [ "$ZIP" != "albayan-web.zip" ]; then mv -f "$ZIP" albayan-web.zip; fi
           rm -rf /tmp/unpack
           mkdir -p /tmp/unpack
           unzip -o albayan-web.zip -d /tmp/unpack
@@ -34,7 +37,7 @@ jobs:
           echo "Source directory: $SRC"
           ls -la "$SRC"
           cp -a "$SRC"/. .
-          rm -f albayan-web.zip
+          rm -f albayan-web*.zip
           touch .nojekyll
           ls -la
       - name: Commit unpacked files
