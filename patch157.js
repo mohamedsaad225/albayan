@@ -729,8 +729,9 @@ function acceptGolden157(data){
    }
   }
  }
- var heard=data.heardReadable||data.heardFinalsReadable||'';
- if(heard&&!heardBelongs157(ts,heard))return false;
+ /* v165: heard text never gates progress (Mohamed Fatiha
+    freeze). Token + surah/range + word structure above are
+    the guard; readable text is display only. */
  if(typeof data.engineEvents==='number')
   ts._ev157=data.engineEvents;
  return true;

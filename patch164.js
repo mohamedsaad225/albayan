@@ -248,7 +248,10 @@ function segmentToken164(tok,exp){
        (ول for ولا) stole the alif of الضالين - ولاالضالين
        segmented as ول االضالين. Exact matches also score a
        bonus so an exact split always beats a fuzzy one. */
-    if(sub!==w&&!(w.length>=3&&len>=3&&edit1_164(sub,w)))continue;
+    /* v165 exact-only, except dagger-alif spelling (العلمين
+       in mushaf norm vs العالمين heard): equal once ا dropped.
+       Never fuzzy-mangle heard text. */
+    if(sub!==w&&sub.replace(/ا/g,'')!==w.replace(/ا/g,''))continue;
     var cand={cov:dp[pos].cov+len+(sub===w?0.5:0),
      pieces:dp[pos].pieces+1,prev:pos};
     var cur=dp[pos+len];
@@ -261,7 +264,7 @@ function segmentToken164(tok,exp){
   var skip={cov:dp[pos].cov,pieces:dp[pos].pieces,prev:pos,skip:true};
   if(!dp[pos+1]||skip.cov>dp[pos+1].cov)dp[pos+1]=skip;
  }
- if(!dp[n]||dp[n].cov<n*0.8||dp[n].pieces<2)return tok;
+ if(!dp[n]||dp[n].cov<n-1||dp[n].pieces<2)return tok;
  var cuts=[],at=n;
  while(at>0){var prev=dp[at].prev;if(prev<0)break;
   if(!dp[at].skip||at-prev>1)cuts.push([prev,at]);

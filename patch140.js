@@ -15,7 +15,7 @@
    with Mohamed's approval) in tasmee alignment, lazy-loaded. */
 (function(){
 'use strict';
-var APP_VER=164; /* v164: was stuck at 146 - false update dialog once manifest passed it; bump every release */
+var APP_VER=165; /* v164: was stuck at 146 - false update dialog once manifest passed it; bump every release */
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function normAr2(s){return String(s||'').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-ي0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
@@ -524,12 +524,21 @@ if(typeof onGoldenProgress==='function'){var _onGolden=onGoldenProgress;
            if(tasmeeSkeleton(hw)===tasmeeSkeleton(flat[i].t))score+=2;
            else if(phMatch(hw,expPh(i)))score+=1;}
          if(score>bestScore){bestScore=score;bestOff=off;}}
+       /* v165: an aligned heard token may stand as spoken ONLY
+          when alignment is exact-count (heard tokens == judged
+          words, offset 0): then ولا/عليكم/ين-ون errors are
+          caught. A partial/garbled heard strip (Mohamed Fatiha:
+          4 heard tokens vs 8 judged) must never borrow tokens
+          onto words and turn correct words red. */
+       var judged165=flat.filter(function(w){
+         return w.s==='CORRECT'||w.s==='HARAKAT'||w.s==='WRONG'}).length;
+       var exactAlign165=(bestOff===0&&heard.length===judged165);
        flat.forEach(function(w,i){
          var hw=heard[i+bestOff];
          w.ph=expPh(i)||w.ph;
          if(hw&&(w.s==='CORRECT'||w.s==='HARAKAT'||w.s==='WRONG')){
-           if(!w.spoken)w.spoken=hw;
-           w._phMatch=phMatch(w.spoken,w.ph);}});
+           if(!w.spoken&&exactAlign165)w.spoken=hw;
+           w._phMatch=phMatch(w.spoken||hw,w.ph);}});
      }else{
        flat.forEach(function(w,i){w.ph=expPh(i)||w.ph});
      }
