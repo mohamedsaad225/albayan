@@ -191,25 +191,29 @@ window.organizeSettings156=organize158;
 var origOpenTarget158=window.openTarget156;
 window.openTarget156=function(target){
  target=String(target||'');
- if(target==='adhan'){
-  if(typeof show==='function')show('tools');
-  organize158();
-  setTimeout(function(){var c=el('adhanCard97');
-   if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})},350);
-  return;
- }
- if(target==='audio'){
-  if(typeof show==='function')show('profile');
-  organize158();
-  setTimeout(function(){var c=el('fav82Card');
-   if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})},350);
-  return;
- }
- if(target==='settings'){
-  if(typeof show==='function')show('settings');
-  organize158();return;
- }
- if(origOpenTarget158)return origOpenTarget158(target);
+ /* real true/false on every path, including the ones
+    handled here and the no-router fallthrough */
+ try{
+  if(target==='adhan'){
+   if(typeof show==='function')show('tools');
+   organize158();
+   setTimeout(function(){var c=el('adhanCard97');
+    if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})},350);
+   return true;
+  }
+  if(target==='audio'){
+   if(typeof show==='function')show('profile');
+   organize158();
+   setTimeout(function(){var c=el('fav82Card');
+    if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})},350);
+   return true;
+  }
+  if(target==='settings'){
+   if(typeof show==='function')show('settings');
+   organize158();return true;
+  }
+ }catch(e){return false}
+ return origOpenTarget158?!!origOpenTarget158(target):false;
 };
 
 /* ==================================================================
@@ -257,50 +261,112 @@ function mirrorWebState158(){
  if(src)setStateText158(src.textContent||'');
 }
 function setStateText158(t){
+ /* write only on a real change: this runs on a 1s timer and
+    patch160's 500ms timer writes the same elements, so an
+    unguarded (or differently-worded) write here flickers the
+    pause-reason text every second */
  var e=el('audioState');
  if(e&&e.textContent!==t)e.textContent=t;
  var f=el('favAudioState154');
  if(f&&f.textContent!==t)f.textContent=t;
  var stop=el('favAudioStop154');
- if(stop)stop.style.display=
-  /^(تشغيل المحمّلة|استماع عبر الإنترنت|متوقف مؤقتًا)/.test(t)?'':'none';
+ if(stop){var disp=
+  /^(تشغيل المحمّلة|استماع عبر الإنترنت|متوقف مؤقتًا|جارٍ تحضير|تعذّر تشغيل)/
+   .test(t)?'':'none';
+  if(stop.style.display!==disp)stop.style.display=disp;}
 }
-var lastSig158='';
+/* SAME wording as patch160's holdText160/refreshAudio160: the
+   two timers must never alternate two texts for one state */
+function holdText158(st){
+ var r=Array.isArray(st.reasons)?st.reasons:[];
+ if(r.indexOf('ADHAN')>=0)return 'متوقف مؤقتًا أثناء الأذان';
+ if(r.indexOf('FAJR')>=0)return 'متوقف مؤقتًا أثناء منبه الفجر';
+ if(r.indexOf('FOCUS')>=0)return 'متوقف مؤقتًا — مكالمة أو صوت آخر';
+ return 'متوقف مؤقتًا';
+}
+var lastSig158='',lastSavedSig158='',wasActive158=false,lastKey158='';
 function refreshAudioUI158(force){
  var st=state158();
  var sig=JSON.stringify(st);
  if(!force&&sig===lastSig158)return st;
  lastSig158=sig;
- /* every big button reflects its own recitation */
+ var r158=Array.isArray(st.reasons)?st.reasons:[];
+ var manual158=r158.indexOf('MANUAL')>=0||
+  (st.paused&&r158.length===0);
+ var error158=!!st.error||r158.indexOf('ERROR')>=0;
+ /* every big button reflects its own recitation (patch160
+    semantics: ❚❚ while sounding or held, ↻ on error) */
  document.querySelectorAll('.favplay158[data-key]').forEach(
   function(btn){
    var mine=st.active&&st.key===btn.dataset.key;
-   var sym=(mine&&st.playing)?'❚❚':'▶';
+   var sym='▶',label='تشغيل';
+   if(mine&&error158){sym='↻';label='حاول مجددًا'}
+   else if(mine&&(st.playing||!manual158)){
+    sym='❚❚';label='إيقاف مؤقت'}
    if(btn.textContent!==sym)btn.textContent=sym;
-   btn.setAttribute('aria-label',
-    (mine&&st.playing)?'إيقاف مؤقت':'تشغيل');
+   if(btn.getAttribute('aria-label')!==label)
+    btn.setAttribute('aria-label',label);
    var item=btn.closest('.favitem158');
    if(item)item.classList.toggle('playing158',!!mine);
   });
  var tog=el('audioToggle158');
- if(tog){var tt=(st.active&&st.playing)
-   ?'❚❚ إيقاف مؤقت':'▶ تشغيل';
+ if(tog){var tt='▶ تشغيل';
+  if(st.active&&error158)tt='↻ حاول مجددًا';
+  else if(st.active&&(st.playing||!manual158))
+   tt='❚❚ إيقاف مؤقت';
   if(tog.textContent!==tt)tog.textContent=tt;}
- if(st.active){
-  setStateText158((st.paused?'متوقف مؤقتًا — '
-    :(st.downloaded?'تشغيل المحمّلة — ':'استماع عبر الإنترنت — '))
-   +(st.reciterName||'')+' • سورة '+(st.surahName||'')
-   +' • الآية '+st.ayah+' من '+st.count);
-  /* keep «آخر ما سمعته» true while it plays in background */
+ if(st.active){wasActive158=true;lastKey158=st.key||'';
+  var where158=(st.reciterName||'')+' • سورة '+
+   (st.surahName||'')+' • الآية '+st.ayah+' من '+st.count;
+  if(error158)
+   setStateText158(st.error||('تعذّر تشغيل الآية '+st.ayah));
+  else if(st.preparing&&!manual158&&r158.length===0)
+   setStateText158('جارٍ تحضير التلاوة — '+where158);
+  else if(st.paused||r158.length)
+   setStateText158(holdText158(st)+' — '+where158);
+  else setStateText158((st.downloaded?'تشغيل المحمّلة — '
+   :'استماع عبر الإنترنت — ')+where158);
+  /* keep «آخر ما سمعته» true while it plays in background,
+     but only when the ayah actually changes, and never drop
+     the offset patch160 saved (rewriting S.audio82 every
+     second clobbered offsetMs) */
   try{
    if(typeof S!=='undefined'){
     var dash=String(st.key||'').lastIndexOf('-');
-    S.audio82={recId:dash>0?String(st.key).slice(0,dash):'',
-     surah:st.surah,ayah:st.ayah,downloaded:!!st.downloaded,
-     ts:Date.now()};
-    if(typeof save==='function')save();
+    var recId158=dash>0?String(st.key).slice(0,dash):'';
+    var saveSig158=recId158+'|'+st.surah+'|'+st.ayah+'|'+
+     st.downloaded;
+    if(saveSig158!==lastSavedSig158){
+     lastSavedSig158=saveSig158;
+     var prev158=S.audio82||{};
+     var sameAyah158=prev158.recId===recId158&&
+      +prev158.surah===+st.surah&&+prev158.ayah===+st.ayah;
+     S.audio82={recId:recId158,surah:st.surah,ayah:st.ayah,
+      downloaded:!!st.downloaded,
+      offsetMs:sameAyah158?(+prev158.offsetMs||0):0,
+      completed:false,count:st.count,ts:Date.now()};
+     if(typeof save==='function')save();
+    }
    }
   }catch(e){}
+ }else if(wasActive158){
+  /* v162: natural end of the surah - update the status text
+     and hide the stop button (setStateText158 hides it for
+     any text outside the playing/paused prefixes). A manual
+     stop already set «أُوقف التشغيل.» and saved completed=
+     false, so it is not overwritten. */
+  wasActive158=false;
+  var saved158=null;
+  try{
+   if(window.Android&&Android.audioSavedPosition)
+    saved158=JSON.parse(Android.audioSavedPosition()||'{}');
+  }catch(e){}
+  var dash158=String(lastKey158).lastIndexOf('-');
+  var rec158b=dash158>0?String(lastKey158).slice(0,dash158):'';
+  var sur158b=dash158>0?+String(lastKey158).slice(dash158+1):0;
+  if(saved158&&saved158.completed&&
+     saved158.recId===rec158b&&+saved158.surah===sur158b)
+   setStateText158('انتهت السورة — تقبّل الله منك.');
  }
  return st;
 }
@@ -418,6 +484,33 @@ window.drawFav82=function(){
  if(window.Android&&Android.listDownloadedAudio){
   try{list=JSON.parse(Android.listDownloadedAudio()||'[]')}catch(e){}
  }
+ /* v162: «تحميلاتي» shows only an EXACT filename set for the
+    surah - native listDownloadedAudio counts signature-valid
+    mp3s, so wrong/extra/duplicated names used to list a
+    surah that cannot actually play through. */
+ list=list.filter(function(x){
+  try{
+   var i=String(x.key).lastIndexOf('-');
+   var surah=+String(x.key).slice(i+1);
+   if(!(surah>=1&&surah<=114)||!QURAN[surah-1])return false;
+   var count=QURAN[surah-1].ayahs.length;
+   if(!Android.downloadedAudioFiles)return false;
+   var files=JSON.parse(
+    Android.downloadedAudioFiles(x.key)||'[]');
+   if(!Array.isArray(files)||files.length!==count)return false;
+   var have={};
+   for(var j=0;j<files.length;j++){
+    var name=String(files[j]).split('/').pop().split('?')[0];
+    if(have[name])return false;
+    have[name]=1;
+   }
+   for(var a=1;a<=count;a++){
+    var want=('00'+surah).slice(-3)+('00'+a).slice(-3)+'.mp3';
+    if(!have[want])return false;
+   }
+   return true;
+  }catch(e){return false}
+ });
  if(list.length){
   h+=list.map(function(x){
    var i=String(x.key).lastIndexOf('-'),

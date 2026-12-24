@@ -926,7 +926,7 @@ body:not(.fonts130) #rBody,body:not(.fonts130) #rollUnder .ubody,body:not(.fonts
 
 <section id="pg-profile" class="hidden"><div class="card"><h2>آية اليوم</h2><div id="ayahDay" class="ayah"></div><div id="ayahDayRef" class="mut"></div><h3>تفسيرها ومعناها</h3><p class="big" id="ayahDayTafsir"></p><p class="mut" id="ayahDayWords"></p><button class="gold" style="width:100%" id="ayahDayGo">📖 اقرأها في المصحف</button></div><div class="card"><h2>🕌 مواقيت الصلاة</h2><div class="pclock" id="pClock2"></div><div class="pnext" id="nextPrayer2"></div><div class="pcount" id="pCount2"></div><div id="prayers2" class="pgrid"></div></div><div class="dua" id="rotDua"></div><div class="card"><h2>✅ مهامي اليومية</h2>
  <div id="streak"></div><p class="mut">🤖 مهام ذكية: أذكار الصباح والمساء والورد تتعلم صح تلقائيًا عند إتمامها في التطبيق، وبعد كل أذان بنصف ساعة يصلك إشعار «هل صليت؟».</p>
-<label class="chk"><input type="checkbox" id="prayerCheck" style="width:auto" onchange="S.prayerCheck=this.checked;save();syncPrayerCheck()"> إشعار «هل صليت؟» بعد الأذان بنصف ساعة</label>
+<label class="chk"><input type="checkbox" id="prayerCheck" style="width:auto" onchange="S.prayerCheck=this.checked;save();syncPrayerCheck()"> إشعار «هل صليت؟» بعد الأذان بنصف ساعة</label><div id="prayerCheckState" class="mut"></div>
 <label class="chk"><input type="checkbox" id="habitCheck" style="width:auto" onchange="S.habitCheck=this.checked;save();syncHabits()"> 🔔 تنبيهي إن فاتني الورد أو الأذكار أو أي عادة</label>
 <p class="mut">يصل التنبيه حتى والتطبيق مغلق: 10:30 صباحًا إن لم تُتمّ أذكار الصباح، و9:00 مساءً بما تبقّى من وردك وأذكارك وعاداتك اليومية لتداركه قبل انتهاء اليوم. لا يصل شيء إن أتممتها كلها.</p>
 <button class="ghost" onclick="testHabit()">تجربة تنبيه الفوات الآن</button>
@@ -1002,6 +1002,7 @@ body:not(.fonts130) #rBody,body:not(.fonts130) #rollUnder .ubody,body:not(.fonts
  <option value="-30">قبل الفجر بـ30 دقيقة</option><option value="-15">قبل الفجر بـ15 دقيقة</option>
  <option value="0" selected>عند أذان الفجر تمامًا</option><option value="15">بعد الفجر بـ15 دقيقة</option></select></label>
  <button class="gold" onclick="testAlarm()">تجربة الآن</button><div id="alarmState"></div>
+<div id="camPerm" class="hidden"><p class="red"><b>⚠️ إذن الكاميرا مرفوض</b><br><span class="mut">لا يتوقف المنبه إلا بصورة حوض الوضوء، والكاميرا تحتاج إذنك. امنح الإذن ثم صوّر الحوض — المنبه مستمر حتى تقبل الصورة.</span></p><button class="gold" onclick="requestCamPerm()">📷 طلب إذن الكاميرا مجددًا</button><button onclick="openCamSettings()">⚙️ فتح إعدادات التطبيق</button></div>
  <video id="cam" class="hidden" autoplay playsinline></video>
  <button id="snapBtn" class="hidden gold" onclick="snap()">📸 التقطت صورة حوض الوضوء — إيقاف</button><button id="cancelTrialBtn" class="hidden" style="background:#8b2635;color:#fff;font-weight:bold" onclick="cancelTrial()">✕ إلغاء التجربة</button></div>
 <div class="card"><h2>💚 ادعم البيان</h2><p>دعمك بنشر التطبيق والدعاء صدقة جارية بإذن الله.</p>
@@ -1033,15 +1034,94 @@ if(x<0.11)pageNav(1);else if(x>0.89)pageNav(-1);});
 <script>
 const $=id=>document.getElementById(id);
 let S=JSON.parse(localStorage.getItem('bayan')||'{}');
-S.fs=28; /* v90: program font fixed natural; mushaf size only via default slider */S.tj=S.tj||false;S.lat=S.lat||16.89;S.lon=S.lon||42.55;
+S.fs=28; /* v90: program font fixed natural; mushaf size only via default slider */S.tj=S.tj||false;
+/* Location: 0 is a REAL coordinate (equator / Greenwich), never
+   silently replaced. The old S.lat||16.89 turned (0,0) - and
+   London's lon 0 - into Jazan/a Jazan hybrid without a word.
+   v162: Jazan (announced, S.locDefault + locName) is used ONLY
+   on complete absence - both coordinates missing, first run.
+   A STORED but invalid pair (one missing, non-numeric, out of
+   range, or a persisted locInvalid flag) is an explicit invalid
+   state: the stored values are kept untouched, nothing is
+   scheduled for a substitute city, and the boot syncs below do
+   not write anything over native until he sets his location
+   with «موقعي» (geo() clears locInvalid). */
+(function(){var absent=function(v){return v===undefined||v===null||v===''};
+/* v162 audit-2: coordinates must BE numbers - boolean true
+   (+true===1) and numeric strings are rejected explicitly,
+   never coerced into a place. A valid numeric pair clears a
+   stale locInvalid flag (an import/sync that brought a real
+   location must not stay blocked by the old flag). */
+var validPair=typeof S.lat==='number'&&typeof S.lon==='number'&&
+ isFinite(S.lat)&&isFinite(S.lon)&&
+ Math.abs(S.lat)<=90&&Math.abs(S.lon)<=180;
+if(validPair){
+ S.locInvalid=false;
+ if(S.locDefault===undefined)
+  S.locDefault=(S.lat===16.89&&S.lon===42.55);
+}else if(absent(S.lat)&&absent(S.lon)&&!S.locInvalid){
+ S.lat=16.89;S.lon=42.55;S.locDefault=true;S.locInvalid=false;
+}else{
+ /* stored-but-invalid: keep raw values, flag explicitly */
+ S.locInvalid=true;S.locDefault=false;
+}
+var ln=$('locName');
+if(ln)ln.textContent=S.locInvalid?'(الموقع غير صالح — حدّده من «موقعي»)'
+ :S.locDefault?'(جازان افتراضيًا)':'(موقعك)';})();
 S.todo=S.todo||['صلاة الفجر','صلاة الظهر','صلاة العصر','صلاة المغرب','صلاة العشاء','أذكار الصباح','أذكار المساء','ورد القرآن','ورد الصلاة على النبي','ورد الاستغفار'];
 S.done=S.done||{};S.favs=S.favs||[];S.khatma=S.khatma||30;S.startPage=S.startPage||1;
 function save(){localStorage.setItem('bayan',JSON.stringify(S))}
+/* v162 audit-2: one strict location gate for every sync path.
+   Valid numeric pair -> true and any stale locInvalid clears
+   (import/sync arrival). Boolean/string/absent/out-of-range
+   -> false, explicit invalid, nothing coerced/scheduled. */
+function validLoc162(){
+ var ok=typeof S.lat==='number'&&typeof S.lon==='number'&&
+  isFinite(S.lat)&&isFinite(S.lon)&&
+  Math.abs(S.lat)<=90&&Math.abs(S.lon)<=180;
+ if(ok&&S.locInvalid){
+  S.locInvalid=false;save();
+  var ln=$('locName');
+  if(ln)ln.textContent=S.locDefault?'(جازان افتراضيًا)':'(موقعك)';
+ }
+ return ok;
+}
+/* v162 bridge coordination: an invalid location is still
+   SENT to native once per sync (setAdhan/setPrayerCheck/
+   setFajrAlarm with the invalid pair), so native persists
+   its explicit invalid state and cancels the old city's
+   alarms instead of JS silently skipping the sync and
+   leaving native scheduled for a place that is no longer
+   valid. Non-number coordinates cross the bridge as NaN
+   (explicitly invalid, never coerced: boolean true must
+   not become lat 1, a numeric string must not parse);
+   out-of-range numbers cross as themselves. */
+function invalidCoord162(v){
+ return (typeof v==='number'&&isFinite(v))?v:NaN;
+}
+/* deleteDownloadedAudio honest result -> Arabic UI text.
+   Only 'deleted' may claim success. */
+function deleteAudioMsg162(result){
+ switch(result){
+  case 'deleted':
+   return 'حُذف التحميل المحدد من داخل التطبيق.';
+  case 'downloading':
+   return 'التحميل جارٍ الآن لهذه السورة، فلم يُحذف شيء — انتظر انتهاء التحميل ثم احذف.';
+  case 'playing':
+   return 'هذه التلاوة تعمل الآن ولم يتأكد إيقافها، فلم يُحذف شيء — أوقف التشغيل ثم حاول الحذف مجددًا.';
+  case 'not-found':
+   return 'لا يوجد تحميل محفوظ لهذه السورة عند هذا القارئ، فلم يُحذف شيء.';
+  case 'deleting':
+   return 'الحذف جارٍ بالفعل لهذه السورة — انتظر لحظة ثم حدّث القائمة.';
+  default: /* error / bad-key / unknown / old bridge */
+   return 'تعذر حذف التحميل — حاول مجددًا.';
+ }
+}
 function openDrawer(){renderSurahs();$('indexDrawer').classList.add('open');$('drawerOvl').classList.remove('hidden')}
 function closeDrawer(){$('indexDrawer').classList.remove('open');$('drawerOvl').classList.add('hidden')}
 function openMushaf(){closeDrawer();show('reader');renderPage()}
 function toggleDark(){document.body.classList.toggle('dark');S.dark=document.body.classList.contains('dark');save();const b=$('darkBtn');if(b)b.textContent=S.dark?'☀️ النهاري':'🌙 الليلي'}
-function show(p){if(p!=='reader'&&p!=='mushaf'&&document.body.classList.contains('elderly-on'))exitElderly();if(p==='tasmee'){applyEngine();if(window.Android&&Android.preloadAsr)Android.preloadAsr();}if(p==='mushaf')p='reader';if(window.Android&&Android.setKeepScreenAwake)Android.setKeepScreenAwake(p==='reader'||p==='tasmee');document.body.classList.toggle('reading',p==='reader');document.body.classList.toggle('azfull',p==='azkar');document.body.classList.toggle('tasfull',p==='tasmee');if(p==='tasmee')renderTasmeeHome();if(p==='tasbeeh')pullWidgetTasbeeh();if(p==='profile')drawTodo();if(p==='tools')qiblaStart();else qiblaStop();['mushaf','reader','tasmee','azkar','tasbeeh','profile','tools'].forEach(x=>$('pg-'+x).classList.toggle('hidden',x!==p));
+function show(p){var dest162=(p==='mushaf')?'reader':p;try{if(dest162!=='tools'&&typeof stopCamForNav162==='function')stopCamForNav162();else if(dest162==='tools'&&typeof resumeCamForNav162==='function')setTimeout(resumeCamForNav162,0)}catch(e){}if(p!=='reader'&&p!=='mushaf'&&document.body.classList.contains('elderly-on'))exitElderly();if(p==='tasmee'){applyEngine();if(window.Android&&Android.preloadAsr)Android.preloadAsr();}if(p==='mushaf')p='reader';if(window.Android&&Android.setKeepScreenAwake)Android.setKeepScreenAwake(p==='reader'||p==='tasmee');document.body.classList.toggle('reading',p==='reader');document.body.classList.toggle('azfull',p==='azkar');document.body.classList.toggle('tasfull',p==='tasmee');if(p==='tasmee')renderTasmeeHome();if(p==='tasbeeh')pullWidgetTasbeeh();if(p==='profile')drawTodo();if(p==='tools')qiblaStart();else qiblaStop();['mushaf','reader','tasmee','azkar','tasbeeh','profile','tools'].forEach(x=>$('pg-'+x).classList.toggle('hidden',x!==p));
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p||(p==='reader'&&b.dataset.p==='mushaf')));const _sec=$('pg-'+p);_sec.classList.remove('tabin');void _sec.offsetWidth;_sec.classList.add('tabin');if(!window.__keepScroll124)window.scrollTo(0,0)}
 function fontSet(v){S.fs=Math.max(18,Math.min(54,+v||28));document.documentElement.style.setProperty('--fs',S.fs+'px');
 document.querySelectorAll('.fsRange').forEach(r=>r.value=S.fs);
@@ -1060,9 +1140,9 @@ function tajHTML(t){/* v132: stack parser - tajweed markup NESTS (e.g. [o[..[s[.
  t=String(t||'');var out='',i=0,depth=0;
  while(i<t.length){
   var m=/^\[([a-z])(?::\d+)?\[/.exec(t.slice(i));
-  if(m){out+='\u200d<span style="color:'+(TJ[m[1]]||'#888')+'">\u200d';depth++;i+=m[0].length;continue}
+  if(m){out+='<span style="color:'+(TJ[m[1]]||'#888')+'">';depth++;i+=m[0].length;continue} /* v161: NO ZWJ at colour boundaries - ZWJ between a letter and its tashkeel breaks the cluster (Mohamed page 175); plain inline spans shape connected, and the typesetter wraps each word in one span so flex cannot split it */
   var ch=t[i];
-  if(ch===']'){if(depth>0){out+='\u200d</span>\u200d';depth--}i++;continue}
+  if(ch===']'){if(depth>0){out+='</span>';depth--}i++;continue}
   if(ch==='['){i++;continue}
   out+=ch;i++}
  while(depth>0){out+='</span>';depth--}
@@ -1127,7 +1207,7 @@ function wrapMeem109(h){return String(h||'')
  .replace(/\u0621\u064E\u0627/g,'\u0622')
  .replace(/\s+([\u06D6-\u06DC])\s+/g,'<span class="pmark122">$1</span> ')
  .replace(/([^\s<>])([\u06D6-\u06DC])(?=\s|<|$)/g,'$1<span class="pmark122">$2</span>')}
-function ayahShown(s,i){if(S.tj)return wrapMeem109(fixDisc103(tajHTML(fixMadda132(s.ayahs[i][3]))).replace(/^۞\s*/,'').replace(/\u0621\u064E(\u200d<\/span>\u200d|\u200d<span[^>]*>\u200d)\u0627/g,'\u0622$1'));return ayahPlain(s,i).replace(/([\u06D6-\u06DC\u06E9]+)(?=\s|$)/g,'<span class="pmark124">$1</span>')}
+function ayahShown(s,i){if(S.tj)return wrapMeem109(fixDisc103(tajHTML(fixMadda132(s.ayahs[i][3]))).replace(/^۞\s*/,'').replace(/\u0621\u064E(<\/span>|<span[^>]*>)\u0627/g,'\u0622$1'));return ayahPlain(s,i).replace(/([\u06D6-\u06DC\u06E9]+)(?=\s|$)/g,'<span class="pmark124">$1</span>')}
 /* v64: quarter-hizb marker at every one of the 240 rub starts.
    Starts = Tanzil glyph positions in data.js + 60 hizb starts +
    25 surah-start quarters the glyph omits (verified by rub number). */
@@ -2355,7 +2435,7 @@ if((S.undone[date]||[]).includes(t.id))return false;
 return (S.done[date]||[]).includes(t.id)||taskDerived(t,date)}
 function checkWird(){if($('todoBox'))drawTodo(true)}
 function checkAzkarSmart(){save();if($('todoBox'))drawTodo(true)}
-function syncPrayerCheck(){if(window.Android&&Android.setPrayerCheck)Android.setPrayerCheck(!!S.prayerCheck,S.lat,S.lon)}
+function syncPrayerCheck(){if(!validLoc162()){try{if(window.Android&&Android.setPrayerCheck)Android.setPrayerCheck(!!S.prayerCheck,invalidCoord162(S.lat),invalidCoord162(S.lon))}catch(e){}const e=$('prayerCheckState');if(e)e.textContent='⚠️ الموقع غير صالح، فلم يُفعَّل هذا الإعداد ولم تُجدول مدينة بديلة. حدّد موقعك الصحيح من «موقعي» ثم حاول مجددًا.';return}if(window.Android&&Android.setPrayerCheck){const r=Android.setPrayerCheck(!!S.prayerCheck,S.lat,S.lon);const e=$('prayerCheckState');if(e)e.textContent=(r==='invalid-location')?'⚠️ الموقع غير صالح، فلم يُفعَّل هذا الإعداد. حدّد موقعك الصحيح من «موقعي» ثم حاول مجددًا.':''}}
 function pullPrayed(){try{if(window.Android&&Android.getPrayed){const csv=Android.getPrayed(today());
 const names=(csv||'').split(',').filter(Boolean);if(!names.length)return;
 const d=today();S.done[d]=S.done[d]||[];S.undone[d]=S.undone[d]||[];let changed=false;
@@ -2458,8 +2538,51 @@ const cells=pt.map((p,i)=>'<div class="pcell'+(i===ni?' next':'')+'"><div class=
 const rs=Math.max(0,Math.floor(remain)),cd=String(Math.floor(rs/3600)).padStart(2,'0')+':'+String(Math.floor(rs%3600/60)).padStart(2,'0')+':'+String(rs%60).padStart(2,'0');
 const clk=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
 [['prayers',cells],['prayers2',cells],['nextPrayer',nextTxt],['nextPrayer2',nextTxt],['pCount','المتبقي '+cd],['pCount2','المتبقي '+cd],['pClock',clk],['pClock2',clk]].forEach(([id,v])=>{const e=$(id);if(e){if(id.startsWith('prayers'))e.innerHTML=v;else e.textContent=v}})}
-setInterval(drawPrayers,1000);
-function geo(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{S.lat=p.coords.latitude;S.lon=p.coords.longitude;save();$('locName').textContent='(موقعك)';drawPrayers();qiblaTxt();syncAdhan();syncPrayerCheck();syncFajrAlarm()})}
+/* v162: resolve drawPrayers at call time - capturing the
+   function object here kept the ORIGINAL renderer on the
+   1s timer forever, overwriting patch157/160 (invalid
+   location showed NaN:NaN every second) */
+setInterval(function(){window.drawPrayers()},1000);
+let geoGen162=0;
+function geo(){
+ if(!navigator.geolocation){toast('⚠️ تحديد الموقع غير متاح على هذا الجهاز — لا يمكن حساب مواقيت الصلاة بدقة دون موقعك.');return}
+ toast('📍 جارٍ تحديد موقعك…');
+ /* v162 audit-2: 30s, parallel to the native permission
+    hold (MainActivity holds the WebView prompt 30s before
+    denying). The old JS 15s timeout fired while the native
+    permission dialog was still up, so granting it after
+    15s landed on a dead request. A newer press cleanly
+    cancels the older one: its late callback is ignored,
+    no double save/toast. */
+ const gen=++geoGen162;
+ navigator.geolocation.getCurrentPosition(p=>{
+  if(gen!==geoGen162)return; /* superseded: clean cancel */
+  const la=p&&p.coords?p.coords.latitude:NaN;
+  const lo=p&&p.coords?p.coords.longitude:NaN;
+  if(typeof la!=='number'||typeof lo!=='number'||
+     !isFinite(la)||!isFinite(lo)||
+     Math.abs(la)>90||Math.abs(lo)>180){
+   toast('⚠️ تعذّر تحديد موقعك الآن — فعّل خدمة الموقع (GPS) وحاول مجددًا.');
+   return;
+  }
+  S.lat=la;S.lon=lo;
+  S.locDefault=false;S.locInvalid=false;save();
+  $('locName').textContent='(موقعك)';
+  drawPrayers();qiblaTxt();syncAdhan();syncPrayerCheck();syncFajrAlarm();
+  toast('✅ حُدّد موقعك، وحُسبت المواقيت عليه.');
+ },err=>{
+  if(gen!==geoGen162)return; /* superseded: clean cancel */
+  /* v162: never fail silently - say why, in Arabic, and
+     keep the previous (or explicit invalid) location state */
+  var msg=(err&&err.code===1)
+   ?'⚠️ إذن الموقع مرفوض — امنح التطبيق إذن الموقع ثم اضغط «موقعي» مجددًا.'
+   :(err&&err.code===3)
+   ?'⚠️ انتهت مهلة تحديد الموقع — فعّل خدمة الموقع (GPS) وحاول مجددًا في مكان مفتوح.'
+   :'⚠️ تعذّر تحديد موقعك الآن — فعّل خدمة الموقع (GPS) وحاول مجددًا.';
+  toast(msg);
+  if(S.locInvalid)$('locName').textContent='(الموقع غير صالح — حدّده من «موقعي»)';
+ },{timeout:30000,maximumAge:300000,enableHighAccuracy:false});
+}
 function qiblaBearing(){const rad=Math.PI/180,kaaba=[21.4225,39.8262];
 const y=Math.sin(rad*(kaaba[1]-S.lon)),x=Math.cos(rad*S.lat)*Math.tan(rad*kaaba[0])-Math.sin(rad*S.lat)*Math.cos(rad*(kaaba[1]-S.lon));
 return (Math.atan2(y,x)/rad+360)%360}
@@ -2501,8 +2624,8 @@ const el=$('qDial');if(el)el.style.transform='rotate('+(-qDisp)+'deg)';
 if(qOn&&Math.abs(d)>.05)qRaf=requestAnimationFrame(qAnimate);else qRaf=0}
 window.onCompass=function(h,acc){if(!qOn)return;qHeading=(h+360)%360;qAcc=acc;qTarget=qHeading;
 if(!qRaf)qRaf=requestAnimationFrame(qAnimate);qRender()};
-function qiblaTxt(){qBuildDial();qRender()}
-function qiblaStart(){if(qOn)return;qOn=true;qBuildDial();
+function qiblaTxt(){if(!validLoc162()){const t=$('qiblaTxt');if(t)t.textContent='⚠️ الموقع غير صالح، فلا يمكن حساب اتجاه القبلة. حدّد موقعك الصحيح من «موقعي».';const m=$('qiblaMeta');if(m)m.textContent='';return}qBuildDial();qRender()}
+function qiblaStart(){if(!validLoc162()){qiblaTxt();return}if(qOn)return;qOn=true;qBuildDial();
  if(window.Android&&Android.startCompass){Android.startCompass(S.lat,S.lon)}
  else if(window.DeviceOrientationEvent){qWebHandler=e=>{const hh=(e.webkitCompassHeading!=null)?e.webkitCompassHeading:(360-(e.alpha||0));window.onCompass(hh,-1)};
   window.addEventListener('deviceorientation',qWebHandler)}
@@ -2532,7 +2655,7 @@ function syncHabits(){clearTimeout(habitSyncT);habitSyncT=setTimeout(()=>{
 function testHabit(){syncHabits();setTimeout(()=>{if(window.Android&&Android.testHabitReminder)Android.testHabitReminder()},600)}
 function playAdhan(){if(window.Android&&Android.testAdhan){Android.testAdhan();$('adhanState').textContent='🔊 الأذان يعمل الآن (من داخل التطبيق، دون إنترنت)'}else{const au=$('audio');au.src='adhan.mp3';au.play().then(()=>{$('adhanState').textContent='🔊 الأذان يعمل الآن'}).catch(()=>{$('adhanState').textContent='تعذّر التشغيل'})}}
 function stopAdhan(){if(window.Android&&Android.stopAdhanNative)Android.stopAdhanNative();const au=$('audio');au.pause();au.currentTime=0;$('adhanState').textContent=''}
-function syncAdhan(){if(window.Android&&Android.setAdhan){const nx=Android.setAdhan(!!S.adhanAuto,S.lat,S.lon);$('adhanState').textContent=S.adhanAuto?('✅ الأذان التلقائي مفعّل — الأذان القادم: '+nx):'الأذان التلقائي متوقف'}}
+function syncAdhan(){if(!validLoc162()){try{if(window.Android&&Android.setAdhan)Android.setAdhan(!!S.adhanAuto,invalidCoord162(S.lat),invalidCoord162(S.lon))}catch(e){}const e=$('adhanState');if(e)e.textContent='⚠️ الموقع غير صالح، فلم يُفعَّل هذا الإعداد ولم تُجدول مدينة بديلة. حدّد موقعك الصحيح من «موقعي» ثم حاول مجددًا.';return}if(window.Android&&Android.setAdhan){const nx=Android.setAdhan(!!S.adhanAuto,S.lat,S.lon);$('adhanState').textContent=(nx==='invalid-location')?'⚠️ الموقع غير صالح، فلم يُفعَّل هذا الإعداد. حدّد موقعك الصحيح من «موقعي» ثم حاول مجددًا.':(S.adhanAuto?('✅ الأذان التلقائي مفعّل — الأذان القادم: '+nx):'الأذان التلقائي متوقف')}}
 /* v115: removed the in-page 20 s adhan timer. It fired playAdhan()
    (the test path, notification «الأذان (تجربة)») at prayer time while
    the app was open, on top of the native scheduled adhan - that was
@@ -2540,7 +2663,7 @@ function syncAdhan(){if(window.Android&&Android.setAdhan){const nx=Android.setAd
    AdhanScheduler is now the only source of the real adhan. */
 /* fajr alarm */
 let alarmInt=null,alarmAudio=null;
-function syncFajrAlarm(){if(window.Android&&Android.setFajrAlarm){const nx=Android.setFajrAlarm(!!S.fajrAuto,S.fajrOffset||0,S.lat,S.lon);$('alarmState').textContent=S.fajrAuto?('✅ منبه الفجر مفعّل — سيرنّ تلقائيًا الساعة '+nx+' بصوت واهتزاز، ولا يتوقف إلا بصورة الحوض'):'منبه الفجر متوقف'}}
+function syncFajrAlarm(){if(!validLoc162()){try{if(window.Android&&Android.setFajrAlarm)Android.setFajrAlarm(!!S.fajrAuto,typeof S.fajrOffset==='number'&&isFinite(S.fajrOffset)?S.fajrOffset:0,invalidCoord162(S.lat),invalidCoord162(S.lon))}catch(e){}const e=$('alarmState');if(e)e.textContent='⚠️ الموقع غير صالح، فلم يُفعَّل هذا الإعداد ولم تُجدول مدينة بديلة. حدّد موقعك الصحيح من «موقعي» ثم حاول مجددًا.';return}if(window.Android&&Android.setFajrAlarm){const nx=Android.setFajrAlarm(!!S.fajrAuto,S.fajrOffset||0,S.lat,S.lon);$('alarmState').textContent=(nx==='invalid-location')?'⚠️ الموقع غير صالح، فلم يُفعَّل هذا الإعداد. حدّد موقعك الصحيح من «موقعي» ثم حاول مجددًا.':(S.fajrAuto?('✅ منبه الفجر مفعّل — سيرنّ تلقائيًا الساعة '+nx+' بصوت واهتزاز، ولا يتوقف إلا بصورة الحوض'):'منبه الفجر متوقف')}}
 window.ring=ring;function testAlarm(){var y=window.scrollY;window.__trial124=true;window.__alarmY124=y;$('cancelTrialBtn').classList.remove('hidden');window.__keepScroll124=true;try{ring()}finally{window.__keepScroll124=false}
  /* v124 (Mohamed): pressing trial must not jump to the top - stay
     at the Fajr alarm / camera position. */
@@ -2560,9 +2683,139 @@ const corr=(da&&db)?num/Math.sqrt(da*db):0;
 const cd=Math.sqrt(a.col.reduce((s,v,i)=>s+(v-b.col[i])*(v-b.col[i]),0))/441;
 let sc=Math.pow(Math.max(0,corr),1.3)*88+(1-cd)*12;if(corr<.45)sc=Math.min(sc,45);return Math.round(Math.max(0,Math.min(100,sc)))}
 let enrollMode=false;
-function openCam(btn){var y=window.scrollY;navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(st=>{
-$('cam').srcObject=st;$('cam').classList.remove('hidden');$('snapBtn').classList.remove('hidden');
-$('snapBtn').textContent=btn;window.scrollTo(0,y);$('cam').scrollIntoView({block:'nearest'})}).catch(()=>toast('⚠️ تعذّر فتح الكاميرا'))}
+let lastCam161=null; /* {kind:'ring'} or {kind:'open',btn:label} */
+/* v162: one live stream only. stopCamStream162 stops tracks
+   without touching trial/ring UI state; it runs before every
+   new getUserMedia and when navigating away from Tools (the
+   camera screen). camGen162 invalidates a getUserMedia that
+   resolves after navigation/stop, so a late stream is killed
+   immediately instead of reviving a hidden camera. */
+let camGen162=0,camPending162=null;
+/* v162 audit-2: camera opening is single-flight. ring()
+   scheduled a nav-resume AND opened directly, and a second
+   ring/retry/permission-grant while a stream was live or
+   opening called getUserMedia again (double open, flicker,
+   NotReadable). One in-flight request is shared - later
+   callers only retarget its label/kind - and a live stream
+   is reused, never reopened. */
+let camOpening162=null;
+let snapBusy162=false,snapGen162=0;
+function cancelSnap162(){
+ /* navigation/stop during analysis: the pending grab loop
+    is invalidated, so no verdict/enroll/alarm-stop can land
+    from a camera the user already left */
+ snapGen162++;snapBusy162=false;
+ const b=$('snapBtn');if(b)b.disabled=false;
+}
+function camLive162(){
+ const v=$('cam');
+ if(!v||!v.srcObject)return false;
+ try{
+  const ts=v.srcObject.getTracks?v.srcObject.getTracks():[];
+  return !ts.length||ts.some(t=>t.readyState!=='ended');
+ }catch(e){return true}
+}
+function showCam162(label,y){
+ hideCamPerm161();
+ $('cam').classList.remove('hidden');
+ const b=$('snapBtn');
+ b.classList.remove('hidden');b.disabled=false;
+ if(label)b.textContent=label;
+ if(typeof y==='number'){
+  window.scrollTo(0,y);
+  $('cam').scrollIntoView({block:'nearest'});
+ }
+}
+function requestCam162(kind,btn,y){
+ lastCam161=(kind==='ring')?{kind:'ring'}:{kind:'open',btn:btn};
+ if(camLive162()){showCam162(btn,y);return}
+ if(camOpening162){
+  camOpening162.kind=kind;camOpening162.btn=btn;
+  camOpening162.y=y;return;
+ }
+ if(!navigator.mediaDevices||
+    !navigator.mediaDevices.getUserMedia){
+  camError162({name:'NotFoundError'});return;
+ }
+ stopCamStream162(); /* before any new stream */
+ var gen=camGen162;
+ var req={kind:kind,btn:btn,y:y};
+ camOpening162=req;
+ navigator.mediaDevices.getUserMedia(
+  {video:{facingMode:'environment'}}).then(st=>{
+  if(gen!==camGen162){
+   try{st.getTracks().forEach(t=>t.stop())}catch(e){}
+   return;
+  }
+  if(camOpening162===req)camOpening162=null;
+  $('cam').srcObject=st;
+  showCam162(req.btn,req.y);
+ }).catch(err=>{
+  if(camOpening162===req)camOpening162=null;
+  if(gen===camGen162)camError162(err);
+ });
+}
+function stopCamStream162(){
+ camGen162++;camOpening162=null;
+ const v=$('cam');
+ if(v&&v.srcObject){
+  try{v.srcObject.getTracks().forEach(t=>t.stop())}catch(e){}
+  v.srcObject=null;
+ }
+}
+function camError162(err){
+ var name=(err&&err.name)||'';
+ if(name==='NotAllowedError'||name==='SecurityError'){
+  showCamPerm161();
+  toast('⚠️ إذن الكاميرا مرفوض — امنح الإذن ثم حاول مجددًا');
+  return 'permission';
+ }
+ hideCamPerm161();
+ var msg;
+ if(name==='NotReadableError'||name==='AbortError')
+  msg='⚠️ الكاميرا مشغولة بتطبيق آخر — أغلق ما يستخدمها ثم حاول مجددًا';
+ else if(name==='NotFoundError'||name==='OverconstrainedError')
+  msg='⚠️ لا توجد كاميرا متاحة على هذا الجهاز';
+ else
+  msg='⚠️ تعذّر فتح الكاميرا — حاول مجددًا';
+ toast(msg);
+ const st=$('alarmState');
+ if(st&&(window.__fajrRing162||window.__trial124))
+  st.innerHTML='<b class="red">'+msg+'</b>';
+ return name||'error';
+}
+function stopCamForNav162(){
+ if(snapBusy162)cancelSnap162(); /* analysis dies with nav */
+ const v=$('cam');
+ var live=!!(v&&(v.srcObject||!v.classList.contains('hidden')));
+ if(!live&&!lastCam161)return;
+ if(live||window.__fajrRing162||window.__trial124)
+  camPending162=lastCam161;
+ stopCamStream162();
+ if(v)v.classList.add('hidden');
+ $('snapBtn').classList.add('hidden');
+}
+function resumeCamForNav162(){
+ if(!camPending162)return;
+ var pending=camPending162;camPending162=null;
+ if(pending.kind==='ring')startAlarmCam161();
+ else if(pending.kind==='open')openCam(pending.btn);
+}
+function showCamPerm161(){const e=$('camPerm');if(e){e.classList.remove('hidden');e.scrollIntoView({block:'nearest'})}
+ /* never offer the snap/stop button without a live camera:
+    the alarm stops only on an accepted sink photo */
+ $('snapBtn').classList.add('hidden');$('cam').classList.add('hidden')}
+function hideCamPerm161(){const e=$('camPerm');if(e)e.classList.add('hidden')}
+function requestCamPerm(){if(window.Android&&Android.requestCameraPermission)Android.requestCameraPermission();
+ else retryCam161()}
+function openCamSettings(){if(window.Android&&Android.openAppSettings)Android.openAppSettings();
+ else toast('⚠️ افتح إعدادات التطبيق وامنح إذن الكاميرا ثم عد إلى هنا')}
+function retryCam161(){hideCamPerm161();
+ if(lastCam161&&lastCam161.kind==='ring')startAlarmCam161();
+ else if(lastCam161&&lastCam161.kind==='open')openCam(lastCam161.btn)}
+window.__cameraPerm161=function(granted){if(granted)retryCam161();
+ else{showCamPerm161();toast('⚠️ ما زال إذن الكاميرا مرفوضًا — جرّب «فتح إعدادات التطبيق»')}};
+function openCam(btn){requestCam162('open',btn,window.scrollY)}
 function enrollRef(){enrollMode='enroll';window.__trial124=true;window.__alarmY124=window.scrollY;$('cancelTrialBtn').classList.remove('hidden');
 $('alarmState').innerHTML='وجّه الكاميرا إلى حوض الوضوء كاملًا من الأعلى، ثم اضغط زر الالتقاط لحفظه';
 openCam('📸 التقاط وحفظ صورة حوضي')}
@@ -2576,13 +2829,21 @@ $('refState').innerHTML=n?'<span class="green">✅ حوضك مسجل ('+n+' '+(n
 :'<span class="mut">لم يُسجَّل حوض بعد — يعمل التعرف العام على علامات الحوض فقط</span>'}
 function bestMatch(video){const refs=S.sinkRefs||[];if(!refs.length)return 0;
 const fp=fingerprint(video);let best=0;for(const r of refs)for(const a of fpList(fp))for(const b of fpList(r))best=Math.max(best,matchScore(a,b));return best}
-function ring(){show('tools');$('alarmState').innerHTML='<b class="red">⏰ حان وقت الفجر! صوّر حوض الوضوء لإيقاف المنبه</b>';
+function startAlarmCam161(){
+ requestCam162('ring','📸 التقطت صورة حوض الوضوء — إيقاف');
+}
+function ring(){window.__fajrRing162=true;
+ /* the ring supersedes any nav-pending resume: show('tools')
+    must not schedule a second camera open beside this one */
+ camPending162=null;show('tools');$('alarmState').innerHTML='<b class="red">⏰ حان وقت الفجر! صوّر حوض الوضوء لإيقاف المنبه</b>';
+/* a real (non-trial) ring offers no cancel/stop button at all:
+   only an accepted sink photo stops it */
+if(!window.__trial124)$('cancelTrialBtn').classList.add('hidden');
 if(window.Android&&Android.testFajrAlarm)Android.testFajrAlarm();
 if(navigator.vibrate)navigator.vibrate([700,300,700,300,1200]);
 if(alarmInt)clearInterval(alarmInt);
 alarmInt=setInterval(()=>{if(navigator.vibrate)navigator.vibrate([700,300,700])},2500);
-navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(st=>{
-$('cam').srcObject=st;$('cam').classList.remove('hidden');$('snapBtn').classList.remove('hidden');$('snapBtn').textContent='📸 التقطت صورة حوض الوضوء — إيقاف'}).catch(()=>{$('snapBtn').classList.remove('hidden')})}
+startAlarmCam161()}
 function sinkScoreRegion(video,sx,sy,sw,sh){const c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d');
 x.drawImage(video,sx,sy,sw,sh,0,0,96,96);const d=x.getImageData(0,0,96,96).data;
 let white=0,bright=0,darkCenter=0,centerN=0,edgeTop=0,topN=0,lowSat=0,n=96*96;
@@ -2609,20 +2870,49 @@ const regions=[[0,0,W,H],[W*.15,H*.1,W*.7,H*.8],[W*.05,H*.25,W*.9,H*.75],[W*.25,
 let best=null;for(const r of regions){const v=sinkScoreRegion(video,r[0],r[1],r[2],r[3]);
 if(!best||v.score>best.score)best=v}
 return best}
-function stopCam(){const v=$('cam');if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());
-v.classList.add('hidden');$('snapBtn').classList.add('hidden');$('cancelTrialBtn').classList.add('hidden')}
+function stopCam(){window.__fajrRing162=false;camPending162=null;cancelSnap162();stopCamStream162();const v=$('cam');
+v.classList.add('hidden');$('snapBtn').classList.add('hidden');$('cancelTrialBtn').classList.add('hidden');hideCamPerm161();window.__trial124=false}
 function cancelTrial(){window.__trial124=false;enrollMode=false;
 if(alarmInt){clearInterval(alarmInt);alarmInt=null}
 if(navigator.vibrate)navigator.vibrate(0);
 if(window.Android&&Android.stopFajrAlarm)Android.stopFajrAlarm();
 stopCam();$('alarmState').innerHTML='<span class="mut">أُلغيت التجربة</span>';
 if(typeof window.__alarmY124==='number')window.scrollTo(0,window.__alarmY124)}
-function snap(){const v=$('cam');let frames=0,bestG=0,bestM=0,model=null;const enrollFps=[];
-$('snapBtn').textContent='جارٍ التحليل…';
-const grab=()=>{const g=sinkScore(v).score,m=bestMatch(v);if(enrollMode==='enroll')enrollFps.push(fingerprint(v));
-if(g>bestG)bestG=g;if(m>bestM)bestM=m;frames++;
-if(frames<3){setTimeout(grab,260);return}
-const mode=enrollMode;enrollMode=false;
+function snap(){
+ /* v162 audit-2: double-press guard - a second tap during
+    analysis used to start a parallel grab loop (double
+    enroll, double verdict). Navigation cancels via
+    cancelSnap162 (snapGen162), checked before every frame
+    and before the verdict. */
+ if(snapBusy162)return;
+ const v=$('cam');
+ if(!v||!v.srcObject)return;
+ snapBusy162=true;
+ const gen=++snapGen162;
+ let frames=0,bestG=0,bestM=0,model=null;const enrollFps=[];
+ const snapBtnEl=$('snapBtn');
+ snapBtnEl.disabled=true;
+ snapBtnEl.textContent='جارٍ التحليل…';
+ const finishSnap162=()=>{
+  if(gen===snapGen162){snapBusy162=false;snapBtnEl.disabled=false}
+ };
+ const grab=()=>{
+  if(gen!==snapGen162)return; /* cancelled: no verdict */
+  let g,m;
+  try{
+   g=sinkScore(v).score;m=bestMatch(v);
+   if(enrollMode==='enroll')enrollFps.push(fingerprint(v));
+  }catch(e){
+   finishSnap162();
+   snapBtnEl.textContent=(lastCam161&&lastCam161.kind==='open')
+    ?lastCam161.btn:'📸 التقطت صورة حوض الوضوء — إيقاف';
+   return;
+  }
+  if(gen!==snapGen162)return;
+  if(g>bestG)bestG=g;if(m>bestM)bestM=m;frames++;
+  if(frames<3){setTimeout(grab,260);return}
+  if(gen!==snapGen162)return;
+  const mode=enrollMode;enrollMode=false;
 try{if(window.Android&&Android.classifySink){const W=v.videoWidth||224,H=v.videoHeight||224,side=Math.min(W,H);
 for(const off of[[(W-side)/2,(H-side)/2],[(W-side)/2,0],[(W-side)/2,H-side]]){const c=document.createElement('canvas');c.width=224;c.height=224;
 c.getContext('2d').drawImage(v,off[0],off[1],side,side,0,0,224,224);
@@ -2633,6 +2923,7 @@ const bath=model&&!model.error?Math.round(((model.bathtub||0)+(model.toilet||0))
 const hasRef=(S.sinkRefs||[]).length>0;
 const ok=(wash>=45)||(wash>=25&&bestG>=35)||(wash>=12&&hasRef&&bestM>=65)||(hasRef&&bestM>=78&&bestG>=40);
 const detail='نموذج الحوض '+wash+'٪'+(bath?'، حمّام '+bath+'٪':'')+'، العلامات '+bestG+'٪'+((S.sinkRefs||[]).length?'، ومطابقة حوضك '+bestM+'٪':'');
+finishSnap162();
 if(mode==='enroll'){S.sinkRefs=S.sinkRefs||[];for(const fp of enrollFps)S.sinkRefs.push(fp);
 if(S.sinkRefs.length>8)S.sinkRefs=S.sinkRefs.slice(-8);save();stopCam();refState();
 $('alarmState').innerHTML='<span class="green big">✅ حُفظت صورة حوضك ('+S.sinkRefs.length+')</span><br><span class="mut">'+detail+' — سُجّلت لقطات متعددة تلقائيًا، جرّب التعرف الآن</span>';return}
@@ -2769,7 +3060,15 @@ window.alert=function(msg){toast(msg)};
    if(window.Android&&Android.setSecure)Android.setSecure(!!on);
    var c=document.getElementById('secureChk');if(c)c.checked=!!on;
  };
- window.setSecure(false);
+ /* v162: respect the stored setting - boot must not call
+    setSecure(false) and wipe the user's choice (local +
+    native). Apply the stored value if there is one; if
+    nothing was ever stored, write nothing at all. */
+ try{
+  var storedSecure162=localStorage.getItem('bayanSecure');
+  if(storedSecure162!==null)
+   window.setSecure(storedSecure162==='1');
+ }catch(e){}
  /* back navigation: one layer at a time */
  var hist=[],cur='reader',navigatingBack=false;
  var origShow=window.show;
@@ -4031,7 +4330,16 @@ body.dark .rubnum{color:#c3aa7a}
  function tokenize(body){
   var blocks=[],words=[],cur=null;
   function flushWord(){
-   if(cur&&cur.t){cur.html=cur.open+cur.parts.join('')+'</span>';words.push(cur)}
+   /* v161 (Mohamed, page 175 tajweed): .mline .mw is inline-flex, so
+      every coloured fragment used to become its own flex item and
+      Arabic shaping broke at each colour boundary - letters showed
+      disconnected and the colour cut the word apart. Wrap all
+      fragments of the word in ONE inner span: the flex item is the
+      wrapper, shaping inside it is a single inline run (ZWJ at the
+      colour boundaries joins), so the word stays connected. Normal
+      mushaf words are a single text node and render identically;
+      ayah medallion tokens are built separately, untouched. */
+   if(cur&&cur.t){cur.html=cur.open+'<span class="mww161">'+cur.parts.join('')+'</span></span>';words.push(cur)}
    cur=null;
   }
   function flush(){flushWord();if(words.length){blocks.push({words:words});words=[]}}
@@ -4059,7 +4367,7 @@ body.dark .rubnum{color:#c3aa7a}
       if(cur){cur.t+=part;cur.parts.push('<span class="pmark122">'+part+'</span>')}
       else if(words.length&&!words[words.length-1].anum){
        var pw=words[words.length-1];pw.t+=part;
-       pw.html=pw.html.replace(/<\/span>$/,'<span class="pmark122">'+part+'</span></span>');}
+       pw.html=pw.html.replace(/<\/span><\/span>$/,'<span class="pmark122">'+part+'</span></span></span>');}
       return;
      }
      addFrag(part,ctx);
@@ -4078,7 +4386,7 @@ body.dark .rubnum{color:#c3aa7a}
     if(cur){cur.t+=mk;cur.parts.push('<span class="pmark124">'+esc(mk)+'</span>')}
     else if(words.length&&!words[words.length-1].anum){
      var pw2=words[words.length-1];pw2.t+=mk;
-     pw2.html=pw2.html.replace(/<\/span>$/,'<span class="pmark124">'+esc(mk)+'</span></span>');}
+     pw2.html=pw2.html.replace(/<\/span><\/span>$/,'<span class="pmark124">'+esc(mk)+'</span></span></span>');}
     return;
    }
    if(cl.contains('anum')||cl.contains('rubmark')){
@@ -5256,10 +5564,31 @@ body.tasfull #pg-tasbeeh{height:100dvh;overflow:hidden}
   });
  };
  window.audioDelete81=function(){
-  try{if(window.Android&&Android.deleteDownloadedAudio)Android.deleteDownloadedAudio(audioKey81())}catch(e){}
-  idbDel81(audioKey81()).then(function(){
-   setAudioState81('حُذف التحميل المحدد من داخل التطبيق.');refreshAudioList81();
-  }).catch(function(){setAudioState81('تعذر حذف التحميل.')});
+  /* v162: show the REAL native result - downloading/playing
+     delete nothing and must never read as success, and the
+     IndexedDB copy must survive too: native refused the
+     delete, so deleting the web copy would lose the only
+     remaining download while the UI says nothing was deleted */
+  var key81=audioKey81(),nativeResult=null;
+  if(window.Android&&Android.deleteDownloadedAudio){
+   try{nativeResult=Android.deleteDownloadedAudio(key81)}
+   catch(e){nativeResult='error'}
+  }
+  if(nativeResult==='downloading'||nativeResult==='playing'){
+   setAudioState81(deleteAudioMsg162(nativeResult));
+   refreshAudioList81();
+   return;
+  }
+  idbDel81(key81).then(function(){
+   setAudioState81(nativeResult===null
+    ?'حُذف التحميل المحدد من داخل التطبيق.'
+    :deleteAudioMsg162(nativeResult));
+   refreshAudioList81();
+  }).catch(function(){
+   setAudioState81(nativeResult===null?'تعذر حذف التحميل.'
+    :deleteAudioMsg162(nativeResult));
+   refreshAudioList81();
+  });
  };
 
  /* ---------- asma detail + hadith 500 ---------- */
@@ -5602,7 +5931,12 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
  function surah82(){var s=document.getElementById('audioSurah');
   return Math.max(1,Math.min(114,+((s&&s.value)||1)))}
  function audioKey82(){return rec82().id+'-'+surah82()}
- function setAudioState82(t){var e=document.getElementById('audioState');if(e)e.textContent=t}
+ function setAudioState82(t){var e=document.getElementById('audioState');if(e)e.textContent=t;
+  /* v162: mirror to «تحميلاتي» + hide its stop button when
+     the surah ended naturally (or was stopped) */
+  var f=document.getElementById('favAudioState154');if(f)f.textContent=t;
+  var st=document.getElementById('favAudioStop154');
+  if(st)st.style.display=/^(تشغيل المحمّلة|استماع عبر الإنترنت|متوقف مؤقتًا|جارٍ تحضير|تعذّر تشغيل)/.test(t)?'':'none'}
  window.filterReciters82=function(q){
   q=norm(q);var s=document.getElementById('audioReciter');if(!s)return;
   var cur=s.value;
@@ -5673,8 +6007,16 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
   setAudioState82('التحميل داخل التطبيق متاح في نسخة الأندرويد.');
  };
  window.audioDelete82=function(){
-  try{if(window.Android&&Android.deleteDownloadedAudio)Android.deleteDownloadedAudio(audioKey82())}catch(e){}
-  setAudioState82('حُذف التحميل المحدد من داخل التطبيق.');
+  /* v162: show the REAL native result - downloading/playing
+     delete nothing and must never read as success */
+  if(!(window.Android&&Android.deleteDownloadedAudio)){
+   setAudioState82('حذف التحميل متاح في نسخة الأندرويد.');
+   return;
+  }
+  var result;
+  try{result=Android.deleteDownloadedAudio(audioKey82())}
+  catch(e){result='error'}
+  setAudioState82(deleteAudioMsg162(result));
   if(typeof refreshAudioList81==='function')refreshAudioList81();
  };
  window.audioFav82=function(btn){
@@ -7410,4 +7752,4 @@ body.gsession .gtop .gttl{text-align:center!important}
 body.gsession .gtop .gscore{justify-self:end!important}
 @media (max-width:420px){body.gsession .gtext{font-size:27px!important;line-height:2.05!important}}
 </style>
-<script src="patch140.js"></script><script src="patch142.js"></script><script src="patch144.js"></script><script src="patch145.js"></script><script src="patch146.js"></script><script src="patch147.js"></script><script src="patch148.js"></script><script src="patch149.js"></script><script src="patch150.js"></script><script src="patch151.js"></script><script src="patch152.js"></script><script src="patch153.js"></script><script src="patch154.js"></script><script src="patch155.js"></script><script src="patch156.js"></script><script src="patch157.js"></script><script src="patch158.js"></script><script src="patch159.js"></script><script src="patch160.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script></body></html>
+<script src="patch140.js"></script><script src="patch142.js"></script><script src="patch144.js"></script><script src="patch145.js"></script><script src="patch146.js"></script><script src="patch147.js"></script><script src="patch148.js"></script><script src="patch149.js"></script><script src="patch150.js"></script><script src="patch151.js"></script><script src="patch152.js"></script><script src="patch153.js"></script><script src="patch154.js"></script><script src="patch155.js"></script><script src="patch156.js"></script><script src="patch157.js"></script><script src="patch158.js"></script><script src="patch159.js"></script><script src="patch160.js"></script><script src="patch161.js"></script><script src="patch162.js"></script></body></html>

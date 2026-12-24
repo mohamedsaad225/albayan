@@ -518,7 +518,9 @@ if(typeof window.searchAyahs100==='function'||
  };
 }
 /* debounce the search inputs: the heavy handler runs once, after
-   typing pauses, never on every keystroke */
+   typing pauses (300ms, v162), never on every keystroke; the
+   result itself is cached per query in patch157, so the
+   several listeners on #qSearch never re-run the same scan */
 var debTimers153={},debBypass153=false;
 document.addEventListener('input',function(e){
  if(debBypass153)return;
@@ -530,7 +532,7 @@ document.addEventListener('input',function(e){
   debBypass153=true;
   try{t.dispatchEvent(new Event('input',{bubbles:true}))}
   finally{debBypass153=false}
- },200);
+ },300);
 },true);
 
 /* ==================================================================
@@ -658,7 +660,7 @@ var EN153={
 '🌙 الوضع الليلي / النهاري':'🌙 Night / day mode',
 '↔️ بكرة بالجنب':'↔ Horizontal','↕️ بكرة رأسية (تمرير لتحت)':'↕ Vertical (scroll down)',
 '🎨 التجويد الملون:':'🎨 Coloured tajweed:',
-'(جازان افتراضيًا)':'(Jazan by default)',
+'(جازان افتراضيًا)':'(Jazan by default)','(موقعك)':'(your location)',
 '🕌 البيان — مواقيت الصلاة':'🕌 AlBayan — Prayer times',
 'الصلاة القادمة والعدّاد وكل المواقيت':'Next prayer, countdown and all times',
 'لون الخلفية:':'Background colour:','كريمي':'Cream','أبيض':'White',
@@ -712,6 +714,12 @@ var EN153={
 'هذه السورة غير محمّلة بعد لهذا القارئ — اضغط «تحميل داخل التطبيق» أولًا.':'This surah is not downloaded yet for this reciter — tap “Download in app” first.',
 'تعذر التشغيل — تحقق من الإنترنت ثم حاول مجددًا.':'Playback failed — check the internet and try again.',
 'حُذف التحميل المحدد من داخل التطبيق.':'The selected download was deleted from the app.',
+'التحميل جارٍ الآن لهذه السورة، فلم يُحذف شيء — انتظر انتهاء التحميل ثم احذف.':'This surah is downloading right now, so nothing was deleted — wait for the download to finish, then delete.',
+'هذه التلاوة تعمل الآن ولم يتأكد إيقافها، فلم يُحذف شيء — أوقف التشغيل ثم حاول الحذف مجددًا.':'This recitation is playing and its stop could not be confirmed, so nothing was deleted — stop playback, then try deleting again.',
+'لا يوجد تحميل محفوظ لهذه السورة عند هذا القارئ، فلم يُحذف شيء.':'There is no saved download of this surah for this reciter, so nothing was deleted.',
+'الحذف جارٍ بالفعل لهذه السورة — انتظر لحظة ثم حدّث القائمة.':'Deletion is already in progress for this surah — wait a moment, then refresh the list.',
+'تعذر حذف التحميل — حاول مجددًا.':'Could not delete the download — try again.',
+'حذف التحميل متاح في نسخة الأندرويد.':'Deleting downloads is available in the Android app.',
 'انتهت السورة — تقبّل الله منك.':'Surah finished — may Allah accept it from you.',
 'اضغط «اختيار» لاختيار ملف من جهازك':'Tap “Choose” to pick a file from your device',
 '⭐ أُضيف إلى أذكارك المفضلة':'⭐ Added to your favourite azkar',

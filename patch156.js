@@ -96,8 +96,9 @@ function route156(target){
    return true;
   }
   if(target==='adhan'){
-   if(typeof show==='function')show('settings');
-   organize156();
+   /* v162: adhan lives in Tools (v158), not Settings */
+   if(typeof show==='function')show('tools');
+   if(typeof organize158==='function')organize158();
    setTimeout(function(){var c=el('adhanCard97');
     if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})},350);
    return true;
@@ -111,16 +112,32 @@ function route156(target){
  }catch(e){}
  return false;
 }
+/* real true/false for the caller (native): a known target
+   is accepted (queued while cold-starting), anything else
+   is refused at once instead of returning undefined */
+function knownTarget156(target){
+ target=String(target||'');
+ if(target.indexOf('dhikr:')===0)return target.length>6;
+ if(target.indexOf('azkar:')===0)return target.length>6;
+ if(target.indexOf('surah:')===0){
+  var n=+target.slice(6);
+  return n>=1&&n<=114&&String(n)===target.slice(6);
+ }
+ return ['wird','tasbeeh','adhan','settings','profile']
+  .indexOf(target)>=0;
+}
 window.openTarget156=function(target){
+ if(!knownTarget156(target))return false;
  /* cold start: page functions may not be ready on first call */
  var tries=0;
- (function attempt(){
+ return (function attempt(){
   tries++;
   var ready=typeof show==='function'
    &&(String(target).indexOf('dhikr:')!==0||typeof openDhikr==='function')
    &&(String(target).indexOf('azkar:')!==0||typeof azOpen==='function');
-  if(ready||tries>20){route156(target);return}
+  if(ready||tries>20)return route156(target);
   setTimeout(attempt,300);
+  return true; /* known target, queued for the retry */
  })();
 };
 /* bell list: tapping an item goes to its place (swipe still deletes) */

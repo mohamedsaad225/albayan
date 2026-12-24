@@ -39,9 +39,13 @@ function mirrorState154(){
  var src=el('audioState'),dst=el('favAudioState154'),stop=el('favAudioStop154');
  if(!src||!dst)return;
  var txt=src.textContent||'';
- dst.textContent=txt;
- if(stop)stop.style.display=
-  /^(تشغيل المحمّلة|استماع عبر الإنترنت)/.test(txt)?'':'none';
+ /* guarded: the mirror observer fires on every state write,
+    rewriting the same text here flickers the card copy */
+ if(dst.textContent!==txt)dst.textContent=txt;
+ if(stop){var disp=
+  /^(تشغيل المحمّلة|استماع عبر الإنترنت|متوقف مؤقتًا|جارٍ تحضير|تعذّر تشغيل)/
+   .test(txt)?'':'none';
+  if(stop.style.display!==disp)stop.style.display=disp;}
 }
 var mirrorWired154=false;
 function wireMirror154(){

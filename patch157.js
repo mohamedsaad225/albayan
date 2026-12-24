@@ -256,11 +256,33 @@ function isRamadan157(date){
  }catch(e2){}
  return false;
 }
+function isValidLocation157(lat,lon){
+ /* v162 audit-2: coordinates must BE numbers. Boolean true
+    (+true===1) and numeric strings ("16.89") used to be
+    coerced into a real place; they are rejected explicitly,
+    never coerced. */
+ return typeof lat==='number'&&typeof lon==='number'&&
+  isFinite(lat)&&isFinite(lon)&&
+  Math.abs(lat)<=90&&Math.abs(lon)<=180;
+}
+function normWall157(min){
+ min=Math.round(min)%1440;
+ return min<0?min+1440:min;
+}
+function wallOfEpoch157(epoch){
+ var d=new Date(epoch);
+ return d.getHours()*60+d.getMinutes();
+}
 function prayerCalc157(lat,lon,date){
+ /* v161: invalid coordinates are refused explicitly, never
+    silently replaced by another city (mirrors PrayerCalc). */
+ if(!isValidLocation157(lat,lon))
+  return {error:'invalid-location',source:'js'};
  date=date||new Date();
  var rad=Math.PI/180;
- var start=new Date(date.getFullYear(),0,0);
- var doy=Math.floor((date-start)/864e5);
+ /* target calendar date, DST-free day-of-year */
+ var y=date.getFullYear(),mo=date.getMonth(),d=date.getDate();
+ var doy=(Date.UTC(y,mo,d)-Date.UTC(y,0,0))/864e5;
  /* NOAA fractional-year solar position: declination + equation
     of time, instead of the old fixed declination-only formula */
  var gamma=2*Math.PI/365*(doy-1+(date.getHours()-12)/24);
@@ -270,39 +292,87 @@ function prayerCalc157(lat,lon,date){
  var decl=0.006918-0.399912*Math.cos(gamma)+0.070257*Math.sin(gamma)
   -0.006758*Math.cos(2*gamma)+0.000907*Math.sin(2*gamma)
   -0.002697*Math.cos(3*gamma)+0.00148*Math.sin(3*gamma); /* rad */
- /* real device timezone for THIS date (DST included), not +3 */
- var tzHours=-date.getTimezoneOffset()/60;
- var noon=12-lon/15+tzHours-eqTime/60; /* solar noon, local hours */
- function hourAngle(angleDeg){
-  var la=lat;
-  var c=(Math.sin(rad*angleDeg)-Math.sin(rad*la)*Math.sin(decl))/
+ /* v161: prayers are computed as absolute (UTC) instants for the
+    TARGET date first, exactly like native PrayerCalc. The zone
+    offset is then taken at EACH PRAYER'S OWN instant - not the
+    offset of the moment this function was called, and not one
+    offset for the whole day. On the DST-transition night the
+    old single-offset form put tomorrow's Fajr (and its
+    countdown) an hour out. */
+ var noonUtc=12-lon/15-eqTime/60; /* solar noon, UTC hours */
+ /* v162 audit-2: high-latitude fallback mirrors native
+    PrayerCalc exactly. Per-angle nearest latitude (48.5),
+    the Asr shadow angle RECOMPUTED at the fallback latitude
+    (it is latitude-dependent; the old JS kept the real-lat
+    angle, so polar Asr drifted from native), and a day that
+    is still disordered by mixing latitudes is recomputed
+    WHOLE at the single nearest latitude, like native. */
+ function haCos157(la,angleDeg){
+  return (Math.sin(rad*angleDeg)-Math.sin(rad*la)*Math.sin(decl))/
         (Math.cos(rad*la)*Math.cos(decl));
-  if(c<-1||c>1){ /* high latitude: nearest-latitude rule */
-   la=(lat<0?-48.5:48.5);
-   c=(Math.sin(rad*angleDeg)-Math.sin(rad*la)*Math.sin(decl))/
-     (Math.cos(rad*la)*Math.cos(decl));
-  }
-  return Math.acos(Math.max(-1,Math.min(1,c)))/rad/15;
  }
- var fajr=noon-hourAngle(-18.5);          /* Umm al-Qura */
- var sunrise=noon-hourAngle(-0.833);
- var maghrib=noon+hourAngle(-0.833);
- var asrAngle=Math.atan(1/(1+Math.tan(Math.abs(rad*lat-decl))))/rad;
- var asr=noon+hourAngle(asrAngle);
- var ramadan=isRamadan157(date);
- var out={
-  fajr:ceilMinute157(fajr),
-  sunrise:ceilMinute157(sunrise),
-  dhuhr:ceilMinute157(noon),
-  asr:ceilMinute157(asr),
-  maghrib:ceilMinute157(maghrib),
-  isha:0,source:'js',ramadan:ramadan,
-  tzOffsetMinutes:-date.getTimezoneOffset(),
-  equationOfTimeMinutes:eqTime
+ function haDefined157(la,angleDeg){
+  var c=haCos157(la,angleDeg);
+  return c>=-1&&c<=1;
+ }
+ function hourAngleAt157(la,angleDeg){
+  return Math.acos(Math.max(-1,Math.min(1,
+   haCos157(la,angleDeg))))/rad/15;
+ }
+ function asrAngle157(la){
+  return Math.atan(1/(1+Math.tan(Math.abs(rad*la-decl))))/rad;
+ }
+ var nearest157=(lat<0?-48.5:48.5);
+ var latF157=haDefined157(lat,-18.5)?lat:nearest157;
+ var latS157=haDefined157(lat,-0.833)?lat:nearest157;
+ var latA157=haDefined157(lat,asrAngle157(lat))?lat:nearest157;
+ var fajrUtc=noonUtc-hourAngleAt157(latF157,-18.5);
+ var sunriseUtc=noonUtc-hourAngleAt157(latS157,-0.833);
+ var maghribUtc=noonUtc+hourAngleAt157(latS157,-0.833);
+ var asrUtc=noonUtc+hourAngleAt157(latA157,asrAngle157(latA157));
+ if(!(fajrUtc<sunriseUtc&&sunriseUtc<noonUtc&&
+      noonUtc<asrUtc&&asrUtc<maghribUtc)){
+  fajrUtc=noonUtc-hourAngleAt157(nearest157,-18.5);
+  sunriseUtc=noonUtc-hourAngleAt157(nearest157,-0.833);
+  maghribUtc=noonUtc+hourAngleAt157(nearest157,-0.833);
+  asrUtc=noonUtc+hourAngleAt157(nearest157,
+   asrAngle157(nearest157));
+ }
+ var utcHours={
+  fajr:fajrUtc,                            /* Umm al-Qura */
+  sunrise:sunriseUtc,
+  dhuhr:noonUtc,
+  asr:asrUtc,
+  maghrib:maghribUtc
  };
- /* Isha is Maghrib+90, and Maghrib+120 in Ramadan (Umm al-Qura);
-    derived from the rounded Maghrib so display stays consistent */
- out.isha=out.maghrib+(ramadan?120:90);
+ var ramadan=isRamadan157(date);
+ var utcMidnight=Date.UTC(y,mo,d);
+ var out={source:'js',ramadan:ramadan,epochMs:{},
+  equationOfTimeMinutes:eqTime};
+ PRAYER_KEYS157.forEach(function(k){
+  if(k==='isha')return;
+  var instant=utcMidnight+utcHours[k]*3600000;
+  /* ceil to the adhan minute; sunrise floored (end of Fajr),
+     the same convention as the native bridge */
+  var epoch=(k==='sunrise')?Math.floor(instant/60000)*60000
+   :Math.ceil(instant/60000-1e-9)*60000;
+  out.epochMs[k]=epoch;
+  out[k+'EpochMs']=epoch;
+  /* wall minutes with the offset in force at THIS prayer,
+     normalised 0..1439 like native (ordering/countdown use
+     epochMs, never these) */
+  out[k]=normWall157(Math.round((epoch-utcMidnight)/60000)
+   -new Date(epoch).getTimezoneOffset());
+ });
+ /* Isha is Maghrib+90 elapsed minutes, +120 in Ramadan
+    (Umm al-Qura): elapsed, so a DST jump between Maghrib and
+    Isha cannot stretch or shrink the interval. */
+ var ishaEpoch=out.epochMs.maghrib+(ramadan?120:90)*60000;
+ out.epochMs.isha=ishaEpoch;
+ out.ishaEpochMs=ishaEpoch;
+ out.isha=normWall157(Math.round((ishaEpoch-utcMidnight)/60000)
+  -new Date(ishaEpoch).getTimezoneOffset());
+ out.tzOffsetMinutes=-new Date(out.epochMs.dhuhr).getTimezoneOffset();
  return out;
 }
 var bridgeCache157={key:'',value:null,at:0};
@@ -321,34 +391,92 @@ function bridgePrayer157(lat,lon,date){
   fn=Android.getPrayerTimesJson;owner=window.Android;
  }
  if(!fn)return null;
+ if(!isValidLocation157(lat,lon))return null;
  var key=date.getFullYear()+'-'+date.getMonth()+'-'+date.getDate()+
-  '|'+(+lat).toFixed(3)+'|'+(+lon).toFixed(3);
+  '|'+lat.toFixed(3)+'|'+lon.toFixed(3);
  if(bridgeCache157.key===key&&Date.now()-bridgeCache157.at<60000)
   return bridgeCache157.value;
  try{
   var raw=fn.call(owner,lat,lon);
   var obj=(typeof raw==='string')?JSON.parse(raw):raw;
   if(!obj)return null;
+  /* v161: native refusal is explicit - surface it, do not fall
+     back to JS times for a location that does not exist */
+  if(obj.error==='invalid-location')
+   return {error:'invalid-location',source:'native'};
   var out={source:'native',ramadan:isRamadan157(date),nextRaw:obj.next};
+  /* v162 audit-2: a WALL-clock order break never rejects the
+     native payload. At high latitude / far from the zone,
+     Isha falls past midnight and its normalised wall minute
+     (00:30 = 30) is smaller than Maghrib's (23:40) - the old
+     fajr<...<isha wall test threw the whole native payload
+     away and displayed JS-fallback times that disagree with
+     the adhan. Display and countdown come from the native
+     EPOCH always; wall minutes are derived from the epoch.
+     Only an EPOCH order break (absolute instants disordered)
+     is implausible. Numbers must be numbers (no coercion). */
+  var wall={},epochs={},haveEpochs=0;
   for(var i=0;i<PRAYER_KEYS157.length;i++){
-   var k=PRAYER_KEYS157[i],v=+obj[k];
-   if(!isFinite(v)||v<0||v>1560)return null;
-   out[k]=Math.ceil(v-1e-9);
+   var k=PRAYER_KEYS157[i],v=obj[k];
+   if(typeof v!=='number'||!isFinite(v)||Math.abs(v)>2880)
+    return null;
+   wall[k]=normWall157(Math.ceil(v-1e-9));
+   var ev=obj[k+'EpochMs'];
+   if(typeof ev==='number'&&isFinite(ev)&&ev>0){
+    epochs[k]=ev;haveEpochs++;
+   }
   }
-  if(!(out.fajr<out.sunrise&&out.sunrise<out.dhuhr&&
-       out.dhuhr<out.asr&&out.asr<out.maghrib&&
-       out.maghrib<out.isha))
-   return null; /* implausible native payload: JS fallback */
+  out.epochMs={};
+  if(haveEpochs===PRAYER_KEYS157.length){
+   for(var j=1;j<PRAYER_KEYS157.length;j++)
+    if(!(epochs[PRAYER_KEYS157[j-1]]<epochs[PRAYER_KEYS157[j]]))
+     return null; /* disordered absolute instants: JS fallback */
+   PRAYER_KEYS157.forEach(function(k2){
+    out.epochMs[k2]=epochs[k2];
+    out[k2+'EpochMs']=epochs[k2];
+    out[k2]=wallOfEpoch157(epochs[k2]); /* display from epoch */
+   });
+  }else{
+   /* legacy payload without epochs: accept it (wall wrap and
+      all) and reconstruct monotonic instants from the wall
+      minutes so next/countdown stay wrap-aware */
+   var anchor=new Date(date.getFullYear(),date.getMonth(),
+    date.getDate()).getTime();
+   var prev=-Infinity;
+   PRAYER_KEYS157.forEach(function(k3){
+    out[k3]=wall[k3];
+    var ep=anchor+wall[k3]*60000;
+    while(ep<=prev)ep+=86400000;
+    out.epochMs[k3]=ep;out[k3+'EpochMs']=ep;prev=ep;
+   });
+  }
+  if(typeof obj.tomorrowFajrEpochMs==='number'&&
+     isFinite(obj.tomorrowFajrEpochMs)&&
+     obj.tomorrowFajrEpochMs>0){
+   out.tomorrowFajrEpochMs=obj.tomorrowFajrEpochMs;
+   out.tomorrowFajr=wallOfEpoch157(obj.tomorrowFajrEpochMs);
+  }else if(typeof obj.tomorrowFajr==='number'&&
+     isFinite(obj.tomorrowFajr))
+   out.tomorrowFajr=normWall157(obj.tomorrowFajr);
   bridgeCache157={key:key,value:out,at:Date.now()};
   return out;
  }catch(e){return null}
 }
 function prayerTimes157(lat,lon,date){
- return bridgePrayer157(lat,lon,date)||prayerCalc157(lat,lon,date);
+ if(!isValidLocation157(lat,lon))
+  return {error:'invalid-location',source:'js'};
+ var b=bridgePrayer157(lat,lon,date);
+ if(b&&b.error)return b;
+ return b||prayerCalc157(lat,lon,date);
 }
+var INVALID_LOCATION_MSG157=
+ '⚠️ الموقع غير صالح، فلا يمكن حساب مواقيت الصلاة. '+
+ 'حدّد موقعك الصحيح من «موقعي» ثم حاول مجددًا.';
 /* legacy shape kept: [[name, hours], ...] for any old caller */
 window.prayerTimes=function(lat,lon,date){
  var t=prayerTimes157(lat,lon,date||new Date());
+ if(t.error)return PRAYER_KEYS157.map(function(k){
+  return [PRAYER_NAMES157[k],NaN]});
  return PRAYER_KEYS157.map(function(k){
   return [PRAYER_NAMES157[k],t[k]/60]});
 };
@@ -370,16 +498,60 @@ function writeIfChanged157(id,value,isHTML){
 window.drawPrayers=function(){
  try{
   var now=new Date();
-  var lat=(typeof S!=='undefined'&&S.lat)||16.89;
-  var lon=(typeof S!=='undefined'&&S.lon)||42.55;
+  /* v162: lat/lon 0 is a real place; a stored-but-invalid
+     pair is an explicit invalid state, NEVER swapped for
+     Jazan. The announced Jazan default applies only on
+     complete absence (both missing, first run - boot in
+     index.html normally materialises it with locDefault). */
+  var absent157=function(v){
+   return v===undefined||v===null||v===''};
+  var lat,lon;
+  if(typeof S==='undefined'||(absent157(S.lat)&&
+     absent157(S.lon)&&!S.locInvalid)){lat=16.89;lon=42.55}
+  else if(isValidLocation157(S.lat,S.lon)){
+   /* a valid numeric pair is authoritative: a locInvalid
+      flag left over from before an import/sync that brought
+      this location is stale and clears itself */
+   lat=S.lat;lon=S.lon;
+   if(S.locInvalid){
+    S.locInvalid=false;
+    try{if(typeof save==='function')save()}catch(e){}
+    var ln157=el('locName');
+    if(ln157)ln157.textContent=S.locDefault
+     ?'(جازان افتراضيًا)':'(موقعك)';
+   }
+  }
+  else{
+   /* absent one side, boolean/string/out-of-range: explicit
+      invalid, never coerced, never Jazan */
+   lat=NaN;lon=NaN; /* -> invalid-location below */
+  }
   var t=prayerTimes157(lat,lon,now);
+  var en0=(typeof S!=='undefined'&&S.lang82==='en');
+  if(t.error==='invalid-location'){
+   var msg=en0?'Invalid location: prayer times cannot be '+
+    'calculated. Set your correct location and try again.'
+    :INVALID_LOCATION_MSG157;
+   writeIfChanged157('nextPrayer',msg,false);
+   writeIfChanged157('nextPrayer2',msg,false);
+   writeIfChanged157('pCount','',false);
+   writeIfChanged157('pCount2','',false);
+   writeIfChanged157('prayers','',true);
+   writeIfChanged157('prayers2','',true);
+   return;
+  }
   var nowMin=now.getHours()*60+now.getMinutes()+
    now.getSeconds()/60;
   var nextKey=null;
   for(var i=0;i<PRAYER_KEYS157.length;i++){
    var k=PRAYER_KEYS157[i];
    if(k==='sunrise')continue;
-   if(t[k]>nowMin){nextKey=k;break}
+   /* v161: pick the next prayer by absolute instant when the
+      bridge/fallback supplied epochs - wall minutes repeat in
+      the fall-back hour and skip in the spring-forward gap */
+   if(t.epochMs&&isFinite(t.epochMs[k])){
+    if(t.epochMs[k]>now.getTime()){nextKey=k;break}
+   }else if(t[k]>nowMin){nextKey=k;break}
   }
   /* render in the UI language directly: rewriting Arabic
      names every minute only to have the language observer
@@ -390,14 +562,32 @@ window.drawPrayers=function(){
   var remainSec,nextTxt,nextIdx;
   if(nextKey){
    nextIdx=PRAYER_KEYS157.indexOf(nextKey);
-   remainSec=(t[nextKey]-nowMin)*60;
+   /* v161: countdown from the absolute instant, never a
+      wall-clock difference (DST-transition night) */
+   remainSec=(t.epochMs&&isFinite(t.epochMs[nextKey]))
+    ?(t.epochMs[nextKey]-now.getTime())/1000
+    :(t[nextKey]-nowMin)*60;
    nextTxt=(en?'Next prayer: ':'الصلاة القادمة: ')+
     names[nextKey]+' — '+fmtMinutes157(t[nextKey]);
   }else{
-   var tom=new Date(now.getTime()+864e5);
-   var tf=prayerTimes157(lat,lon,tom).fajr;
+   /* v161: tomorrow by calendar date at local noon - now+24h
+      lands on the day AFTER tomorrow across spring-forward,
+      and the countdown subtracts epoch millis, so the DST
+      hour is neither lost nor double-counted */
+   var tom=new Date(now.getFullYear(),now.getMonth(),
+    now.getDate()+1,12);
+   var tomT=prayerTimes157(lat,lon,tom);
    nextIdx=0;
-   remainSec=(1440-nowMin+tf)*60;
+   var tfEpoch=(t.tomorrowFajrEpochMs!=null)
+    ?t.tomorrowFajrEpochMs
+    :(tomT.epochMs?tomT.epochMs.fajr:null);
+   /* display from the epoch too, not a wall minute that may
+      have wrapped past midnight */
+   var tf=isFinite(tfEpoch)?wallOfEpoch157(tfEpoch)
+    :(t.tomorrowFajr!=null)?t.tomorrowFajr:tomT.fajr;
+   remainSec=isFinite(tfEpoch)
+    ?(tfEpoch-now.getTime())/1000
+    :(1440-nowMin+tf)*60;
    nextTxt=(en?'Next prayer: Fajr — ':'الصلاة القادمة: الفجر — ')+
     fmtMinutes157(tf)+(en?' (tomorrow)':' (غدًا)');
   }
@@ -687,13 +877,23 @@ function route157(target){
    if(typeof drawDhikrList==='function')drawDhikrList();
    return true;
   }
-  if(target==='adhan'||target==='settings'){
-   if(typeof show==='function')show('settings');
-   organize157();
-   if(target==='adhan')setTimeout(function(){
+  if(target==='adhan'){
+   /* v162: adhan/iqama/prayer/Fajr live in Tools (v158
+      organisation) - EVERY route lands there, including this
+      local route157 the bell closure calls directly. It used
+      to send adhan to Settings, bypassing patch158. */
+   if(typeof show==='function')show('tools');
+   if(typeof organize158==='function')organize158();
+   else organize157();
+   setTimeout(function(){
     var c=el('adhanCard97');
     if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'});
    },350);
+   return true;
+  }
+  if(target==='settings'){
+   if(typeof show==='function')show('settings');
+   organize157();
    return true;
   }
   if(target==='profile'||target==='tools'||target==='tasmee'){
@@ -711,17 +911,33 @@ function route157(target){
  }catch(e){}
  return false;
 }
+/* real true/false for the caller (native): known target
+   accepted (queued while cold-starting), else refused */
+function knownTarget157(target){
+ target=String(target||'');
+ if(target.indexOf('dhikr:')===0)return target.length>6;
+ if(target.indexOf('azkar:')===0)return target.length>6;
+ if(target.indexOf('surah:')===0){
+  var n=+target.slice(6);
+  return n>=1&&n<=114&&String(n)===target.slice(6);
+ }
+ return ['hadith','wird','tasbeeh','adhan','settings',
+  'profile','tools','tasmee','reader','mushaf','azkar']
+  .indexOf(target)>=0;
+}
 function openTarget157(target){
+ if(!knownTarget157(target))return false;
  var tries=0;
- (function attempt(){
+ return (function attempt(){
   tries++;
   var ready=typeof show==='function'&&
    (String(target).indexOf('dhikr:')!==0||
     typeof openDhikr==='function')&&
    (String(target).indexOf('azkar:')!==0||
     typeof azOpen==='function');
-  if(ready||tries>20){route157(target);return}
+  if(ready||tries>20)return route157(target);
   setTimeout(attempt,300);
+  return true; /* known target, queued for the retry */
  })();
 }
 window.openTarget157=openTarget157;
@@ -783,7 +999,14 @@ if(prevOpenNotif157){
      entry.title||(b?b.textContent:''),
      entry.body||(p?p.textContent:''),entry);
     if(typeof closeModal==='function')closeModal();
-    openTarget157(target);
+    /* v162: go through the CURRENT window router (patch158's
+       Tools routing), never this closure's local copy - a
+       later alias of window.openTarget157 cannot reach a
+       direct local call. route157 itself also lands adhan
+       in Tools now, so both paths agree. */
+    if(typeof window.openTarget156==='function')
+     window.openTarget156(target);
+    else openTarget157(target);
    },true);
   });
   return r;
@@ -1045,6 +1268,10 @@ var H_ALIAS157={'بخاري':'bukhari sahih al-bukhari',
  'النسائي':'nasai','ابن ماجه':'ibn majah',
  'مالك':'malik muwatta'};
 function normH157(s){
+ /* v162: Arabic-Indic digits are hadith numbers too; the
+    base normaliser would strip them to spaces */
+ s=String(s==null?'':s).replace(/[٠-٩]/g,function(c){
+  return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});
  if(window.__v153&&__v153.normH)return __v153.normH(s);
  return String(s||'').toLowerCase()
   .replace(/[ً-ٰٟۖ-ۭـ]/g,'')
@@ -1056,8 +1283,9 @@ function normH157(s){
    only its book+number reference to the merged item */
 function buildDedup157(){
  if(H157.dedup||!window.HADITH_FULL)return !!H157.dedup;
- var seen={},dedup=[],refs=[],byBook={};
+ var seen={},dedup=[],refs=[],byBook={},byBookRaw={};
  window.HADITH_FULL.forEach(function(h,i){
+  byBookRaw[h.b]=(byBookRaw[h.b]||0)+1; /* records, pre-merge */
   var key=h.t;
   if(key in seen){
    refs[seen[key]].push({b:h.b,n:h.n});
@@ -1066,9 +1294,20 @@ function buildDedup157(){
   seen[key]=dedup.length;
   dedup.push(i);
   refs.push([{b:h.b,n:h.n}]);
-  byBook[h.b]=(byBook[h.b]||0)+1;
+ });
+ /* distinct texts per book, counted from the merged items'
+    references: exactly what browsing/searching that book
+    shows (e.g. bukhari 7,275), NOT the raw record count
+    (7,580). First-occurrence counting would undercount a
+    book whose copy of a text is not the first occurrence. */
+ refs.forEach(function(rs){
+  var books={};
+  rs.forEach(function(r){books[r.b]=1});
+  Object.keys(books).forEach(function(b){
+   byBook[b]=(byBook[b]||0)+1});
  });
  H157.dedup=dedup;H157.refs=refs;H157.byBook=byBook;
+ H157.byBookRaw=byBookRaw;
  H157.rawTotal=window.HADITH_FULL.length;
  H157.uniqueTotal=dedup.length;
  return true;
@@ -1078,6 +1317,7 @@ function hadithIndex157(done){
  if(!buildDedup157())return;
  if(H157.indexing){(H157._waiters=H157._waiters||[]).push(done);return}
  if(!H157.index){H157.index=new Array(H157.dedup.length);
+  H157.textIndex=new Array(H157.dedup.length);
   H157._built=0}
  H157.indexing=true;
  (function slice(){
@@ -1088,7 +1328,8 @@ function hadithIndex157(done){
    var refText=H157.refs[pos].map(function(r){
     return normH157(r.b)+' '+(H_ALIAS157[r.b]||'')+' '+(r.n||'');
    }).join(' ');
-   H157.index[pos]=normH157(h.t)+' '+refText;
+   H157.textIndex[pos]=normH157(h.t);
+   H157.index[pos]=H157.textIndex[pos]+' '+refText;
    H157._built++;
   }
   var st=el('hState153');
@@ -1108,6 +1349,7 @@ function hadithIndex157(done){
 function finishHadithIndex157(){
  if(H157.ready||!buildDedup157())return;
  if(!H157.index){H157.index=new Array(H157.dedup.length);
+  H157.textIndex=new Array(H157.dedup.length);
   H157._built=0}
  while(H157._built<H157.dedup.length){
   var pos=H157._built;
@@ -1115,10 +1357,88 @@ function finishHadithIndex157(){
   var refText=H157.refs[pos].map(function(r){
    return normH157(r.b)+' '+(H_ALIAS157[r.b]||'')+' '+(r.n||'');
   }).join(' ');
-  H157.index[pos]=normH157(h.t)+' '+refText;
+  H157.textIndex[pos]=normH157(h.t);
+  H157.index[pos]=H157.textIndex[pos]+' '+refText;
   H157._built++;
  }
  H157.indexing=false;H157.ready=true;
+}
+/* v162: a numeric token matches the hadith NUMBER exactly,
+   never as a substring («بخاري 1» used to hit every text/ref
+   containing the digit 1: 10, 21, 100...). Arabic-Indic digits
+   count too. When a book token is present, the number must
+   belong to THAT book's reference on the merged item, not to
+   another book's copy of the same text.
+   v162 audit-2: with TEXT words (no book name) a numeric
+   token also matches the hadith TEXT - as a digit token or
+   as its Arabic number word («100 مرة» must find «مائة
+   مرة», the corpus writes numbers as words) - even when
+   its reference number is not 100. Book+number stays
+   exact-reference only, and a bare number stays number-only.
+   Forms below are in normH157-normalised spelling. */
+var H_NUM_WORDS157={
+ 1:['واحد','واحده','احد','احدي'],
+ 2:['اثنين','اثنان','اثنتين','اثنتان','مرتين'],
+ 3:['ثلاث','ثلاثه'],4:['اربع','اربعه'],5:['خمس','خمسه'],
+ 6:['ست','سته'],7:['سبع','سبعه'],8:['ثمان','ثمانيه'],
+ 9:['تسع','تسعه'],10:['عشر','عشره'],
+ 11:['احد عشر','احدي عشره'],12:['اثنا عشر','اثني عشر'],
+ 13:['ثلاثه عشر'],14:['اربعه عشر'],15:['خمسه عشر'],
+ 16:['سته عشر'],17:['سبعه عشر'],18:['ثمانيه عشر'],
+ 19:['تسعه عشر'],
+ 20:['عشرين','عشرون'],30:['ثلاثين','ثلاثون'],
+ 40:['اربعين','اربعون'],50:['خمسين','خمسون'],
+ 60:['ستين','ستون'],70:['سبعين','سبعون'],
+ 80:['ثمانين','ثمانون'],90:['تسعين','تسعون'],
+ 100:['مايه','ميه','مايتي'],
+ 200:['مايتين','ميتين','مايتان','ميتان'],
+ 300:['ثلاثمايه'],400:['اربعمايه'],500:['خمسمايه'],
+ 600:['ستمايه'],700:['سبعمايه'],800:['ثمانمايه'],
+ 900:['تسعمايه'],1000:['الف','الاف']};
+function hadithNumTok157(tok){
+ var d=String(tok).replace(/[٠-٩]/g,function(c){
+  return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});
+ return /^\d+$/.test(d)?+d:null;
+}
+function hadithMatch157(pos,toks){
+ var t=H157.index[pos];
+ var nums=[],words=[];
+ toks.forEach(function(tok){
+  var n=hadithNumTok157(tok);
+  if(n===null)words.push(tok);else nums.push(n);
+ });
+ for(var k=0;k<words.length;k++)
+  if(t.indexOf(words[k])<0)return false;
+ if(!nums.length)return true;
+ var refs=H157.refs[pos]||[];
+ /* book words in the query: a ref whose book/alias matches
+    every book word that names a known book */
+ var bookWords=words.filter(function(w){
+  return Object.keys(H_ALIAS157).some(function(b){
+   return normH157(b)===w||normH157(b).split(' ')
+    .indexOf(w)>=0||
+    (H_ALIAS157[b]||'').split(' ').indexOf(w)>=0})});
+ var text157=(H157.textIndex&&H157.textIndex[pos])||'';
+ return nums.every(function(n){
+  var refHit=refs.some(function(r){
+   if(+r.n!==n)return false;
+   if(!bookWords.length)return true;
+   var refText=normH157(r.b)+' '+(H_ALIAS157[r.b]||'');
+   return bookWords.every(function(w){
+    return refText.split(' ').indexOf(w)>=0});
+  });
+  if(refHit)return true;
+  /* text words but no book name: whole-token text match,
+     digit form or Arabic number word */
+  if(words.length&&!bookWords.length&&text157){
+   var padded=' '+text157+' ';
+   if(padded.indexOf(' '+n+' ')>=0)return true;
+   var forms=H_NUM_WORDS157[n]||[];
+   for(var fi=0;fi<forms.length;fi++)
+    if(padded.indexOf(' '+forms[fi]+' ')>=0)return true;
+  }
+  return false;
+ });
 }
 function hadithSearchPos157(q){
  finishHadithIndex157();
@@ -1127,10 +1447,8 @@ function hadithSearchPos157(q){
  if(!toks.length||!H157.ready)return[];
  var phrase=[],rest=[];
  for(var i=0;i<H157.index.length;i++){
-  var t=H157.index[i],ok=true;
-  for(var k=0;k<toks.length;k++)
-   if(t.indexOf(toks[k])<0){ok=false;break}
-  if(!ok)continue;
+  if(!hadithMatch157(i,toks))continue;
+  var t=H157.index[i];
   if(toks.length>1&&t.indexOf(nq)>=0)phrase.push(i);
   else rest.push(i);
  }
@@ -1241,7 +1559,8 @@ window.hadithBack157=window.hadithBack153;
 function hadithRunSearch157(q){
  var sugg=el('hSugg'),msg=el('hMsg153');
  var raw=String(q||'').trim(),nq=normH157(raw);
- if(!raw||nq.length<2){
+ /* v162: a bare hadith number («1») is a real search */
+ if(!raw||(nq.length<2&&hadithNumTok157(nq)===null)){
   if(sugg)sugg.innerHTML='';
   if(msg)msg.textContent=raw&&!nq
    ?'اكتب كلمة عربية من الحديث، أو اسم مصدر بالأحرف اللاتينية مثل bukhari أو muslim، أو رقم الحديث.'
@@ -1265,10 +1584,10 @@ function hadithRunSearch157(q){
   if(seq!==H157.seq)return;
   var t0=Date.now();
   while(i<H157.index.length&&Date.now()-t0<12){
-   var t=H157.index[i],ok=true;
-   for(var k=0;k<toks.length;k++)
-    if(t.indexOf(toks[k])<0){ok=false;break}
-   if(ok){
+   var t=H157.index[i];
+   /* v162: same matcher as hadithSearchPos157 - numeric
+      tokens match the hadith number exactly */
+   if(hadithMatch157(i,toks)){
     if(toks.length>1&&t.indexOf(nq)>=0)phrase.push(i);
     else rest.push(i);
    }
@@ -1319,11 +1638,15 @@ function hadithSourcesLine157(){
   'مالك':'موطأ مالك'};
  var order=['بخاري','مسلم','الأربعون النووية','الأربعون القدسية',
   'أبو داود','الترمذي','النسائي','ابن ماجه','مالك'];
+ /* every book labelled both ways, so no counter can be read
+    as the other: distinct texts shown vs raw records held */
  var parts=order.filter(function(b){return H157.byBook[b]})
   .map(function(b){
-   return (names[b]||b)+' ('+H157.byBook[b]+')';
+   return (names[b]||b)+' ('+H157.byBook[b]+' نصًا مميزًا من '+
+    ((H157.byBookRaw||{})[b]||H157.byBook[b])+' سجلًا)';
   });
- return 'نصوص مميزة دون تكرار حرفي: '+parts.join('، ')+
+ return 'لكل كتاب: النصوص المميزة المعروضة دون تكرار حرفي '+
+  'مقابل سجلاته في البيانات: '+parts.join('، ')+
   '. المجموع '+H157.uniqueTotal+' نصًا مميزًا من '+
   H157.rawTotal+' سجلًا؛ النص المكرر حرفيًا يظهر مرة واحدة '+
   'ومعه كل مراجعه (الكتاب والرقم). ما عدا الصحيحين '+
@@ -1337,7 +1660,7 @@ window.drawHadithFull=function(){
      el('pg-azkar').classList.contains('hidden'))return;
   buildDedup157();
   box.innerHTML='<div class="card"><h2>📜 أحاديث صحيحة فقط ('+
-   H157.uniqueTotal+')</h2>'
+   H157.uniqueTotal+' نصًا مميزًا)</h2>'
    +'<p class="mut">'+esc157(hadithSourcesLine157())+
    ' ابحث بأي كلمات من الحديث، بأي ترتيب وغير متلاصقة، '+
    'من غير تشكيل.</p>'
@@ -1425,8 +1748,28 @@ function editDist157(a,b){
  }
  return prev[b.length];
 }
-/* full result set with its kind; callers slice for display */
+/* v162: one computation per query. Three input listeners
+   (legacy index, v82 page row, wireQSearch157 + its 80ms
+   correction re-render) and «عرض المزيد» all ask for the
+   same query; the cached result serves them without
+   re-running the scan. Small LRU, keyed by normalised q. */
+var qCache162={},qCacheOrder162=[],qRuns162=0,qCacheHits162=0;
 function searchQuran157(q){
+ var key=normQ157(q);
+ if(key.length>=2&&qCache162[key]){
+  qCacheHits162++;return qCache162[key];
+ }
+ qRuns162++;
+ var r=searchQuranCompute157(q);
+ if(key.length>=2){
+  qCache162[key]=r;qCacheOrder162.push(key);
+  if(qCacheOrder162.length>24)
+   delete qCache162[qCacheOrder162.shift()];
+ }
+ return r;
+}
+/* full result set with its kind; callers slice for display */
+function searchQuranCompute157(q){
  var nq=normQ157(q);
  if(nq.length<2)return{hits:[],total:0,kind:'none'};
  var all=qIndex157();
@@ -1694,6 +2037,8 @@ window.__v157={version:157,
   return{runs:organizeRuns157,moves:organizeMoves157}},
  prayerTimes:prayerTimes157,
  prayerCalc:prayerCalc157,
+ isValidLocation:isValidLocation157,
+ invalidLocationMsg:INVALID_LOCATION_MSG157,
  bridgePrayer:bridgePrayer157,
  isRamadan:isRamadan157,
  fmtMinutes:fmtMinutes157,
@@ -1724,10 +2069,13 @@ window.__v157={version:157,
  hadithStats:function(){
   if(window.HADITH_FULL)buildDedup157();
   return{raw:H157.rawTotal,unique:H157.uniqueTotal,
-   ready:H157.ready,byBook:H157.byBook}},
+   ready:H157.ready,byBook:H157.byBook,
+   byBookRaw:H157.byBookRaw}},
  buildHadithIndex:hadithIndex157,
  hadithState:function(){return H157},
  searchQuran:searchQuran157,
+ qSearchStats:function(){return{runs:qRuns162,
+  cacheHits:qCacheHits162,cached:qCacheOrder162.length}},
  normQ:normQ157,
  selfTest:selfTest157,
  hadithSearchLegacy:window.__v154&&__v154.hadithSearch,

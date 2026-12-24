@@ -151,7 +151,15 @@ if(typeof window.tasmeeBackHome==='function'){
    2) TOMORROW FAJR FROM NATIVE
    ================================================================== */
 var nativePrayerCache160={key:'',at:0,value:null};
+function validLoc160(lat,lon){
+ /* v162 audit-2: numbers only - boolean/string coordinates
+    are rejected, never coerced (+true===1, +"16.89") */
+ return typeof lat==='number'&&typeof lon==='number'&&
+  isFinite(lat)&&isFinite(lon)&&
+  Math.abs(lat)<=90&&Math.abs(lon)<=180;
+}
 function nativePrayer160(lat,lon){
+ if(!validLoc160(lat,lon))return null;
  var fn=null,owner=null;
  if(window.Android&&typeof Android.getPrayerTimesJson==='function'){
   fn=Android.getPrayerTimesJson;owner=window.Android;
@@ -161,14 +169,18 @@ function nativePrayer160(lat,lon){
  if(!fn)return null;
  var now=new Date();
  var key=now.getFullYear()+'-'+now.getMonth()+'-'+now.getDate()+
-  '|'+(+lat).toFixed(3)+'|'+(+lon).toFixed(3);
+  '|'+lat.toFixed(3)+'|'+lon.toFixed(3);
  if(nativePrayerCache160.key===key&&
     Date.now()-nativePrayerCache160.at<60000)
   return nativePrayerCache160.value;
  try{
   var raw=fn.call(owner,lat,lon);
   var obj=(typeof raw==='string')?JSON.parse(raw):raw;
-  if(!obj||obj.tomorrowFajr==null||obj.isha==null)return null;
+  if(!obj)return null;
+  /* v161: explicit native refusal, shown in Arabic by the
+     drawPrayers wrapper below - never the raw code */
+  if(obj.error==='invalid-location')return obj;
+  if(obj.tomorrowFajr==null||obj.isha==null)return null;
   nativePrayerCache160={key:key,at:Date.now(),value:obj};
   return obj;
  }catch(e){return null}
@@ -183,21 +195,79 @@ if(typeof window.drawPrayers==='function'){
  window.drawPrayers=function(){
   var r=prevDrawPrayers160.apply(this,arguments);
   try{
-   var lat=(typeof S!=='undefined'&&S.lat)||16.89;
-   var lon=(typeof S!=='undefined'&&S.lon)||42.55;
+   /* v162: 0 is a real coordinate; stored-but-invalid is an
+      explicit invalid state, never a silent swap to Jazan.
+      Announced Jazan default only on complete absence. */
+   var absent160=function(v){
+    return v===undefined||v===null||v===''};
+   var lat,lon;
+   if(typeof S==='undefined'||(absent160(S.lat)&&
+      absent160(S.lon)&&!S.locInvalid)){lat=16.89;lon=42.55}
+   else if(validLoc160(S.lat,S.lon)){
+    /* valid numeric pair wins over a stale locInvalid flag
+       (import/sync brought a real location) */
+    lat=S.lat;lon=S.lon;
+    if(S.locInvalid){
+     S.locInvalid=false;
+     try{if(typeof save==='function')save()}catch(e){}
+    }
+   }else{
+    /* prevDrawPrayers160 (patch157) already drew the explicit
+       invalid message; do not ask native about another city */
+    return r;
+   }
    var nat=nativePrayer160(lat,lon);
    if(!nat)return r; /* no bridge: JS fallback already drawn */
+   var en0=(typeof S!=='undefined'&&S.lang82==='en');
+   if(nat.error==='invalid-location'){
+    var msg=en0?'Invalid location: prayer times cannot be '+
+     'calculated. Set your correct location and try again.'
+     :'⚠️ الموقع غير صالح، فلا يمكن حساب مواقيت الصلاة. '+
+      'حدّد موقعك الصحيح من «موقعي» ثم حاول مجددًا.';
+    ['nextPrayer','nextPrayer2'].forEach(function(id){
+     var e=el(id);if(e&&e.textContent!==msg)e.textContent=msg;
+    });
+    ['pCount','pCount2'].forEach(function(id){
+     var e=el(id);if(e&&e.textContent!=='')e.textContent='';
+    });
+    return r;
+   }
    var now=new Date();
-   var nowMin=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
-   if(nowMin<+nat.isha)return r; /* today still has a prayer */
-   var tf=+nat.tomorrowFajr;
+   /* v162 audit-2: still-today / tomorrow-Fajr from the
+      native EPOCH always. The old wall fallback
+      (nowMin < isha wall minute) breaks at midnight wrap -
+      Isha 00:30 has wall minute 30, so at 23:00 it claimed
+      Isha had passed and jumped to tomorrow's Fajr. Without
+      epochs patch157 has already drawn wrap-aware times
+      from reconstructed instants; never override from wall
+      minutes here. */
+   if(!(typeof nat.ishaEpochMs==='number'&&
+        isFinite(nat.ishaEpochMs)&&nat.ishaEpochMs>0))
+    return r;
+   if(now.getTime()<nat.ishaEpochMs)return r;
+   var tf=(typeof nat.tomorrowFajrEpochMs==='number'&&
+     isFinite(nat.tomorrowFajrEpochMs)&&
+     nat.tomorrowFajrEpochMs>0)
+    ?(function(d){return d.getHours()*60+d.getMinutes()})
+      (new Date(nat.tomorrowFajrEpochMs))
+    :+nat.tomorrowFajr;
    var en=(typeof S!=='undefined'&&S.lang82==='en');
    var nextTxt=(en?'Next prayer: Fajr — ':'الصلاة القادمة: الفجر — ')+
     fmtMin160(tf)+(en?' (tomorrow)':' (غدًا)');
    ['nextPrayer','nextPrayer2'].forEach(function(id){
     var e=el(id);if(e&&e.textContent!==nextTxt)e.textContent=nextTxt;
    });
-   var rs=Math.max(0,Math.floor((1440-nowMin+tf)*60));
+   /* v161: countdown from tomorrowFajrEpochMs (absolute
+      instant). The old wall difference 1440-nowMin+tf was an
+      hour out on the DST-transition night. */
+   var rs=(typeof nat.tomorrowFajrEpochMs==='number'&&
+     isFinite(nat.tomorrowFajrEpochMs)&&
+     nat.tomorrowFajrEpochMs>0)
+    ?Math.max(0,Math.floor(
+      (nat.tomorrowFajrEpochMs-now.getTime())/1000))
+    :Math.max(0,Math.floor(
+      (1440-(now.getHours()*60+now.getMinutes()+
+       now.getSeconds()/60)+tf)*60));
    var cd=String(Math.floor(rs/3600)).padStart(2,'0')+':'+
     String(Math.floor(rs%3600/60)).padStart(2,'0')+':'+
     String(rs%60).padStart(2,'0');
@@ -283,29 +353,182 @@ function selectedSurah160(){
  var s=el('audioSurah');
  return Math.max(1,Math.min(114,+((s&&s.value)||1)));
 }
-function exactDownload160(recId,surah,count){
+/* v162: exact filename SET (no missing, no extra, no
+   duplicates) AND a real duration per file. Native
+   downloadedAudioFiles only checks the audio signature +
+   >=1000 bytes, so a truncated/garbage file with a valid
+   header used to pass. Duration is probed from the served
+   file's metadata (async, cached per URL); exactDownload160
+   is ok only when every file's duration is verified >0.
+   Unverified files are reported, never assumed good.
+   Playback is gated ONLY on the synchronous exact filename
+   set (namesOk): a tap starts native immediately, and the
+   duration probe runs in the background, updating the
+   downloads-list status and naming any corrupt ayah there.
+   It never blocks play - native itself fails honestly, with
+   the ayah named, when it reaches a corrupt file. */
+var durationCache162={}; /* url -> seconds, 0 = bad */
+var durationGen162=0; /* bumped on re-download: stale probes
+   from before it must not repopulate the cleared cache */
+function downloadFiles160(recId,surah){
  var files=[];
  try{files=JSON.parse(
   Android.downloadedAudioFiles(recId+'-'+surah)||'[]')}catch(e){}
- var have={};
+ return Array.isArray(files)?files:[];
+}
+function exactDownload160(recId,surah,count){
+ var files=downloadFiles160(recId,surah);
+ var have={},dup=[],extra=[];
  files.forEach(function(f){
   var name=String(f).split('/').pop().split('?')[0];
-  have[name]=1;
+  if(have[name])dup.push(name);
+  have[name]=String(f);
  });
- var missing=[];
+ var missing=[],unverified=[],bad=[];
  for(var i=1;i<=count;i++){
   var want=pad3(surah)+pad3(i)+'.mp3';
-  if(!have[want])missing.push(i);
+  if(!have[want]){missing.push(i);continue}
+  var d=durationCache162[have[want]];
+  if(d===undefined)unverified.push(i);
+  else if(!(d>0.1)||!isFinite(d))bad.push(i);
  }
- return {ok:missing.length===0,missing:missing,found:count-missing.length};
+ Object.keys(have).forEach(function(name){
+  var m=name.match(/^(\d{3})(\d{3})\.mp3$/);
+  if(!m||+m[1]!==+surah||+m[2]<1||+m[2]>count)
+   extra.push(name);
+ });
+ return {ok:missing.length===0&&bad.length===0&&
+   extra.length===0&&dup.length===0&&unverified.length===0,
+  namesOk:missing.length===0&&extra.length===0&&dup.length===0,
+  missing:missing,bad:bad,extra:extra,duplicates:dup,
+  unverified:unverified,
+  found:count-missing.length};
+}
+function probeDuration162(url,done){
+ if(durationCache162[url]!==undefined){
+  done(durationCache162[url]);return;
+ }
+ var a,gen162=durationGen162;
+ try{a=new Audio()}catch(e){
+  if(gen162===durationGen162)durationCache162[url]=0;
+  done(0);return}
+ var settled=false;
+ function finish(d){
+  if(settled)return;settled=true;
+  clearTimeout(timer);
+  try{a.removeAttribute('src');a.load()}catch(e){}
+  var v162=(isFinite(d)&&d>0.1)?d:0;
+  if(gen162===durationGen162)durationCache162[url]=v162;
+  done(v162);
+ }
+ var timer=setTimeout(function(){finish(0)},8000);
+ a.preload='metadata';
+ a.onloadedmetadata=function(){finish(a.duration)};
+ a.onerror=function(){finish(0)};
+ a.src=url;
+}
+/* verify every file's duration (6 at a time), then cb(check).
+   Single-flight per recitation: a play tap, a list redraw and
+   a resume during one probe share it instead of re-probing
+   hundreds of files. Always background - never awaited by
+   the play path. */
+var verifyInFlight162={}; /* key -> [cb] */
+function verifyDownload160(recId,surah,count,cb){
+ var key=recId+'-'+surah;
+ if(verifyInFlight162[key]){
+  if(cb)verifyInFlight162[key].push(cb);
+  return;
+ }
+ verifyInFlight162[key]=cb?[cb]:[];
+ var files=downloadFiles160(recId,surah);
+ var urls=files.slice(),active=0,idx=0;
+ function pump(){
+  while(active<6&&idx<urls.length){
+   active++;
+   probeDuration162(String(urls[idx++]),function(){
+    active--;pump();
+   });
+  }
+  if(!active&&idx>=urls.length){
+   var cbs=verifyInFlight162[key]||[];
+   delete verifyInFlight162[key];
+   var chk=exactDownload160(recId,surah,count);
+   cbs.forEach(function(f){try{f(chk)}catch(e){}});
+  }
+ }
+ pump();
+}
+/* downloads-list status from the duration probe: while it
+   runs the item says so, a corrupt file is named by ayah on
+   the item itself, and a fully verified set clears the note
+   (the list itself stays exact-filename-set filtered in
+   patch158 - never signature-only). */
+function annotateDownload162(recId,surah,count){
+ var chk=exactDownload160(recId,surah,count);
+ if(!chk.namesOk)return chk;
+ var key=recId+'-'+surah,txt='';
+ if(chk.bad.length)
+  txt=' ⚠️ ملف الآية '+chk.bad[0]+
+   ' تالف (مدته غير صالحة) — أعد تحميل السورة';
+ else if(chk.unverified.length)
+  txt=' • جارٍ التحقق من سلامة الملفات…';
+ document.querySelectorAll('.favplay158[data-key]')
+ .forEach(function(btn){
+  if(btn.dataset.key!==key)return;
+  var item=btn.closest('.favitem158');
+  var body=item&&item.querySelector('.favtxt158');
+  /* the download item itself (it carries the size span),
+     not the «آخر ما سمعته» item sharing the same key */
+  if(!body||!body.querySelector('.mut'))return;
+  var note=body.querySelector('.dur162');
+  if(!txt){if(note)note.remove();return}
+  if(!note){
+   note=document.createElement('span');
+   note.className='dur162';
+   body.appendChild(note);
+  }
+  if(note.textContent!==txt)note.textContent=txt;
+ });
+ return chk;
+}
+/* kick the background probe for one recitation and keep its
+   list status current; returns the synchronous check */
+function verifyInBackground162(recId,surah,count){
+ var chk=annotateDownload162(recId,surah,count);
+ if(chk.namesOk&&chk.unverified.length&&
+    !verifyInFlight162[recId+'-'+surah])
+  verifyDownload160(recId,surah,count,function(){
+   annotateDownload162(recId,surah,count);
+  });
+ return chk;
+}
+/* every recitation shown in «تحميلاتي» gets its background
+   duration status (exact names only, like the list filter) */
+function annotateDownloads162(){
+ if(!nativeAudio160())return;
+ var seen={};
+ document.querySelectorAll('.favplay158[data-key]')
+ .forEach(function(btn){
+  var key=btn.dataset.key;
+  if(seen[key])return;seen[key]=1;
+  var i=String(key).lastIndexOf('-');
+  if(i<1)return;
+  var recId=String(key).slice(0,i),surah=+String(key).slice(i+1);
+  if(!(surah>=1&&surah<=114)||!QURAN[surah-1])return;
+  verifyInBackground162(recId,surah,QURAN[surah-1].ayahs.length);
+ });
 }
 function setAudioText160(t){
+ /* guarded writes only: this runs every 500ms (and patch158
+    every 1s with the same wording), so the pause-reason text
+    is rewritten only when the state actually changes */
  ['audioState','favAudioState154'].forEach(function(id){
   var e=el(id);if(e&&e.textContent!==t)e.textContent=t;
  });
  var stop=el('favAudioStop154');
- if(stop)stop.style.display=
+ if(stop){var disp=
   /^(تشغيل المحمّلة|استماع عبر الإنترنت|متوقف مؤقتًا|جارٍ تحضير|تعذّر تشغيل)/.test(t)?'':'none';
+  if(stop.style.display!==disp)stop.style.display=disp;}
 }
 function reasons160(st){
  return Array.isArray(st.reasons)?st.reasons:[];
@@ -318,7 +541,7 @@ function holdText160(st){
  if(r.indexOf('MANUAL')>=0)return 'متوقف مؤقتًا';
  return 'متوقف مؤقتًا';
 }
-var lastSavedSig160='';
+var lastSavedSig160='',wasActive160=false,lastKey160='';
 function refreshAudio160(){
  if(!nativeAudio160())return {active:false};
  var st=audioState160();
@@ -334,7 +557,8 @@ function refreshAudio160(){
   if(mine&&error){sym='↻';label='حاول مجددًا'}
   else if(mine&&(st.playing||!manual)){sym='❚❚';label='إيقاف مؤقت'}
   if(btn.textContent!==sym)btn.textContent=sym;
-  btn.setAttribute('aria-label',label);
+  if(btn.getAttribute('aria-label')!==label)
+   btn.setAttribute('aria-label',label);
   var item=btn.closest('.favitem158');
   if(item)item.classList.toggle('playing158',!!mine);
  });
@@ -345,7 +569,7 @@ function refreshAudio160(){
   else if(st.active&&(st.playing||!manual))tt='❚❚ إيقاف مؤقت';
   if(tog.textContent!==tt)tog.textContent=tt;
  }
- if(st.active){
+ if(st.active){wasActive160=true;lastKey160=st.key||'';
   var where=(st.reciterName||'')+' • سورة '+(st.surahName||'')+
    ' • الآية '+st.ayah+' من '+st.count;
   if(error)setAudioText160(st.error||('تعذّر تشغيل الآية '+st.ayah));
@@ -374,7 +598,20 @@ function refreshAudio160(){
    }
   }catch(e){}
  }else{
-  mergeSaved160();
+  var p160=mergeSaved160();
+  if(wasActive160){
+   /* v162: natural end - same wording as patch158 so the
+      two timers never alternate; stop button hides via
+      setAudioText160's prefix rule. Manual stop saved
+      completed=false, so «أُوقف التشغيل.» stands. */
+   wasActive160=false;
+   var dash160=String(lastKey160).lastIndexOf('-');
+   var rec160=dash160>0?String(lastKey160).slice(0,dash160):'';
+   var sur160=dash160>0?+String(lastKey160).slice(dash160+1):0;
+   if(p160&&p160.completed&&p160.recId===rec160&&
+      +p160.surah===sur160)
+    setAudioText160('انتهت السورة — تقبّل الله منك.');
+  }
  }
  return st;
 }
@@ -389,13 +626,19 @@ window.audioPlay82=function(downloaded,startAyah,startOffsetMs){
  var ayah=Math.max(1,Math.min(count,startAyah||1));
  var offset=Math.max(0,+startOffsetMs||0);
  if(downloaded){
+  /* v162: the synchronous exact filename set is the only
+     gate. Missing/extra/duplicate names refuse honestly;
+     durations are NOT awaited here (probing 286 files used
+     to leave the tap stuck on «جارٍ التحقق»). */
   var chk=exactDownload160(rec.id,surah,count);
-  if(!chk.ok){
+  if(!chk.namesOk){
    setAudioText160(chk.found===0
     ?'هذه السورة غير محمّلة بعد لهذا القارئ — اضغط «تحميل داخل التطبيق» أولًا.'
-    :('التحميل ناقص أو تالف: ينقص ملف الآية '+chk.missing[0]+
+    :chk.missing.length
+    ?('التحميل ناقص أو تالف: ينقص ملف الآية '+chk.missing[0]+
       (chk.missing.length>1?' و'+(chk.missing.length-1)+' ملفًا آخر':'')+
-      ' من '+count+' — أعد تحميل السورة لإكماله.'));
+      ' من '+count+' — أعد تحميل السورة لإكماله.')
+    :'التحميل تالف: توجد ملفات زائدة أو مكررة لا تخص هذه السورة — أعد تحميل السورة.');
    return false;
   }
  }
@@ -406,6 +649,10 @@ window.audioPlay82=function(downloaded,startAyah,startOffsetMs){
  else
   Android.playAudioNative(rec.id+'-'+surah,rec.folder,surah,count,
    ayah,!!downloaded,rec.name,QURAN[surah-1].name);
+ /* native is already starting; now probe durations in the
+    background so the list names any corrupt ayah. If native
+    reaches that file first it fails honestly on its own. */
+ if(downloaded)verifyInBackground162(rec.id,surah,count);
  setTimeout(refreshAudio160,150);
  setTimeout(refreshAudio160,700);
  return true;
@@ -505,7 +752,21 @@ if(typeof prevDrawFav160==='function'){
    }
   }catch(e){}
   refreshAudio160();
+  /* v162: list status carries the background duration
+     verdict (checking / corrupt ayah named / clean) */
+  try{annotateDownloads162()}catch(e){}
   return r;
+ };
+}
+/* v162: a re-download must not inherit a cached bad
+   duration for the same URL, nor a probe still in flight
+   from before it */
+if(typeof window.audioDownload82==='function'){
+ var prevDownload162=window.audioDownload82;
+ window.audioDownload82=function(){
+  durationCache162={};durationGen162++;
+  verifyInFlight162={};
+  return prevDownload162.apply(this,arguments);
  };
 }
 var prevStop160=window.audioStop82;
@@ -538,12 +799,21 @@ window.__v160={version:160,
  nativePrayer:nativePrayer160,
  tomorrowFajr:function(lat,lon){
   var n=nativePrayer160(lat,lon);
-  return n?+n.tomorrowFajr:null;
+  return n&&!n.error?+n.tomorrowFajr:null;
+ },
+ tomorrowFajrEpochMs:function(lat,lon){
+  var n=nativePrayer160(lat,lon);
+  return n&&!n.error&&isFinite(+n.tomorrowFajrEpochMs)
+   ?+n.tomorrowFajrEpochMs:null;
  },
  fixIqama:fixIqama160,
  audioState:audioState160,
  refreshAudio:refreshAudio160,
  savedPosition:savedPosition160,
  mergeSaved:mergeSaved160,
- exactDownload:exactDownload160};
+ exactDownload:exactDownload160,
+ verifyDownload:verifyDownload160,
+ verifyInBackground:verifyInBackground162,
+ annotateDownloads:annotateDownloads162,
+ durationCache:function(){return durationCache162}};
 })();

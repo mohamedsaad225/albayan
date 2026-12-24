@@ -96,6 +96,34 @@ window.__v159={version:159,fixAzkar:fix159az,
 'use strict';
 var SECTIONS=['reader','tasmee','azkar','tasbeeh','profile','tools','settings'];
 var winY={},innerY={},azHomeY=0,azHomeInner=0,restoring=false;
+/* v162: any intentional move - manual scroll gesture, Fajr
+   camera/alarm, deliberate navigation - cancels every pending
+   restore. The guard must never snatch the screen back from
+   the Fajr camera or cancel a scroll he just made by hand. */
+var intentGen159=0;
+function cancelRestore159(){intentGen159++}
+function fajrActive159(){
+ try{
+  if(window.__fajrRing162||window.__trial124)return true;
+  var cam=document.getElementById('cam');
+  if(cam&&!cam.classList.contains('hidden'))return true;
+  var snap=document.getElementById('snapBtn');
+  if(snap&&!snap.classList.contains('hidden'))return true;
+  var st=document.getElementById('alarmState');
+  if(st&&/حان وقت الفجر/.test(st.textContent||''))return true;
+ }catch(e){}
+ return false;
+}
+['touchmove','wheel'].forEach(function(ev){
+ window.addEventListener(ev,cancelRestore159,{passive:true});
+});
+window.addEventListener('keydown',function(e){
+ if(/^(PageDown|PageUp|Home|End|ArrowDown|ArrowUp| )$/
+    .test(e.key||''))cancelRestore159();
+},true);
+window.addEventListener('pointermove',function(e){
+ if(e.buttons)cancelRestore159(); /* scrollbar / drag scroll */
+},{passive:true});
 function curSection(){
  for(var i=0;i<SECTIONS.length;i++){
   var s=document.getElementById('pg-'+SECTIONS[i]);
@@ -155,9 +183,16 @@ function restore(sec,topIfNew){
  }finally{restoring=false}
 }
 function restoreSoon(sec,topIfNew){
- requestAnimationFrame(function(){restore(sec,topIfNew)});
- setTimeout(function(){restore(sec,topIfNew)},60);
- setTimeout(function(){restore(sec,topIfNew)},180);
+ var gen=intentGen159;
+ function go(){
+  if(gen!==intentGen159)return; /* he moved on purpose */
+  if(curSection()!==sec)return; /* navigated away */
+  if(sec==='tools'&&fajrActive159())return; /* Fajr camera */
+  restore(sec,topIfNew);
+ }
+ requestAnimationFrame(go);
+ setTimeout(go,60);
+ setTimeout(go,180);
 }
 /* keep the memory current as he scrolls */
 var scrollTick=false;
@@ -188,7 +223,21 @@ if(typeof prevShow159==='function'){
   var r;
   try{r=prevShow159.apply(this,arguments)}
   finally{window.__keepScroll124=false}
-  if(dest!=='reader')restoreSoon(dest,true);
+  if(dest!=='reader'){
+   if(dest==='tools'&&fajrActive159()){
+    /* ring()/trial brought him here for the camera: land on
+       the alarm/camera, never on the remembered Tools scroll */
+    var genF=intentGen159;
+    setTimeout(function(){
+     if(genF!==intentGen159)return;
+     var cam=document.getElementById('cam');
+     var tgt=(cam&&!cam.classList.contains('hidden'))?cam
+      :document.getElementById('alarmState');
+     if(tgt&&tgt.scrollIntoView)
+      tgt.scrollIntoView({block:'nearest'});
+    },60);
+   }else restoreSoon(dest,true);
+  }
   return r;
  };
 }
@@ -210,7 +259,9 @@ if(typeof prevAzHome159==='function'){
   var r=prevAzHome159.apply(this,arguments);
   winY['azkar']=azHomeY;
   restoreSoon('azkar');
+  var genAz=intentGen159;
   setTimeout(function(){
+   if(genAz!==intentGen159)return;
    var box=document.getElementById('azkarBox');
    if(box&&azHomeInner)box.scrollTop=azHomeInner;
   },70);
@@ -225,9 +276,13 @@ function isNavigation(t){
  if(!t||!t.closest)return true;
  if(t.closest('nav'))return true;
  if(t.closest('.azcircle,.azbox,.azbackbar'))return true;
+ /* v162: Fajr camera/alarm controls are intentional moves */
+ if(t.closest('#cam,#snapBtn,#cancelTrialBtn,#camPerm'))
+  return true;
  var oc=(t.closest('[onclick]')||{}).getAttribute?
   (t.closest('[onclick]').getAttribute('onclick')||''):'';
- if(/^(show|azOpen|azHome|handleBack|openDrawer|closeDrawer|goPage|openSurah|tasmee)/.test(oc))return true;
+ if(/^(show|azOpen|azHome|handleBack|openDrawer|closeDrawer|goPage|openSurah|openPage|openTarget|tasmee|ring|testAlarm|enrollRef|testRef|openCam|snap|cancelTrial|retryCam161|requestCamPerm|openCamSettings|clearRef|toggleFavAudio|openFavAudio|audioPlay|audioResume)/.test(oc))return true;
+ if(/scrollIntoView/.test(oc))return true;
  return false;
 }
 function guardSelection(e){
@@ -235,8 +290,10 @@ function guardSelection(e){
  if(sec==='reader'||sec==='tasmee')return;
  if(isNavigation(e.target))return;
  snapshot(sec);
- var y0=winY[sec];
+ var y0=winY[sec],gen=intentGen159;
  function back(){
+  if(gen!==intentGen159)return; /* manual scroll: leave it */
+  if(sec==='tools'&&fajrActive159())return; /* Fajr camera */
   if(curSection()!==sec)return; /* he navigated: leave it */
   if(Math.abs((window.scrollY||0)-y0)>2){
    winY[sec]=y0;restore(sec);
@@ -251,5 +308,7 @@ document.addEventListener('click',guardSelection,true);
 document.addEventListener('change',guardSelection,true);
 
 window.__v159scroll={snapshot:snapshot,restore:restore,
- winY:function(){return winY},curSection:curSection};
+ winY:function(){return winY},curSection:curSection,
+ cancelRestore:cancelRestore159,fajrActive:fajrActive159,
+ intentGen:function(){return intentGen159}};
 })();
