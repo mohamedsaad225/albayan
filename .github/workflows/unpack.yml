@@ -14,7 +14,7 @@ jobs:
       - name: Unpack zip to repository root
         run: |
           set -e
-          if ! ls albayan-web*.zip >/dev/null 2>&1; then curl -fL -o albayan-web-v162.zip https://github.com/mohamedsaad225/albayan/releases/download/v162/albayan-web-v162.zip; fi
+          if ! ls albayan-web*.zip >/dev/null 2>&1; then curl -fL -o albayan-web-v163.zip https://github.com/mohamedsaad225/albayan/releases/download/v163/albayan-web-v163.zip; fi
           ZIP=$(ls -S albayan-web*.zip | head -n 1)
           echo "Package: $ZIP"
           if [ "$ZIP" != "albayan-web.zip" ]; then mv -f "$ZIP" albayan-web.zip; fi
