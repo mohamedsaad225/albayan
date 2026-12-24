@@ -14,7 +14,7 @@ jobs:
       - name: Unpack zip to repository root
         run: |
           set -e
-          if ! ls albayan-web*.zip >/dev/null 2>&1; then curl -fL -o albayan-web-v167.zip https://github.com/mohamedsaad225/albayan/releases/download/v167/albayan-web-v167.zip; fi
+          if ! ls albayan-web*.zip >/dev/null 2>&1; then curl -fL -o albayan-web-v168.zip https://github.com/mohamedsaad225/albayan/releases/download/v168/albayan-web-v168.zip; fi
           ZIP=$(ls -S albayan-web*.zip | head -n 1)
           echo "Package: $ZIP"
           if [ "$ZIP" != "albayan-web.zip" ]; then mv -f "$ZIP" albayan-web.zip; fi
@@ -48,6 +48,10 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -m "Unpack Al Bayan web app"
           git push
+
+
+
+
 
 
 
