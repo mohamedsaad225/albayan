@@ -248,7 +248,7 @@
    surahName:surah.name,juz:p.juz};
  };
  window.__underHTML88=function(pg){
-  var c=window.__content88(pg,'');if(!c)return '';
+  var c=window.__content88(pg,'');if(!c)return null; /* v147: null, never '' - an empty under-page showed the green reader bg mid-flip at non-default sizes */
   return '<div class="mushafpage" data-vpage="'+pg+'"><div class="pghead"><span>'+c.surahName
    +'</span><span>'+c.headLabel+'</span><span>الجزء '+arNum(c.juz)
    +'</span></div><div class="ubody">'+c.h+'</div>'

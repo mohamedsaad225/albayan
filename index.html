@@ -1,9 +1,5 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png">
-<script src="web-shim.js"></script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>البيان | Al Bayan</title>
 <meta name="theme-color" content="#064e3b">
 <style>
@@ -1010,7 +1006,7 @@ body:not(.fonts130) #rBody,body:not(.fonts130) #rollUnder .ubody,body:not(.fonts
  <button id="snapBtn" class="hidden gold" onclick="snap()">📸 التقطت صورة حوض الوضوء — إيقاف</button><button id="cancelTrialBtn" class="hidden" style="background:#8b2635;color:#fff;font-weight:bold" onclick="cancelTrial()">✕ إلغاء التجربة</button></div>
 <div class="card"><h2>💚 ادعم البيان</h2><p>دعمك بنشر التطبيق والدعاء صدقة جارية بإذن الله.</p>
 <button class="support" onclick="supportApp()">🤲 زر الدعم — شارك التطبيق</button><div id="supportState" class="mut"></div></div>
-<div class="sadaqa">🤲 صدقة جارية عن والدي رحمه الله<br><span class="mut">البيان v1.0.7</span></div>
+<div class="sadaqa">🤲 صدقة جارية عن والدي رحمه الله<br><span class="mut">البيان v144</span></div>
 </section>
 </main>
 <nav>
@@ -1528,7 +1524,7 @@ function deleteTasmeeRec(){if(window.Android&&Android.deleteTasmeeRecording)Andr
  toast('حُذف تسجيل الجلسة')}
 function startGoldenSession(){if(!TS)return;TS.goldenOn=true;TS.listening=false;TS.goldenHeard=null;TS.engine=tasmeeEngine();TS.engineEvents=0;TS.verdicts={};TS.frontier=-1;TS.lastJudged=-1;TS.goldenData=null;
  if(window.Android&&Android.setTasmeeRecording)Android.setTasmeeRecording(tasmeeRecOn());
- if(window.Android&&Android.startGoldenTasmee){Android.startGoldenTasmee(TS.engine,TS.s,TS.from,TS.to,JSON.stringify(QURAN[TS.s-1].ayahs.slice(TS.from-1,TS.to).map((a,i)=>tasmeeWords(TS.from+i))));drawGolden()}
+ if(window.Android&&(Android.startGoldenTasmeeToken||Android.startGoldenTasmee)){var _w=JSON.stringify(QURAN[TS.s-1].ayahs.slice(TS.from-1,TS.to).map((a,i)=>tasmeeWords(TS.from+i)));if(Android.startGoldenTasmeeToken)Android.startGoldenTasmeeToken(TS.engine,TS.s,TS.from,TS.to,_w,TS.nativeToken160||0);else Android.startGoldenTasmee(TS.engine,TS.s,TS.from,TS.to,_w);drawGolden()}
  else{TS.goldenOn=false;drawGolden();if($('gStatus'))$('gStatus').textContent='محرك التسميع الرسمي متاح في نسخة الأندرويد'}}
 function toggleGoldenMic(){if(!TS)return;
  if(TS.goldenOn){TS.goldenOn=false;if(window.Android&&Android.stopGoldenTasmee)Android.stopGoldenTasmee();drawGolden()}
@@ -2494,7 +2490,7 @@ $('qiblaMeta').textContent='القبلة '+Math.round(b)+'° من الشمال �
 if(qHeading===null){$('qiblaTxt').innerHTML='فعّل البوصلة ثم أدر الهاتف حتى تصل 🕋 إلى السهم أعلى الدائرة.';return}
 $('qHead').textContent=Math.round(qHeading)+'°';$('qHeadName').textContent=qDirName(qHeading);
 let diff=((b-qHeading+540)%360)-180;
-const aligned=Math.abs(diff)<=3;
+const aligned=qWasAligned?Math.abs(diff)<=5:Math.abs(diff)<=3;
 $('qWrap').classList.toggle('aligned',aligned);
 if(aligned&&!qWasAligned&&navigator.vibrate)navigator.vibrate([90,50,90]);
 qWasAligned=aligned;
@@ -2646,7 +2642,7 @@ $('alarmState').innerHTML=ok?'<span class="green big">✅ تم التعرف عل
 if(!ok){$('alarmState').innerHTML='<b class="red">⏰ ليست صورة حوض وضوء واضحة</b><br><span class="mut">'+detail+' — صوّر الحوض كاملًا من الأعلى مع الحنفية وحاول مرة أخرى</span>';
 $('snapBtn').textContent='📸 التقطت صورة حوض الوضوء — إيقاف';
 if(navigator.vibrate)navigator.vibrate([400,200,400]);return}
-clearInterval(alarmInt);alarmInt=null;if(window.Android&&Android.stopFajrAlarm)Android.stopFajrAlarm();if(navigator.vibrate)navigator.vibrate(0);stopCam();
+clearInterval(alarmInt);alarmInt=null;if(window.Android&&Android.stopFajrAlarmSink)Android.stopFajrAlarmSink();else if(window.Android&&Android.stopFajrAlarm)Android.stopFajrAlarm();if(navigator.vibrate)navigator.vibrate(0);stopCam();
 $('alarmState').innerHTML='<span class="green big">✅ تقبل الله — صلاة الفجر خير من النوم</span><br><span class="mut">'+detail+'</span>'};
 grab()}
 function supportApp(){const txt='📖 تطبيق البيان — مصحف وأذكار ومواقيت وتسميع، صدقة جارية عن والدي رحمه الله\nhttps://mohamedsaad225.github.io/albayan/';
@@ -2845,6 +2841,7 @@ window.alert=function(msg){toast(msg)};
    }
  },{passive:false,capture:true});
  document.addEventListener('touchmove',function(e){
+   if(pinch&&document.getElementById('pg-reader').classList.contains('hidden'))pinch=null;
    if(pinch&&e.touches.length===2){e.preventDefault();suppressUntil=Date.now()+900;
      var now=Date.now();
      if(now-pinchAt>120&&window.__applyScale88){pinchAt=now;
@@ -3376,7 +3373,18 @@ body.bars-on.reading #rollbar{transform:none;opacity:1;pointer-events:auto}
  }
  /* ---------- continuous connected roll (side): hold midway, both pages joined ---------- */
  function pageHTML(pg){
-  if(window.__underHTML88&&(window.__mfsScale88||1)!==1)return __underHTML88(pg);
+  /* v147 root fix (Mohamed: landing page all green for a moment,
+     only when font enlarged/shrunk): since v127 paginate() is
+     null at every size, so __underHTML88 returns '' - and this
+     line returned that empty string, leaving the joined under-
+     page blank/transparent during a drag flip at any non-default
+     size; the green reader background showed through where the
+     page slid away, then the settled render brought the Quran
+     back. The printed page is the same at every size, so fall
+     through to the real page builder whenever the reflow
+     builder has nothing (exactly like pageData already does). */
+  if(window.__underHTML88&&(window.__mfsScale88||1)!==1){
+   var u88=__underHTML88(pg);if(u88)return u88;}
   var h='',first=null,lastSurah=null,lastJuz=null;
   QURAN.forEach(function(s){s.ayahs.forEach(function(a,i){if(a[5]!==pg)return;
    if(!first){first=[s,i];lastJuz=a[6]}
@@ -5111,6 +5119,16 @@ body.tasfull #pg-tasbeeh{height:100dvh;overflow:hidden}
   {id:'husary-muallim',name:'محمود خليل الحصري — المعلّم',folder:'Husary_Muallim_128kbps'},
   {id:'sudais',name:'عبد الرحمن السديس',folder:'Abdurrahmaan_As-Sudais_192kbps'}
  ];
+ /* v156: downloaded files must play same-origin; a file:// src is
+    blocked from the https page. Convert any legacy file:// URL the
+    bridge might return into https://app.local/dl-audio/<key>/<file>. */
+ function dlUrl156(u){
+  u=String(u||'');
+  var m=u.match(/\/audio\/([^\/]+)\/(\d{6}\.mp3)$/);
+  if(u.indexOf('file:')===0&&m)return 'https://app.local/dl-audio/'+m[1]+'/'+m[2];
+  return u;
+ }
+ window.__dlUrl156=dlUrl156;
  var audioState={queue:[],idx:0,playing:false,downloaded:false};
  function pad3(n){return String(n).padStart(3,'0')}
  function audioUrl81(rec,surah,ayah){return 'https://everyayah.com/data/'+rec.folder+'/'+pad3(surah)+pad3(ayah)+'.mp3'}
@@ -5183,7 +5201,9 @@ body.tasfull #pg-tasbeeh{height:100dvh;overflow:hidden}
   var item=audioState.queue[audioState.idx];
   setAudioState81((audioState.downloaded?'تشغيل المحمّلة':'استماع عبر الإنترنت')
    +' — الآية '+(audioState.idx+1)+' من '+audioState.queue.length);
-  a.src=item;a.play().catch(function(){setAudioState81('تعذر التشغيل — تحقق من الإنترنت ثم حاول مجددًا.')});
+  a.src=item;a.play().catch(function(){setAudioState81(audioState.downloaded
+   ?'تعذر تشغيل الملف المحمّل لهذه الآية — قد يكون الملف ناقصًا أو تالفًا؛ احذف التحميل وحمّله مجددًا.'
+   :'تعذر التشغيل — تحقق من الإنترنت ثم حاول مجددًا.')});
  }
  var audioEl=document.getElementById('audio');
  if(audioEl)audioEl.addEventListener('ended',function(){
@@ -5198,8 +5218,9 @@ body.tasfull #pg-tasbeeh{height:100dvh;overflow:hidden}
   if(window.Android&&Android.downloadedAudioFiles){
    try{var files=JSON.parse(Android.downloadedAudioFiles(audioKey81())||'[]');
     if(files.length&&files.length>=count){
-     audioState.queue=files;audioState.idx=0;audioState.playing=true;audioState.downloaded=true;playQueue81();return;}
-    setAudioState81('هذه السورة غير محمّلة بعد لهذا القارئ — اضغط «تحميل داخل التطبيق» أولًا.');return;
+     audioState.queue=files.map(window.__dlUrl156);audioState.idx=0;audioState.playing=true;audioState.downloaded=true;playQueue81();return;}
+    setAudioState81(files.length?('التحميل ناقص: وُجد '+files.length+' ملفًا من '+count+' — اضغط «تحميل داخل التطبيق» لإكماله.')
+     :'هذه السورة غير محمّلة بعد لهذا القارئ — اضغط «تحميل داخل التطبيق» أولًا.');return;
    }catch(e){}
   }
   idbGet81(audioKey81()).then(function(v){
@@ -5473,7 +5494,7 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
   if(l==='ar'){location.reload();return}
   applyLang82();toast('Interface language: English — content stays Arabic');
  };
- setInterval(function(){if(S.lang82==='en')applyLang82()},900);
+ window.__applyLang82=applyLang82; /* v153: permanent 900ms interval removed; patch153 re-applies via MutationObserver on change only */
 
  /* ---------- favourites helpers ---------- */
  function favHas(kind,key){return (S.fav82[kind]||[]).indexOf(key)>=0}
@@ -5605,7 +5626,9 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
    +(audio82.rec?audio82.rec.name:'')+' • '+QURAN[audio82.surah-1].name
    +' • الآية '+(audio82.idx+1)+' من '+audio82.queue.length);
   a.src=audio82.queue[audio82.idx];
-  a.play().catch(function(){setAudioState82('تعذر التشغيل — تحقق من الإنترنت ثم حاول مجددًا.')});
+  a.play().catch(function(){setAudioState82(audio82.downloaded
+   ?'تعذر تشغيل الملف المحمّل لهذه الآية — قد يكون الملف ناقصًا أو تالفًا؛ احذف التحميل وحمّله مجددًا.'
+   :'تعذر التشغيل — تحقق من الإنترنت ثم حاول مجددًا.')});
  }
  var audioEl82=document.getElementById('audio');
  if(audioEl82)audioEl82.addEventListener('ended',function(){
@@ -5627,8 +5650,9 @@ body.lang-en nav button,body.lang-en .card h2{text-align:left}
   if(window.Android&&Android.downloadedAudioFiles){
    try{var files=JSON.parse(Android.downloadedAudioFiles(audioKey82())||'[]');
     if(files.length&&files.length>=count){
-     audio82.queue=files;audio82.playing=true;audio82.downloaded=true;playQueue82();return;}
-    setAudioState82('هذه السورة غير محمّلة بعد لهذا القارئ — اضغط «تحميل داخل التطبيق» أولًا.');return;
+     audio82.queue=files.map(window.__dlUrl156);audio82.playing=true;audio82.downloaded=true;playQueue82();return;}
+    setAudioState82(files.length?('التحميل ناقص: وُجد '+files.length+' ملفًا من '+count+' — اضغط «تحميل داخل التطبيق» لإكماله.')
+     :'هذه السورة غير محمّلة بعد لهذا القارئ — اضغط «تحميل داخل التطبيق» أولًا.');return;
    }catch(e){}
   }
   setAudioState82('التشغيل دون إنترنت متاح في نسخة الأندرويد بعد التحميل.');
@@ -7242,6 +7266,7 @@ body.gsession #gDiag{padding-bottom:2px!important}
    +'<div class="mut" style="font-size:13.5px;line-height:2;text-align:right">'
    +'<b>نص المصحف وخطه:</b> مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة — حزمة UthmanicHafs v3.0 وخط KFGQPC HAFS Uthmanic Script، دون أي تعديل.<br>'
    +'<b>محرك التسميع:</b> Golden Quran Tasmee Engine 0.4.9 (github.com/Golden-Quran/tasmee-engine) — الكود بترخيص Unlicense، وأوزان النموذج بترخيص CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0)، وبيانات النطق المتوقع مبنية على نص تنزيل العثماني بترخيص CC BY 3.0 (tanzil.net). يعمل على الجهاز، والصوت لا يغادر الهاتف.<br>'
+   +'<b>فونيمات التسميع:</b> بيانات أصوات المصحف كاملًا مولّدة بأداة Quranic Phonemizer من QUD-Technologies (github.com/QUD-Technologies/quranic-phonemizer) بترخيص MIT — Copyright (c) 2025 QUD³.<br>'
    +'<b>تقسيم صفحات وسطور المصحف:</b> طبعة المدينة المنورة لمجمع الملك فهد (KFGQPC V2، 1421هـ) — 604 صفحات، 15 سطرًا في الصفحة، كما هي في المطبوع دون إعادة توزيع، ببيانات Quran.com / Quran Foundation (api.quran.com) لحقول الصفحة والسطر لكل كلمة.<br>'
    +'<b>التلاوات الصوتية:</b> everyayah.com مع نسبة كل تلاوة لقارئها، ولا تُحمَّل ملفات إلا بطلبك.<br>'
    +'<b>مواقيت الصلاة:</b> حساب تقريبي (أم القرى) — يُرجى التأكد من تقويم منطقتك.<br>'
@@ -7385,4 +7410,4 @@ body.gsession .gtop .gttl{text-align:center!important}
 body.gsession .gtop .gscore{justify-self:end!important}
 @media (max-width:420px){body.gsession .gtext{font-size:27px!important;line-height:2.05!important}}
 </style>
-</body></html>
+<script src="patch140.js"></script><script src="patch142.js"></script><script src="patch144.js"></script><script src="patch145.js"></script><script src="patch146.js"></script><script src="patch147.js"></script><script src="patch148.js"></script><script src="patch149.js"></script><script src="patch150.js"></script><script src="patch151.js"></script><script src="patch152.js"></script><script src="patch153.js"></script><script src="patch154.js"></script><script src="patch155.js"></script><script src="patch156.js"></script><script src="patch157.js"></script><script src="patch158.js"></script><script src="patch159.js"></script><script src="patch160.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script></body></html>

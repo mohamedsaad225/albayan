@@ -21,3 +21,9 @@ obtained via the quran-text dataset (CC BY 4.0; attribution waived
 for in-product use). The Quran text itself remains under KFGQPC
 terms. Font: KFGQPC HAFS Uthmanic Script, King Fahd Complex,
 unmodified (see mushaf-font-license.txt).
+
+Quran phoneme data (v140)
+Generated locally with Quranic Phonemizer by QUD-Technologies
+https://github.com/QUD-Technologies/quranic-phonemizer
+MIT License. Copyright (c) 2025 QUD3.
+Full licence text in assets/phonemes.js header.
