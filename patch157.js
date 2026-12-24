@@ -671,7 +671,25 @@ function heardBelongs157(ts,heardText){
  }
  var win=heard.slice(-80),hit=0;
  for(var i=0;i<win.length;i++)if(ts._expSet160[win[i]])hit++;
- return hit/win.length>=0.5;
+ if(hit/win.length>=0.5)return true;
+ /* v164 (Mohamed, Al-Fatiha on device): the native readable
+    text glues each ayah into ONE token with no spaces
+    («الحمدللهربالعالمين»), so token matching scored 0 once
+    three ayah-segments had accumulated and EVERY later
+    progress event was rejected - the session froze after
+    ayah 2, the last provisional verdict (العالمين red) stuck,
+    and later ayahs stayed hidden. Glued-aware fallback:
+    expected words found inside the glued heard string cover
+    at least half of it. Foreign spaced speech still fails. */
+ var glued=win.join('');
+ if(glued.length>=6){
+  var covered=0,seen={};
+  Object.keys(ts._expSet160).forEach(function(w){
+   if(w.length>=3&&!seen[w]&&glued.indexOf(w)>=0){
+    seen[w]=1;covered+=w.length;}});
+  if(covered>=glued.length*0.5)return true;
+ }
+ return false;
 }
 function acceptGolden157(data){
  var ts=currentTasmee157();

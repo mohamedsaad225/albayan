@@ -4351,7 +4351,12 @@ body.dark .rubnum{color:#c3aa7a}
       +(ctx.oc?' onclick="'+ctx.oc+'"':'')+'>'};
     if(ctx.id)ctx.id=null;
    }
-   cur.t+=text;
+   /* v164 (Mohamed, page 172 ba'eis): the tatweel in the source text
+      is the hamza seat itself (495 places, 313 pages) and the seat
+      of the small yeh/noon - it must stay in the DISPLAYED html.
+      Only the measurement text drops it, so line packing is
+      unchanged; the final DOM pass fits the real rendered width. */
+   cur.t+=text.replace(/\u0640/g,'');
    cur.parts.push(ctx.st?'<span style="'+ctx.st+'">'+esc(text)+'</span>':esc(text));
   }
   function walk(node,ctx){
@@ -4360,7 +4365,7 @@ body.dark .rubnum{color:#c3aa7a}
        split it into fragments - whitespace alone ends a word. The
        old splitter made every coloured fragment its own flex item,
        so tajweed words fell apart into spaced letters at every size. */
-    node.textContent.replace(/\u0640/g,'').split(/(\s+)/).forEach(function(part){ /* v131: kashida is display-only, never re-measured */
+    node.textContent.split(/(\s+)/).forEach(function(part){ /* v164: original tatweel (hamza seat) stays displayed; inserted kashida is marked .kash164 and skipped below */
      if(!part)return;
      if(/^\s+$/.test(part)){flushWord();return}
      if(/^[\u06D6-\u06DC\u06E9]$/.test(part)){
@@ -4376,6 +4381,7 @@ body.dark .rubnum{color:#c3aa7a}
    }
    if(node.nodeType!==1)return;
    var cl=node.classList;
+   if(cl.contains('kash164'))return; /* v164: justification kashida inserted by kashida128 - drop on re-tokenize so it never accumulates; original tatweel is plain text and stays */
    if(cl.contains('surahhead')||cl.contains('bism')||cl.contains('juzmark')){
     flush();
     var h=node.cloneNode(true);h.classList.add('mhead');
@@ -4566,7 +4572,9 @@ body.dark .rubnum{color:#c3aa7a}
    var html=row[wi].html;
    list.forEach(function(ins){
     var tat='';for(var t=0;t<ins.n;t++)tat+='\u0640';
-    html=html.slice(0,ins.at)+tat+html.slice(ins.at);
+    /* v164: mark inserted kashida so re-tokenize drops exactly this
+       and never the original hamza-seat tatweel of the source text */
+    html=html.slice(0,ins.at)+'<span class="kash164">'+tat+'</span>'+html.slice(ins.at);
    });
    row[wi].html=html;
   });
@@ -6460,7 +6468,8 @@ body.tasbeeh-on main{padding:0!important;max-width:none;height:100dvh}
     p.classList.add('wmgrid');
    }});
  }
- chipAll();setInterval(chipAll,1200);
+ chipAll(); /* v164: no 1.2s interval rewriting the open
+    tafsir sheet (layout hitch); patch164 chips at open */
 
  /* tasbeeh fixed page */
  var prevShow83=window.show;
@@ -7375,10 +7384,14 @@ body.dark .rubmark{color:#c3aa7a!important}
  }
  function run(){if(document.body)fixNode(document.body)}
  if(document.body&&window.MutationObserver){
-  var pending=false;
-  new MutationObserver(function(){
-   if(pending)return;pending=true;
-   setTimeout(function(){pending=false;run()},60);
+  /* v164: added nodes + changed text only. Walking the whole
+     body on every mutation (incl. the 1s prayer clock) made
+     opening the ayah tafsir sheet hang on Mohamed's phone. */
+  new MutationObserver(function(muts){
+   muts.forEach(function(m){
+    if(m.type==='characterData')fixNode(m.target);
+    m.addedNodes.forEach(function(n){fixNode(n)});
+   });
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
  }
  run();setTimeout(run,800);setTimeout(run,2500);
@@ -7441,10 +7454,12 @@ button[onclick^="setMark("] .bmk104{color:#fff}
  }
  function run(){if(document.body)fixNode(document.body)}
  if(document.body&&window.MutationObserver){
-  var pending=false;
-  new MutationObserver(function(){
-   if(pending)return;pending=true;
-   setTimeout(function(){pending=false;run()},60);
+  /* v164: added nodes + changed text only (see v103 note) */
+  new MutationObserver(function(muts){
+   muts.forEach(function(m){
+    if(m.type==='characterData')fixNode(m.target);
+    m.addedNodes.forEach(function(n){fixNode(n)});
+   });
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
  }
  run();setTimeout(run,800);setTimeout(run,2500);
@@ -7752,4 +7767,4 @@ body.gsession .gtop .gttl{text-align:center!important}
 body.gsession .gtop .gscore{justify-self:end!important}
 @media (max-width:420px){body.gsession .gtext{font-size:27px!important;line-height:2.05!important}}
 </style>
-<script src="patch140.js"></script><script src="patch142.js"></script><script src="patch144.js"></script><script src="patch145.js"></script><script src="patch146.js"></script><script src="patch147.js"></script><script src="patch148.js"></script><script src="patch149.js"></script><script src="patch150.js"></script><script src="patch151.js"></script><script src="patch152.js"></script><script src="patch153.js"></script><script src="patch154.js"></script><script src="patch155.js"></script><script src="patch156.js"></script><script src="patch157.js"></script><script src="patch158.js"></script><script src="patch159.js"></script><script src="patch160.js"></script><script src="patch161.js"></script><script src="patch162.js"></script><script src="patch163.js"></script></body></html>
+<script src="patch140.js"></script><script src="patch142.js"></script><script src="patch144.js"></script><script src="patch145.js"></script><script src="patch146.js"></script><script src="patch147.js"></script><script src="patch148.js"></script><script src="patch149.js"></script><script src="patch150.js"></script><script src="patch151.js"></script><script src="patch152.js"></script><script src="patch153.js"></script><script src="patch154.js"></script><script src="patch155.js"></script><script src="patch156.js"></script><script src="patch157.js"></script><script src="patch158.js"></script><script src="patch159.js"></script><script src="patch160.js"></script><script src="patch161.js"></script><script src="patch162.js"></script><script src="patch163.js"></script><script src="patch164.js"></script></body></html>
