@@ -15,7 +15,7 @@
    with Mohamed's approval) in tasmee alignment, lazy-loaded. */
 (function(){
 'use strict';
-var APP_VER=165; /* v164: was stuck at 146 - false update dialog once manifest passed it; bump every release */
+var APP_VER=166; /* v164: was stuck at 146 - false update dialog once manifest passed it; bump every release */
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function normAr2(s){return String(s||'').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-ي0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
